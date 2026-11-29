@@ -1,8 +1,8 @@
 {
     "version":  "1",
-    "generatedAt":  "2026-11-27T21:29:12Z",
+    "generatedAt":  "2026-11-29T14:12:12Z",
     "source":  "scripts/build-site-search-index.ps1",
-    "itemCount":  152,
+    "itemCount":  153,
     "items":  [
                   {
                       "id":  "page-home",
@@ -6438,6 +6438,136 @@
                       "pageUrl":  "activity1.html#video-9UyBUqF-GWY",
                       "documentType":  "video-support",
                       "rankBoost":  55
+                  },
+                  {
+                      "id":  "audio-sermon-2026-11-29-good-samaritan-mercy-and-fasting",
+                      "type":  "audio",
+                      "url":  "activity3.html#audio-sermon-2026-11-29-good-samaritan-mercy-and-fasting",
+                      "title":  {
+                                    "uk":  "Проповіді: Милосердний самарянин і сенс посту",
+                                    "en":  "Sermons: The Good Samaritan and the Meaning of Fasting"
+                                },
+                      "titleEn":  "Sermons: The Good Samaritan and the Meaning of Fasting",
+                      "section":  {
+                                      "uk":  "Проповіді",
+                                      "en":  "Sermons"
+                                  },
+                      "description":  {
+                                          "uk":  "Проповідь на притчу про милосердного самарянина (Лк 10:25–37) на початку Різдвяного посту. На життєвих прикладах автор показує, як любов до Бога виявляється в дієвій любові до ближнього, навіть якщо він чужий або сприймається як ворог. Коли допомогти ділом немає змоги, проповідь закликає молитися за інших і утримуватися від осуду.",
+                                          "en":  "A sermon on the Parable of the Good Samaritan (Luke 10:25–37) at the beginning of the Nativity Fast. Drawing on examples from life, the preacher shows how love for God takes shape in practical love for our neighbour, even when that person is a stranger or is seen as an enemy. When we cannot help through action, the sermon calls us to pray for others and refrain from judging them."
+                                      },
+                      "descriptionEn":  "A sermon on the Parable of the Good Samaritan (Luke 10:25–37) at the beginning of the Nativity Fast. Drawing on examples from life, the preacher shows how love for God takes shape in practical love for our neighbour, even when that person is a stranger or is seen as an enemy. When we cannot help through action, the sermon calls us to pray for others and refrain from judging them.",
+                      "topics":  [
+                                     "audio",
+                                     "sermons",
+                                     "милосердний самарянин",
+                                     "Євангеліє від Луки",
+                                     "Різдвяний піст",
+                                     "любов до Бога",
+                                     "любов до ближнього",
+                                     "милосердя",
+                                     "діла милосердя",
+                                     "милостиня",
+                                     "молитва за інших",
+                                     "неосудження",
+                                     "вічне життя",
+                                     "Good Samaritan",
+                                     "Gospel of Luke",
+                                     "Nativity Fast",
+                                     "love for God",
+                                     "love of neighbour",
+                                     "mercy",
+                                     "works of mercy",
+                                     "almsgiving",
+                                     "prayer for others",
+                                     "refraining from judgment",
+                                     "eternal life"
+                                 ],
+                      "tags":  [
+                                   "audio",
+                                   "sermons",
+                                   "милосердний самарянин",
+                                   "Євангеліє від Луки",
+                                   "Різдвяний піст",
+                                   "любов до Бога",
+                                   "любов до ближнього",
+                                   "милосердя",
+                                   "діла милосердя",
+                                   "милостиня",
+                                   "молитва за інших",
+                                   "неосудження",
+                                   "вічне життя",
+                                   "Good Samaritan",
+                                   "Gospel of Luke",
+                                   "Nativity Fast",
+                                   "love for God",
+                                   "love of neighbour",
+                                   "mercy",
+                                   "works of mercy",
+                                   "almsgiving",
+                                   "prayer for others",
+                                   "refraining from judgment",
+                                   "eternal life",
+                                   "проповідь",
+                                   "проповіді",
+                                   "аудіо",
+                                   "церковна проповідь",
+                                   "sermon",
+                                   "church sermon"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+                                                  "милосердний самарянин",
+                                                  "Євангеліє від Луки",
+                                                  "Різдвяний піст",
+                                                  "любов до Бога",
+                                                  "любов до ближнього",
+                                                  "милосердя",
+                                                  "діла милосердя",
+                                                  "милостиня",
+                                                  "молитва за інших",
+                                                  "неосудження",
+                                                  "вічне життя",
+                                                  "проповідь",
+                                                  "проповіді",
+                                                  "аудіо",
+                                                  "церковна проповідь"
+                                              ],
+                                       "en":  [
+                                                  "Good Samaritan",
+                                                  "Gospel of Luke",
+                                                  "Nativity Fast",
+                                                  "love for God",
+                                                  "love of neighbour",
+                                                  "mercy",
+                                                  "works of mercy",
+                                                  "almsgiving",
+                                                  "prayer for others",
+                                                  "refraining from judgment",
+                                                  "eternal life",
+                                                  "sermon",
+                                                  "sermons",
+                                                  "audio",
+                                                  "church sermon"
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "Проповіді: Милосердний самарянин і сенс посту Проповідь на притчу про милосердного самарянина (Лк 10:25–37) на початку Різдвяного посту. На життєвих прикладах автор показує, як любов до Бога виявляється в дієвій любові до ближнього, навіть якщо він чужий або сприймається як ворог. Коли допомогти ділом немає змоги, проповідь закликає молитися за інших і утримуватися від осуду. милосердний самарянин Євангеліє від Луки Різдвяний піст любов до Бога любов до ближнього милосердя діла милосердя милостиня молитва за інших неосудження вічне життя Аудіо Проповіді Духовна діяльність проповідь проповіді аудіо церковна проповідь",
+                                         "en":  "Sermons: The Good Samaritan and the Meaning of Fasting A sermon on the Parable of the Good Samaritan (Luke 10:25–37) at the beginning of the Nativity Fast. Drawing on examples from life, the preacher shows how love for God takes shape in practical love for our neighbour, even when that person is a stranger or is seen as an enemy. When we cannot help through action, the sermon calls us to pray for others and refrain from judging them. Good Samaritan Gospel of Luke Nativity Fast love for God love of neighbour mercy works of mercy almsgiving prayer for others refraining from judgment eternal life Audio Sermons Spiritual activity Church sermon sermons audio church sermon"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "проповіді милосердний самарянин і сенс посту проповідь на притчу про милосердного самарянина лк 10 25 37 на початку різдвяного посту на життєвих прикладах автор показує як любов до бога виявляється в дієвій любові до ближнього навіть якщо він чужий або сприймається як ворог коли допомогти ділом немає змоги проповідь закликає молитися за інших і утримуватися від осуду милосердний самарянин євангеліє від луки різдвяний піст любов до бога любов до ближнього милосердя діла милосердя милостиня молитва за інших неосудження вічне життя аудіо проповіді духовна діяльність проповідь проповіді аудіо церковна проповідь",
+                                             "en":  "sermons the good samaritan and the meaning of fasting a sermon on the parable of the good samaritan luke 10 25 37 at the beginning of the nativity fast drawing on examples from life the preacher shows how love for god takes shape in practical love for our neighbour even when that person is a stranger or is seen as an enemy when we cannot help through action the sermon calls us to pray for others and refrain from judging them good samaritan gospel of luke nativity fast love for god love of neighbour mercy works of mercy almsgiving prayer for others refraining from judgment eternal life audio sermons spiritual activity church sermon sermons audio church sermon"
+                                         },
+                      "category":  "sermons",
+                      "fileType":  "audio",
+                      "date":  "2026-11-29",
+                      "duration":  "15:06",
+                      "rankBoost":  38
                   },
                   {
                       "id":  "audio-sermon-2026-11-01-parable-of-the-sower",
