@@ -1,3 +1,5 @@
+param([switch]$Check)
+
 $ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -11,6 +13,35 @@ function Read-JsonFile {
     return $null
   }
   (Get-Content -Raw -Encoding UTF8 $Path) | ConvertFrom-Json
+}
+
+function Test-SearchableItem {
+  param($Item)
+  return $Item -and $Item.enabled -ne $false -and $Item.hidden -ne $true -and $Item.draft -ne $true -and $Item.search -ne $false
+}
+
+function ConvertTo-CanonicalValue {
+  param($Value)
+  if ($null -eq $Value -or $Value -is [string] -or $Value -is [ValueType]) {
+    return $Value
+  }
+  if ($Value -is [System.Collections.IDictionary] -or $Value -is [pscustomobject]) {
+    $Properties = [ordered]@{}
+    $Names = if ($Value -is [System.Collections.IDictionary]) { $Value.Keys } else { $Value.PSObject.Properties.Name }
+    foreach ($Name in @($Names | Sort-Object -CaseSensitive)) {
+      $Properties[$Name] = ConvertTo-CanonicalValue $Value.$Name
+    }
+    return $Properties
+  }
+  if ($Value -is [array]) {
+    return ,@($Value | ForEach-Object { ConvertTo-CanonicalValue $_ })
+  }
+  return $Value
+}
+
+function Get-RecordJson {
+  param($Record)
+  ConvertTo-Json -InputObject (ConvertTo-CanonicalValue $Record) -Depth 16 -Compress
 }
 
 function Get-LocalizedValue {
@@ -145,7 +176,9 @@ function Join-SearchParts {
 function ConvertTo-QueryValue {
   param([string]$Value)
 
-  return [uri]::EscapeDataString(([string]$Value).Trim())
+  $Escaped = [uri]::EscapeDataString(([string]$Value).Trim())
+  # .NET Framework leaves these characters literal in existing download URLs.
+  return $Escaped.Replace("%21", "!").Replace("%27", "'").Replace("%28", "(").Replace("%29", ")").Replace("%2A", "*")
 }
 
 function New-DownloadsItemUrl {
@@ -389,6 +422,7 @@ $HomeContent = Read-JsonFile "files/content/home.json"
 $Activities = Read-JsonFile "files/content/activities.json"
 $Pages = Read-JsonFile "files/content/pages.json"
 $Publications = Read-JsonFile "files/content/publications.json"
+$EducationFiles = Read-JsonFile "files/activity2/files.json"
 $SocialLinks = Read-JsonFile "files/content/social-links.json"
 $AudioContent = Read-JsonFile "files/content/audio.json"
 $VideoContent = Read-JsonFile "files/content/video-index.json"
@@ -560,7 +594,12 @@ $PublicationLabelsEn = $Publications.en
 $PublicationIndex = 0
 foreach ($Publication in @($Publications.items)) {
   $PublicationIndex += 1
+  if (-not (Test-SearchableItem $Publication)) {
+    continue
+  }
   $Text = Get-ShortText ([string]$Publication.text) 900
+  $PublicationHref = ([string]$Publication.file).Trim()
+  $PublicationFileType = [IO.Path]::GetExtension($PublicationHref).TrimStart('.').ToLowerInvariant()
   $PublicationSearch = Join-SearchParts @($Text, [string]$Publication.year, [string]$Publication.type) 1100
   $PublicationRecord = @{
     Items = $Items
@@ -573,13 +612,44 @@ foreach ($Publication in @($Publications.items)) {
     Topics = @("philosophy")
     Keywords = $null
     SearchText = (Get-LocalizedObject $PublicationSearch $PublicationSearch)
+    Href = $PublicationHref
+    FileType = $PublicationFileType
   }
   Add-Record @PublicationRecord
 }
 
-foreach ($Video in @($VideoContent.items)) {
-  if (-not $Video -or $Video.enabled -eq $false) {
+foreach ($File in @($EducationFiles.files)) {
+  if (-not (Test-SearchableItem $File) -or -not $File.href) {
     continue
+  }
+  $Href = ([string]$File.href).Trim()
+  $FileType = [IO.Path]::GetExtension($Href).TrimStart('.').ToLowerInvariant()
+  $TitleUk = Get-LocalizedValue $File.label "uk" $Href
+  $TitleEn = Get-LocalizedValue $File.label "en" $TitleUk
+  $FileTags = @("education", "teaching", $FileType)
+  if ($FileType -eq "pdf") {
+    $FileTags += $UkLabelPdfCyr
+  }
+  $EducationRecord = @{
+    Items = $Items
+    Id = "document-education-$(ConvertTo-QueryValue ([IO.Path]::GetFileName($Href)))"
+    Type = "document"
+    Url = $Href
+    Title = (Get-LocalizedObject $TitleUk $TitleEn)
+    Section = (Get-LocalizedObject $UkLabelEducationalActivity "Educational Activity")
+    Topics = $FileTags
+    SearchText = (Get-LocalizedObject $TitleUk $TitleEn)
+    Href = $Href
+    FileType = $FileType
+    PageUrl = "activity2.html"
+    DocumentType = "education-file"
+  }
+  Add-Record @EducationRecord
+}
+
+foreach ($Video in @($VideoContent.items)) {
+  if (-not (Test-SearchableItem $Video)) {
+    throw 'files/content/video-index.json: searchable videos require a stable id.'
   }
 
   $VideoId = ([string]$Video.id).Trim()
@@ -599,7 +669,7 @@ foreach ($Video in @($VideoContent.items)) {
   $VideoPageUrl = if ($Video.pageUrl) { ([string]$Video.pageUrl).Trim() } else { "activity1.html" }
   $VideoAnchorUrl = if ($VideoPageUrl.Contains("#")) { $VideoPageUrl } else { "$VideoPageUrl#video-$VideoId" }
   $VideoExternalUrl = if ($Video.url) { ([string]$Video.url).Trim() } else { "https://www.youtube.com/watch?v=$VideoId" }
-  $SupportDocs = @($Video.supportDocuments | Where-Object { $_ -and $_.enabled -ne $false -and $_.url })
+  $SupportDocs = @($Video.supportDocuments | Where-Object { (Test-SearchableItem $_) -and ([string]$_.url).Trim() })
   $SupportDocTitlesUk = @($SupportDocs | ForEach-Object { Get-LocalizedValue $_.title "uk" "" } | Where-Object { $_ })
   $SupportDocTitlesEn = @($SupportDocs | ForEach-Object { if ($_.titleEn) { ([string]$_.titleEn).Trim() } else { Get-LocalizedValue $_.title "en" "" } } | Where-Object { $_ })
   $VideoKeywords = Merge-KeywordLists `
@@ -666,11 +736,9 @@ foreach ($Video in @($VideoContent.items)) {
 $AudioKeywordSet = Get-ObjectProperty $SearchContent.pageKeywords "audio"
 $AudioAliasUk = Get-StringList $AudioKeywordSet.uk
 $AudioAliasEn = Get-StringList $AudioKeywordSet.en
-$AudioNumber = 0
 foreach ($AudioItem in @($AudioContent.items)) {
   if (
-    -not $AudioItem -or
-    $AudioItem.enabled -eq $false -or
+    -not (Test-SearchableItem $AudioItem) -or
     ([string]$AudioItem.section) -ne "church" -or
     ([string]$AudioItem.category) -ne "sermons" -or
     -not ([string]$AudioItem.src).Trim()
@@ -678,8 +746,10 @@ foreach ($AudioItem in @($AudioContent.items)) {
     continue
   }
 
-  $AudioNumber += 1
-  $AudioId = if ($AudioItem.id) { [string]$AudioItem.id } else { "sermon-$AudioNumber" }
+  $AudioId = ([string]$AudioItem.id).Trim()
+  if (-not $AudioId) {
+    throw "files/content/audio.json: searchable sermon '$($AudioItem.src)' requires a stable id for its audio anchor."
+  }
   $TitleUk = ([string]$AudioItem.title).Trim()
   $TitleEn = if ($AudioItem.titleEn) { ([string]$AudioItem.titleEn).Trim() } else { $TitleUk }
   $DescriptionUk = ([string]$AudioItem.description).Trim()
@@ -730,23 +800,19 @@ function Add-DownloadRecord {
   param(
     $File,
     [string]$Collection,
-    [string]$Category,
-    [int]$Number
+    [string]$Category
   )
 
-  if (
-    -not $File -or
-    $File.enabled -eq $false -or
-    $File.hidden -eq $true -or
-    $File.draft -eq $true -or
-    $File.search -eq $false
-  ) {
+  if (-not (Test-SearchableItem $File)) {
     return
   }
 
   $Href = [string]$File.href
   $IndexItem = if ($DownloadsIndexByHref.ContainsKey($Href)) { $DownloadsIndexByHref[$Href] } else { $null }
-  $IndexId = if ($IndexItem -and $IndexItem.id) { [string]$IndexItem.id } else { "download-$Number" }
+  if (-not $IndexItem -or -not $IndexItem.id) {
+    throw "Missing downloads index id for '$Href'. Run scripts/build-downloads-index.ps1 before rebuilding the site search index."
+  }
+  $IndexId = [string]$IndexItem.id
   $TitleUk = Get-LocalizedValue $File.title "uk" (Get-LocalizedValue $File.label "uk" $Href)
   $TitleEn = Get-LocalizedValue $File.title "en" (Get-LocalizedValue $File.label "en" $TitleUk)
   $DescriptionUk = Get-LocalizedValue $File.summary "uk" (Get-LocalizedValue $File.description "uk" "")
@@ -807,21 +873,63 @@ function Add-DownloadRecord {
   Add-Record @DownloadRecord
 }
 
-$DownloadNumber = 0
 foreach ($File in @($Downloads.monographs)) {
-  $DownloadNumber += 1
-  Add-DownloadRecord $File "monographs" $UkLabelMonographs $DownloadNumber
+  Add-DownloadRecord $File "monographs" $UkLabelMonographs
 }
 foreach ($Group in @($Downloads.articles)) {
   $Category = Get-LocalizedValue $Group.title "uk" $UkLabelArticles
   foreach ($File in @($Group.files)) {
-    $DownloadNumber += 1
-    Add-DownloadRecord $File "articles" $Category $DownloadNumber
+    Add-DownloadRecord $File "articles" $Category
   }
 }
 
-$GeneratedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $OutputItems = $Items.ToArray()
+$ExistingIndex = Read-JsonFile "files/search/site-search-index.json"
+$ExistingItems = @($ExistingIndex.items | Where-Object { $_ })
+$ExpectedById = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
+$ActualById = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
+$Problems = New-Object System.Collections.Generic.List[string]
+
+foreach ($Item in $OutputItems) {
+  if ($ExpectedById.ContainsKey($Item.id)) {
+    throw "Duplicate search record id from source: $($Item.id)"
+  }
+  $ExpectedById.Add($Item.id, $Item)
+}
+foreach ($Item in $ExistingItems) {
+  if (-not $Item.id -or $ActualById.ContainsKey($Item.id)) {
+    $Problems.Add("Invalid or duplicate indexed id: '$($Item.id)'")
+    continue
+  }
+  $ActualById.Add($Item.id, $Item)
+}
+foreach ($Item in $OutputItems) {
+  if (-not $ActualById.ContainsKey($Item.id)) {
+    $Problems.Add("Missing: $($Item.id)")
+  } elseif ((Get-RecordJson $Item) -cne (Get-RecordJson $ActualById[$Item.id])) {
+    $Problems.Add("Outdated: $($Item.id)")
+  }
+}
+foreach ($Id in $ActualById.Keys) {
+  if (-not $ExpectedById.ContainsKey($Id)) {
+    $Problems.Add("Removed from sources: $Id")
+  }
+}
+if ($ExistingIndex.version -cne "1" -or $ExistingIndex.itemCount -ne $ExistingItems.Count) {
+  $Problems.Add("Invalid index version or itemCount")
+}
+if ($Problems.Count -eq 0 -and ($ExistingItems.id -join "`n") -cne ($OutputItems.id -join "`n")) {
+  $Problems.Add("Record order differs from sources")
+}
+if ($Problems.Count -eq 0) {
+  Write-Host "Site search index is current: $($Items.Count) records."
+  return
+}
+if ($Check) {
+  throw ("Site search index is stale:`n- " + ($Problems -join "`n- ") + "`nRun scripts/build-site-search-index.ps1 and include the updated index in the same pull request.")
+}
+
+$GeneratedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $Output = [ordered]@{
   version = "1"
   generatedAt = $GeneratedAt

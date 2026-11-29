@@ -1,4 +1,4 @@
-form {
+[data-contact-form] {
   display: grid;
   gap: 12px;
   margin-top: 18px;

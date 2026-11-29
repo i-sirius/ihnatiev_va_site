@@ -20,8 +20,6 @@
       unsupported: "Your browser does not support the audio player."
     }
   };
-  var audioHashScrollTimers = [];
-  var audioHashLoadHandler = null;
   var audioItemsCache = null;
   var audioLoadFailed = false;
   const siteUtils = window.SiteUtils || {};
@@ -317,108 +315,24 @@
     }
   }
 
-  function scrollToAudioTarget(target) {
-    var rect;
-    var top;
-
-    if (!target || !target.getBoundingClientRect || !window.scrollTo) {
-      return;
-    }
-
-    rect = target.getBoundingClientRect();
-    top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 90;
-    if (top < 0) {
-      top = 0;
-    }
-    window.scrollTo(0, top);
-  }
-
-  function isAudioHash(hash) {
-    return hash === "#sermons-audio" || hash.indexOf("#audio-") === 0;
-  }
-
-  function getAudioHashTarget(container, hash) {
-    if (hash === "#sermons-audio") {
-      return container;
-    }
-
-    if (hash.indexOf("#audio-") === 0) {
-      return document.getElementById(hash.slice(1));
-    }
-
-    return null;
-  }
-
-  function clearScheduledAudioHashScrolls() {
-    var index;
-
-    for (index = 0; index < audioHashScrollTimers.length; index += 1) {
-      window.clearTimeout(audioHashScrollTimers[index]);
-    }
-    audioHashScrollTimers = [];
-
-    if (audioHashLoadHandler) {
-      window.removeEventListener("load", audioHashLoadHandler);
-      audioHashLoadHandler = null;
-    }
-  }
-
-  function scheduleAudioHashScroll(container, hash) {
-    var delays = [0, 250, 700, 1500, 2500];
-    var index;
-
-    clearScheduledAudioHashScrolls();
-
-    if (!isAudioHash(hash)) {
-      return;
-    }
-
-    function runScheduledScroll() {
-      var target;
-
-      if ((window.location.hash || "") !== hash) {
-        return;
-      }
-
-      target = getAudioHashTarget(container, hash);
-      if (target) {
-        scrollToAudioTarget(target);
-      }
-    }
-
-    for (index = 0; index < delays.length; index += 1) {
-      audioHashScrollTimers.push(window.setTimeout(runScheduledScroll, delays[index]));
-    }
-
-    if (document.readyState !== "complete" && !audioHashLoadHandler) {
-      audioHashLoadHandler = function () {
-        runScheduledScroll();
-        window.removeEventListener("load", audioHashLoadHandler);
-        audioHashLoadHandler = null;
-      };
-      window.addEventListener("load", audioHashLoadHandler);
-    }
-  }
-
   function handleAudioHash(container) {
-    var hash = window.location.hash || "";
-    var target = null;
+    const targetId = siteUtils.getHashTargetId();
+    clearTargetCards(container);
+    if (targetId !== container.id && targetId.indexOf("audio-") !== 0) {
+      return;
+    }
 
-    if (!isAudioHash(hash)) {
-      clearTargetCards(container);
-      clearScheduledAudioHashScrolls();
+    const target = targetId === container.id ? container : document.getElementById(targetId);
+    if (!target || !container.contains(target)) {
       return;
     }
 
     container.open = true;
-    clearTargetCards(container);
-
-    target = getAudioHashTarget(container, hash);
-    if (target && hash.indexOf("#audio-") === 0) {
-      target.classList.add("audio-card--target");
-    }
-
-    scheduleAudioHashScroll(container, hash);
+    siteUtils.resolveMaterialTarget(target, (element) => {
+      if (element !== container) {
+        element.classList.add("audio-card--target");
+      }
+    });
   }
 
   function setEmptyState(container, message) {

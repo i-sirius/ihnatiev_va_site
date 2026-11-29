@@ -123,6 +123,21 @@
   text-transform: none;
 }
 
+.site-search-result-format {
+  --document-icon-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.site-search-result-format .document-format-icon {
+  margin-right: 4px;
+}
+
+.site-search-result-format-separator {
+  white-space: pre;
+}
+
 .site-search-result-title {
   margin: 0;
   color: var(--primary-dark);
@@ -158,6 +173,17 @@
   font-size: 0.78rem;
   font-weight: 800;
   text-decoration: none;
+}
+
+.site-search-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: -4px;
+}
+
+.site-search-result-actions .site-search-result-link {
+  margin: 4px;
 }
 
 html[data-theme="dark"] .site-search-field input {

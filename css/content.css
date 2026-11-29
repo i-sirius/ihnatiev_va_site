@@ -711,6 +711,7 @@ html[data-theme="dark"] .about-details-content[open] > summary {
 }
 
 .about-publication-file {
+  --document-icon-size: 18px;
   display: inline-flex;
   width: fit-content;
   max-width: 100%;
@@ -735,6 +736,10 @@ html[data-theme="dark"] .about-details-content[open] > summary {
   background: color-mix(in srgb, var(--primary) 16%, var(--liquid-glass-bg));
   color: var(--primary);
   text-decoration: none;
+}
+
+.about-publication-file .document-format-icon {
+  margin-right: 5px;
 }
 
 .about-publications-empty {

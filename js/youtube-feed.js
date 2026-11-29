@@ -1,5 +1,43 @@
 (() => {
+  const siteUtils = window.SiteUtils;
   const youtubeFeedTimeoutMs = 6000;
+  const searchPreviewSuffix = "&preview=1";
+
+  function openSearchPreview(id, href, search = "") {
+    const url = new URL(href, window.location.href);
+    if (!siteUtils.isYouTubeVideoId(id) || url.origin !== window.location.origin ||
+        !/\/activity1\.html$/.test(url.pathname) || url.hash !== `#video-${id}`) {
+      return false;
+    }
+    // Keep the fragment out of the request so the service worker uses the existing page cache.
+    url.hash += searchPreviewSuffix;
+    if (search && typeof siteUtils.getMaterialSearch === "function") {
+      url.hash += `&search=${encodeURIComponent(search)}`;
+    }
+    window.location.assign(url.href);
+    return true;
+  }
+
+  function consumeSearchPreview() {
+    const hash = window.location.hash;
+    if (document.body.dataset.activityId !== "1" || !hash.endsWith(searchPreviewSuffix)) {
+      return "";
+    }
+    const target = hash.slice(0, -searchPreviewSuffix.length);
+    const id = target.slice(7);
+    if (!target.startsWith("#video-") || !siteUtils.isYouTubeVideoId(id)) {
+      return "";
+    }
+    // Normalize the same history entry before positioning the card.
+    window.history.replaceState(window.history.state, "", target);
+    const navigation = window.performance.getEntriesByType("navigation")[0];
+    const restored = navigation ? navigation.type !== "navigate" :
+      window.performance.navigation && window.performance.navigation.type !== 0;
+    return restored ? "" : id;
+  }
+
+  let searchVideoPreview = consumeSearchPreview();
+
   var VIDEO_SUPPORT_DOCS = {
     "_W5SGM5gTQk": {
       url: "/files/video-docs/activity1/personhood-without-christ.pdf",
@@ -162,12 +200,11 @@
               supportDocuments: Array.isArray(item.supportDocuments)
                 ? item.supportDocuments.filter((doc) => doc && doc.enabled !== false && doc.url)
                 : [],
-              viewCount: item.viewCount ?? null,
+              viewCount: item.viewCount == null ? null : item.viewCount,
               viewCountUpdatedAt: item.viewCountUpdatedAt || ""
             };
           })
-          .filter(Boolean)
-          .slice(0, 6);
+          .filter(Boolean);
       });
   }
 
@@ -200,10 +237,8 @@
     let lastRenderedVideos = [];
     let catalogueVideos = [];
     let loading = false;
-    var videoTargetTimer = 0;
-    var videoTargetAttempt = 0;
-    var videoResolvedTargetId = "";
-    var videoPendingScrollId = "";
+    let waitingForCatalogue = false;
+    let renderedArchiveId = "";
 
     function getVideoUi() {
       return site.ui && site.ui.video ? site.ui.video : {};
@@ -227,33 +262,24 @@
       return getVideoLocale() === "en" ? `Watch video: ${title}` : `Дивитись відео: ${title}`;
     }
 
-    function getSupportDocForVideo(video) {
+    function getSupportDocsForVideo(video) {
       const videoId = getYoutubeVideoId(video);
-      const attachedDoc = Array.isArray(video.supportDocuments)
-        ? video.supportDocuments.find((doc) => doc && doc.enabled !== false && doc.url)
-        : null;
+      const attachedDocs = Array.isArray(video.supportDocuments)
+        ? video.supportDocuments.filter((doc) => doc && doc.enabled !== false && siteUtils.isSafeUrl(doc.url))
+        : [];
       const fallbackDoc = videoId ? VIDEO_SUPPORT_DOCS[videoId] : null;
 
-      if (attachedDoc) {
-        return {
-          url: attachedDoc.url,
-          label: attachedDoc.title || attachedDoc.label || "Матеріали",
-          labelEn: attachedDoc.titleEn || attachedDoc.labelEn || "Materials",
-          type: attachedDoc.type || "pdf"
-        };
-      }
-
-      return fallbackDoc && fallbackDoc.url ? fallbackDoc : null;
+      return attachedDocs.length ? attachedDocs : fallbackDoc ? [fallbackDoc] : [];
     }
 
     function getSupportDocLabel(doc) {
       const fallbackLabel = getVideoLocale() === "en" ? "Materials" : "Матеріали";
 
       if (getVideoLocale() === "en") {
-        return doc.labelEn || doc.label || fallbackLabel;
+        return getLocalizedValue(doc.titleEn || doc.labelEn || doc.title || doc.label, fallbackLabel);
       }
 
-      return doc.label || fallbackLabel;
+      return getLocalizedValue(doc.title || doc.label, fallbackLabel);
     }
 
     function getFallbackVideos(channelId) {
@@ -273,103 +299,7 @@
       ];
     }
 
-    function getTargetVideoIdFromHash() {
-      const rawHash = window.location && window.location.hash ? window.location.hash.slice(1) : "";
-      if (!rawHash) {
-        return "";
-      }
-
-      try {
-        return decodeURIComponent(rawHash);
-      } catch (error) {
-        return rawHash;
-      }
-    }
-
-    function getComfortHeaderOffset() {
-      var headerOffsetValue = "";
-      var headerOffset = 0;
-      var header = document.querySelector(".site-header");
-
-      try {
-        headerOffsetValue = getComputedStyle(document.documentElement)
-          .getPropertyValue("--site-header-offset")
-          .trim();
-        headerOffset = parseFloat(headerOffsetValue) || 0;
-      } catch (error) {
-        headerOffset = 0;
-      }
-
-      if (!headerOffset && header && header.getBoundingClientRect) {
-        headerOffset = header.getBoundingClientRect().height || 0;
-      }
-
-      return headerOffset;
-    }
-
-    function findParentDetails(element) {
-      var current = element;
-
-      while (current && current !== document.body) {
-        if (current.tagName && current.tagName.toLowerCase() === "details") {
-          return current;
-        }
-        current = current.parentNode;
-      }
-
-      return null;
-    }
-
-    function ensureTargetSectionOpen(target) {
-      var details = findParentDetails(target);
-
-      if (details && !details.open) {
-        details.open = true;
-        if (typeof window.CustomEvent === "function") {
-          window.dispatchEvent(new CustomEvent("site:layout-shift"));
-        }
-      }
-    }
-
-    function isVisibleVideoTarget(target) {
-      var rect;
-
-      if (!target || !target.getBoundingClientRect) {
-        return false;
-      }
-
-      rect = target.getBoundingClientRect();
-      if (rect.height <= 0 || rect.width <= 0) {
-        return false;
-      }
-
-      if (target.offsetParent === null && getComputedStyle(target).position !== "fixed") {
-        return false;
-      }
-
-      return true;
-    }
-
-    function scrollTargetIntoComfortView(target) {
-      var rect;
-      var headerOffset;
-      var viewportHeight;
-      var comfortOffset;
-      var top;
-
-      if (!target || !target.getBoundingClientRect || !window.scrollTo) {
-        return;
-      }
-
-      rect = target.getBoundingClientRect();
-      headerOffset = getComfortHeaderOffset();
-      viewportHeight = window.innerHeight || document.documentElement.clientHeight || 720;
-      comfortOffset = Math.max(96, Math.floor(viewportHeight * 0.32));
-      top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0) - headerOffset - comfortOffset;
-      window.scrollTo(0, Math.max(0, top));
-    }
-
-    function markTargetVideoCard(target) {
+    function markTargetVideoCard(target, keep = false) {
       if (!target) {
         return;
       }
@@ -381,11 +311,14 @@
       }
 
       target.setAttribute("tabindex", "-1");
-      target.style.scrollMarginTop = "96px";
       target.style.outline = "2px solid rgba(145, 110, 42, 0.5)";
       target.style.outlineOffset = "4px";
 
-      window.setTimeout(() => {
+      window.clearTimeout(target.videoHighlightTimer);
+      if (keep) {
+        return;
+      }
+      target.videoHighlightTimer = window.setTimeout(() => {
         if (target.classList) {
           target.classList.remove("is-targeted");
         }
@@ -394,72 +327,60 @@
       }, 2800);
     }
 
-    function resolveTargetVideoCard() {
-      var targetId = getTargetVideoIdFromHash();
-      var target;
-
-      if (!targetId || targetId.indexOf("video-") !== 0) {
-        return true;
-      }
-
-      target = document.getElementById(targetId);
-      if (!target) {
-        return false;
-      }
-
-      ensureTargetSectionOpen(target);
-      if (!isVisibleVideoTarget(target)) {
-        return false;
-      }
-
-      if (videoResolvedTargetId === targetId) {
-        return true;
-      }
-
-      videoResolvedTargetId = targetId;
-      videoPendingScrollId = "";
-      scrollTargetIntoComfortView(target);
-      markTargetVideoCard(target);
-      return true;
+    function getTargetVideoId() {
+      const id = siteUtils.getHashTargetId();
+      return id.indexOf("video-") === 0 ? id.slice(6) : "";
     }
 
-    function scheduleTargetVideoCardScroll() {
-      var targetId = getTargetVideoIdFromHash();
-      var maxAttempts = 22;
+    function showCardPreview(card, trigger) {
+      const id = card.dataset.videoId;
+      const lightboxApi = window.SiteDocumentLightbox;
+      if (!siteUtils.isYouTubeVideoId(id) || !lightboxApi) {
+        return false;
+      }
+      const lightbox = lightboxApi.ensure({ site, getLocalizedValue });
+      if (typeof lightbox.showVideoPreview !== "function") {
+        return false;
+      }
+      const title = card.querySelector("h3");
+      const keepHighlight = card.classList.contains("is-targeted");
+      const opened = lightbox.showVideoPreview({
+        id,
+        label: title && title.textContent,
+        onClose: keepHighlight ? () => markTargetVideoCard(card) : null
+      }, trigger);
+      if (opened && keepHighlight) {
+        markTargetVideoCard(card, true);
+      }
+      return opened;
+    }
 
-      if (!targetId || targetId.indexOf("video-") !== 0) {
+    function resolveTargetVideoCard() {
+      const videoId = getTargetVideoId();
+      const target = videoId && document.getElementById(`video-${videoId}`);
+      if (!target) {
         return;
       }
 
-      if (videoTargetTimer) {
-        window.clearTimeout(videoTargetTimer);
-        videoTargetTimer = 0;
+      const section = target.closest("details");
+      if (section) {
+        section.open = true;
       }
-
-      if (videoPendingScrollId !== targetId) {
-        videoTargetAttempt = 0;
-        videoPendingScrollId = targetId;
-      }
-
-      function tryResolve() {
-        var resolved = false;
-
-        try {
-          resolved = resolveTargetVideoCard();
-        } catch (error) {
-          resolved = true;
+      siteUtils.resolveMaterialTarget(target, markTargetVideoCard, searchVideoPreview === videoId ? (card) => {
+        if (searchVideoPreview === videoId && showCardPreview(card, card)) {
+          searchVideoPreview = "";
         }
+      } : null);
+    }
 
-        videoTargetAttempt += 1;
-        if (resolved || videoTargetAttempt >= maxAttempts) {
-          videoTargetTimer = 0;
-          return;
-        }
-
-        videoTargetTimer = window.setTimeout(tryResolve, videoTargetAttempt < 3 ? 120 : 220);
+    function resolveVideoNavigation() {
+      const videoId = getTargetVideoId();
+      const hasCard = videoId && document.getElementById(`video-${videoId}`);
+      if (lastRenderedVideos.length && ((renderedArchiveId && renderedArchiveId !== videoId) || (videoId && !hasCard))) {
+        renderVideoCards(lastRenderedVideos);
+      } else if (!waitingForCatalogue) {
+        resolveTargetVideoCard();
       }
-
-      videoTargetTimer = window.setTimeout(tryResolve, 120);
     }
 
     function renderVideoCards(videos) {
@@ -472,14 +393,21 @@
       const watchLabel = videoUi.watch || "ДИВИТИСЬ";
       const fallbackTitle = videoUi.fallbackTitle || "YouTube";
       const viewsLabel = videoUi.views || (locale === "en" ? "views" : "переглядів");
-      const validVideos = videos.filter((video) => video && video.url);
+      const validVideos = videos.filter((video) => video && video.url).slice(0, 6);
 
       if (validVideos.length) {
-        lastRenderedVideos = validVideos.slice(0, 6);
+        lastRenderedVideos = validVideos.slice();
       }
 
+      const targetVideoId = getTargetVideoId();
+      const archiveVideo = targetVideoId && !validVideos.some((video) => getYoutubeVideoId(video) === targetVideoId)
+        ? catalogueVideos.find((video) => getYoutubeVideoId(video) === targetVideoId)
+        : null;
+      renderedArchiveId = archiveVideo ? targetVideoId : "";
+      const renderedVideos = archiveVideo ? validVideos.concat(archiveVideo) : validVideos;
+
       document.querySelectorAll(selector).forEach((element) => {
-        element.innerHTML = validVideos
+        element.innerHTML = renderedVideos
           .map((video) => {
             const title = getLocalizedValue(
               video.title && typeof video.title === "object"
@@ -499,37 +427,34 @@
               viewsLabel,
               locale
             );
-            const supportDoc = getSupportDocForVideo(video);
+            const supportDocs = getSupportDocsForVideo(video);
             const watchAriaLabel = getWatchAriaLabel(title);
-            const actionMarkup = viewsText
-              ? `
+            const actionMarkup = `
+              <span class="video-card-link-content">
                 <span class="video-card-link-icon is-youtube" aria-hidden="true"></span>
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(watchLabel)}</span>
-                  <span class="video-card-link-views">${escapeHtml(viewsText)}</span>
+                  ${viewsText ? `<span class="video-card-link-views">${escapeHtml(viewsText)}</span>` : ""}
                 </span>
-              `
-              : `
-                <span class="video-card-link-icon is-youtube" aria-hidden="true"></span>
-                <span class="video-card-link-copy">
-                  <span class="video-card-link-label">${escapeHtml(watchLabel)}</span>
-                </span>
-              `;
-            const supportDocMarkup = supportDoc
-              ? `
+              </span>`;
+            const supportDocMarkup = supportDocs.map((doc) => {
+              const type = getSupportDocType(doc);
+              const title = getSupportDocLabel(doc);
+              const previewLabel = locale === "en" ? "Preview video material" : "Переглянути матеріал до відео";
+              const shortLabel = locale === "en" ? "Material" : "Матеріал";
+              return `
                 <button class="button-link video-card-doc-link" type="button"
                   data-video-document-preview
-                  data-document-href="${escapeHtml(supportDoc.url)}"
-                  data-document-type="${escapeHtml(getSupportDocType(supportDoc))}"
-                  data-document-title="${escapeHtml(getSupportDocLabel(supportDoc))}"
-                  title="${escapeHtml(getSupportDocLabel(supportDoc))}">
-                  ${getSupportDocIconMarkup(getSupportDocType(supportDoc))}
-                  <span class="video-card-doc-title">${escapeHtml(
-                    getSupportDocLabel(supportDoc)
-                  )}</span>
-                </button>
-              `
-              : "";
+                  data-document-href="${escapeHtml(doc.url)}"
+                  data-document-type="${escapeHtml(type)}"
+                  data-document-title="${escapeHtml(title)}"
+                  aria-label="${escapeHtml(`${previewLabel}: ${title}`)}"
+                  title="${escapeHtml(title)}">
+                  ${window.SiteDocumentIcons.getMarkup(type)}
+                  <span class="video-card-doc-short">${shortLabel}</span>
+                  <span class="video-card-doc-title">${escapeHtml(title)}</span>
+                </button>`;
+            }).join("");
             const thumb = video.thumbnail
               ? `<a class="video-card-media" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(watchAriaLabel)}"><img class="video-card-thumb" src="${thumbnail}" alt="${escapeHtml(title)}" loading="lazy" decoding="async"></a>`
               : `<a class="video-card-media" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(watchAriaLabel)}"><span class="video-card-thumb video-card-thumb-fallback">${escapeHtml(fallbackTitle)}</span></a>`;
@@ -540,7 +465,7 @@
                 <h3>${escapeHtml(title)}</h3>
                 <div class="video-card-actions">
                   <a class="button-link video-card-link" href="${url}" target="_blank" rel="noopener noreferrer">${actionMarkup}</a>
-                  ${supportDocMarkup}
+                  ${supportDocs.length ? `<div class="video-card-docs${supportDocs.length > 1 ? " has-multiple" : ""}">${supportDocMarkup}</div>` : ""}
                 </div>
               </article>
             `;
@@ -548,7 +473,31 @@
           .join("");
       });
 
-      scheduleTargetVideoCardScroll();
+      if (!waitingForCatalogue) {
+        resolveTargetVideoCard();
+      }
+    }
+
+    function refreshVisibleVideoCounts(videos) {
+      const locale = getVideoLocale();
+      const viewsLabel = getVideoUi().views || (locale === "en" ? "views" : "переглядів");
+      const byId = new Map(videos.map((video) => [getYoutubeVideoId(video), video]));
+      document.querySelectorAll(`${selector} [data-video-id]`).forEach((card) => {
+        const video = byId.get(card.dataset.videoId);
+        const copy = card.querySelector(".video-card-link-copy");
+        const text = video && formatVideoViews(video.viewCount, viewsLabel, locale);
+        if (!copy || !text) {
+          return;
+        }
+        let count = copy.querySelector(".video-card-link-views");
+        if (!count) {
+          count = document.createElement("span");
+          count.className = "video-card-link-views";
+          copy.appendChild(count);
+        }
+        count.textContent = text;
+      });
+      lastRenderedVideos = mergeVideoMetadata(lastRenderedVideos, videos);
     }
 
     function renderFallbackLinks(videos) {
@@ -762,6 +711,7 @@
       const request = ++youtubeFeedRequest;
       const isCurrent = () => request === youtubeFeedRequest;
       const cachedVideos = readCache(channelId);
+      waitingForCatalogue = true;
       if (cachedVideos.length) {
         renderVideoCards(cachedVideos);
       } else {
@@ -772,16 +722,26 @@
       // Load our own catalogue first; the visitor never waits for the RSS proxy.
       return fetchLocalVideoIndex()
         .then((localVideos) => {
-          if (isCurrent() && localVideos.length) {
+          if (!isCurrent()) {
+            return;
+          }
+          waitingForCatalogue = false;
+          if (localVideos.length) {
             catalogueVideos = localVideos;
-            const videos = mergeVideoMetadata(localVideos, cachedVideos);
+            const videos = mergeVideoMetadata(localVideos.slice(0, 6), cachedVideos);
             renderVideoCards(videos);
             writeCache(channelId, videos);
             renderVideoSyncStatus();
+          } else {
+            resolveTargetVideoCard();
           }
         })
         .catch(() => {
-          // Keep cached cards or usable channel links if the local file is unavailable.
+          // Cached cards still support direct navigation when the local file is unavailable.
+          if (isCurrent()) {
+            waitingForCatalogue = false;
+            resolveTargetVideoCard();
+          }
         })
         .then(() => {
           if (!isCurrent()) {
@@ -798,7 +758,13 @@
               throw new Error("Empty YouTube feed");
             }
             writeCache(channelId, videos);
-            renderVideoCards(videos);
+            const targetVideoId = getTargetVideoId();
+            if (!targetVideoId || !document.getElementById(`video-${targetVideoId}`)) {
+              renderVideoCards(videos);
+            } else {
+              // Keep the deep-linked card in place while updating its live metadata.
+              refreshVisibleVideoCounts(videos);
+            }
             renderStatus("");
             renderVideoSyncStatus();
           });
@@ -850,28 +816,7 @@
       return match ? match[1].toUpperCase() : "FILE";
     }
 
-    function getSupportDocIconMarkup(type) {
-      let iconType = "file";
-      let formatPath = "M7 13h10M7 17h8";
-
-      if (type === "PDF") {
-        iconType = "pdf";
-        formatPath = "M5.8 17.5v-5.4h1.6a1.35 1.35 0 0 1 0 2.7H5.8 M10.6 17.5v-5.4h.9a2.05 2.05 0 0 1 2.05 2.05v1.3a2.05 2.05 0 0 1-2.05 2.05z M15.6 17.5v-5.4h2.8m-2.8 2.7h2.4";
-      } else if (type === "DOC" || type === "DOCX" || type === "WORD") {
-        iconType = "doc";
-        formatPath = "M5.8 17.5v-5.4h.9a2.05 2.05 0 0 1 2.05 2.05v1.3a2.05 2.05 0 0 1-2.05 2.05z M12.1 12.1a1.45 1.45 0 0 1 1.45 1.45v2.5a1.45 1.45 0 0 1-2.9 0v-2.5a1.45 1.45 0 0 1 1.45-1.45z M18.4 12.1H17a1.45 1.45 0 0 0-1.45 1.45v2.5A1.45 1.45 0 0 0 17 17.5h1.4";
-      }
-
-      return `
-        <svg class="video-card-doc-icon is-${iconType}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-             fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path stroke-width="1.5" d="M4.75 2.75H14l6.5 6.5V20a1.25 1.25 0 0 1-1.25 1.25H4.75A1.25 1.25 0 0 1 3.5 20V4a1.25 1.25 0 0 1 1.25-1.25Z M14 2.75v6.5h6.5"/>
-          <path stroke-width="1.2" d="${formatPath}"/>
-        </svg>
-      `;
-    }
-
-    function bindSupportDocPreview() {
+    function bindCardActions() {
       document.querySelectorAll(selector).forEach((element) => {
         if (element.dataset.videoDocumentPreviewBound === "true") {
           return;
@@ -879,11 +824,23 @@
 
         element.dataset.videoDocumentPreviewBound = "true";
         element.addEventListener("click", (event) => {
+          if (!siteUtils.isPlainActivation(event)) {
+            return;
+          }
           const trigger = event.target.closest("[data-video-document-preview]");
           if (!trigger) {
+            const card = event.target.closest(".video-card[data-video-id]");
+            const control = event.target.closest("a, button");
+            if (card && (!control || control.matches(".video-card-link, .video-card-media"))) {
+              searchVideoPreview = "";
+              if (showCardPreview(card, control || card.querySelector(".video-card-link"))) {
+                event.preventDefault();
+              }
+            }
             return;
           }
 
+          searchVideoPreview = "";
           event.preventDefault();
           const href = trigger.dataset.documentHref || "";
           const type = trigger.dataset.documentType || "FILE";
@@ -895,7 +852,14 @@
               getLocalizedValue: getLocalizedValue,
               getDownloadFileType: () => "PDF"
             });
-            lightbox.showPreview({ href, label, type: "PDF" });
+            const card = trigger.closest("[data-video-id]");
+            const search = card && siteUtils.getMaterialSearch ? siteUtils.getMaterialSearch(card.id) : "";
+            const file = { href, label, type: "PDF", search, showDownload: true };
+            if (typeof lightbox.showPdfPreview === "function") {
+              lightbox.showPdfPreview(file, trigger);
+            } else {
+              lightbox.showPreview(file, trigger);
+            }
             return;
           }
 
@@ -906,18 +870,30 @@
       });
     }
 
-    bindSupportDocPreview();
+    bindCardActions();
 
     return {
       load,
-      renderVideoCards
+      renderVideoCards,
+      resolveVideoNavigation
     };
   }
 
+  let activeFeed;
+  window.addEventListener("hashchange", () => {
+    searchVideoPreview = "";
+    if (activeFeed) {
+      activeFeed.resolveVideoNavigation();
+    }
+  });
+  window.addEventListener("pagehide", () => { searchVideoPreview = ""; });
+
   window.SiteYoutubeFeed = {
     create: createYoutubeFeed,
+    openSearchPreview,
     load: function (options) {
-      return createYoutubeFeed(options).load();
+      activeFeed = createYoutubeFeed(options);
+      return activeFeed.load();
     }
   };
 })();

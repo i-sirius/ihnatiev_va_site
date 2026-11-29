@@ -1,8 +1,8 @@
 {
     "version":  "1",
-    "generatedAt":  "2026-11-15T18:00:02Z",
+    "generatedAt":  "2026-11-27T21:29:12Z",
     "source":  "scripts/build-site-search-index.ps1",
-    "itemCount":  147,
+    "itemCount":  152,
     "items":  [
                   {
                       "id":  "page-home",
@@ -4658,7 +4658,9 @@
                       "normalizedText":  {
                                              "uk":  "ігнатьєв в а філософська антропологія класична та некласична парадигма збірник матеріалів vіі міжнародної наукової конференції людина як цілісність філософський мовознавчий та педагогічний дискурси одеський національний університет імені і і мечникова 2025 с 13 15 2025 conference",
                                              "en":  "ігнатьєв в а філософська антропологія класична та некласична парадигма збірник матеріалів vіі міжнародної наукової конференції людина як цілісність філософський мовознавчий та педагогічний дискурси одеський національний університет імені і і мечникова 2025 с 13 15 2025 conference"
-                                         }
+                                         },
+                      "href":  "files/publications/філософська-антропологія.pdf",
+                      "fileType":  "pdf"
                   },
                   {
                       "id":  "publication-84",
@@ -4745,6 +4747,160 @@
                                              "uk":  "ігнатьєв в а ісихазм у контексті некласичної філософсько релігійної парадигми монографія в а ігнатьєв кропивницький 2025 336 с 2025 monograph",
                                              "en":  "ігнатьєв в а ісихазм у контексті некласичної філософсько релігійної парадигми монографія в а ігнатьєв кропивницький 2025 336 с 2025 monograph"
                                          }
+                  },
+                  {
+                      "id":  "document-education-%D0%9D%D0%B0%D1%83%D0%BA%D0%BE%D0%B2%D0%B0%20%D0%B4%D1%96%D1%8F%D0%BB%D1%8C%D0%BD%D1%96%D1%81%D1%82%D1%8C%20%D1%83%20%D0%B2%D0%B8%D1%89%D0%BE%D0%BC%D1%83%20%D0%BD%D0%B0%D0%B2%D1%87%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%BC%D1%83%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%96.docx",
+                      "type":  "document",
+                      "url":  "/files/activity2/Наукова діяльність у вищому навчальному закладі.docx",
+                      "title":  {
+                                    "uk":  "Наукова діяльність у вищому навчальному закладі.docx",
+                                    "en":  "Research Activity in a Higher Educational Institution.docx"
+                                },
+                      "titleEn":  "Research Activity in a Higher Educational Institution.docx",
+                      "section":  {
+                                      "uk":  "Освітня діяльність",
+                                      "en":  "Educational Activity"
+                                  },
+                      "description":  null,
+                      "descriptionEn":  "",
+                      "topics":  [
+                                     "education",
+                                     "teaching",
+                                     "docx"
+                                 ],
+                      "tags":  [
+                                   "education",
+                                   "teaching",
+                                   "docx"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+
+                                              ],
+                                       "en":  [
+
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "Наукова діяльність у вищому навчальному закладі.docx",
+                                         "en":  "Research Activity in a Higher Educational Institution.docx"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "наукова діяльність у вищому навчальному закладі docx",
+                                             "en":  "research activity in a higher educational institution docx"
+                                         },
+                      "href":  "/files/activity2/Наукова діяльність у вищому навчальному закладі.docx",
+                      "fileType":  "docx",
+                      "pageUrl":  "activity2.html",
+                      "documentType":  "education-file"
+                  },
+                  {
+                      "id":  "document-education-%D0%9F%D0%BE%D1%81%D1%96%D0%B1%D0%BD%D0%B8%D0%BA%20%D0%B7%20%D0%B4%D0%B8%D1%81%D1%86%D0%B8%D0%BF%D0%BB%D1%96%D0%BD%D0%B8%20%D0%A4%D0%86%D0%9B%D0%9E%D0%A1%D0%9E%D0%A4%D0%86%D0%AF.pdf",
+                      "type":  "document",
+                      "url":  "/files/activity2/Посібник з дисципліни ФІЛОСОФІЯ.pdf",
+                      "title":  {
+                                    "uk":  "Навчально-методичний посібник з дисципліни ФІЛОСОФІЯ для студентів за спеціальністю «Медицина».pdf",
+                                    "en":  "Educational and Methodological Guide in PHILOSOPHY for Medical Students.pdf"
+                                },
+                      "titleEn":  "Educational and Methodological Guide in PHILOSOPHY for Medical Students.pdf",
+                      "section":  {
+                                      "uk":  "Освітня діяльність",
+                                      "en":  "Educational Activity"
+                                  },
+                      "description":  null,
+                      "descriptionEn":  "",
+                      "topics":  [
+                                     "education",
+                                     "teaching",
+                                     "pdf",
+                                     "пдф"
+                                 ],
+                      "tags":  [
+                                   "education",
+                                   "teaching",
+                                   "pdf",
+                                   "пдф"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+
+                                              ],
+                                       "en":  [
+
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "Навчально-методичний посібник з дисципліни ФІЛОСОФІЯ для студентів за спеціальністю «Медицина».pdf",
+                                         "en":  "Educational and Methodological Guide in PHILOSOPHY for Medical Students.pdf"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "навчально методичний посібник з дисципліни філософія для студентів за спеціальністю медицина pdf",
+                                             "en":  "educational and methodological guide in philosophy for medical students pdf"
+                                         },
+                      "href":  "/files/activity2/Посібник з дисципліни ФІЛОСОФІЯ.pdf",
+                      "fileType":  "pdf",
+                      "pageUrl":  "activity2.html",
+                      "documentType":  "education-file"
+                  },
+                  {
+                      "id":  "document-education-%D0%92%D0%98%D0%9A%D0%9E%D0%A0%D0%98%D0%A1%D0%A2%D0%90%D0%9D%D0%9D%D0%AF%20%D0%9C%D0%9E%D0%91%D0%86%D0%9B%D0%AC%D0%9D%D0%98%D0%A5%20%D0%94%D0%9E%D0%94%D0%90%D0%A2%D0%9A%D0%86%D0%92.pdf",
+                      "type":  "document",
+                      "url":  "/files/activity2/ВИКОРИСТАННЯ МОБІЛЬНИХ ДОДАТКІВ.pdf",
+                      "title":  {
+                                    "uk":  "ВИКОРИСТАННЯ МОБІЛЬНИХ ДОДАТКІВ ДЛЯ МОТИВАЦІЇ ТА ПІДТРИМКИ НАВЧАННЯ В УМОВАХ ДИСТАНЦІЙНОГО НАВЧАННЯ.pdf",
+                                    "en":  "THE USE OF MOBILE APPLICATIONS FOR MOTIVATION AND LEARNING SUPPORT IN DISTANCE EDUCATION.pdf"
+                                },
+                      "titleEn":  "THE USE OF MOBILE APPLICATIONS FOR MOTIVATION AND LEARNING SUPPORT IN DISTANCE EDUCATION.pdf",
+                      "section":  {
+                                      "uk":  "Освітня діяльність",
+                                      "en":  "Educational Activity"
+                                  },
+                      "description":  null,
+                      "descriptionEn":  "",
+                      "topics":  [
+                                     "education",
+                                     "teaching",
+                                     "pdf",
+                                     "пдф"
+                                 ],
+                      "tags":  [
+                                   "education",
+                                   "teaching",
+                                   "pdf",
+                                   "пдф"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+
+                                              ],
+                                       "en":  [
+
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "ВИКОРИСТАННЯ МОБІЛЬНИХ ДОДАТКІВ ДЛЯ МОТИВАЦІЇ ТА ПІДТРИМКИ НАВЧАННЯ В УМОВАХ ДИСТАНЦІЙНОГО НАВЧАННЯ.pdf",
+                                         "en":  "THE USE OF MOBILE APPLICATIONS FOR MOTIVATION AND LEARNING SUPPORT IN DISTANCE EDUCATION.pdf"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "використання мобільних додатків для мотивації та підтримки навчання в умовах дистанційного навчання pdf",
+                                             "en":  "the use of mobile applications for motivation and learning support in distance education pdf"
+                                         },
+                      "href":  "/files/activity2/ВИКОРИСТАННЯ МОБІЛЬНИХ ДОДАТКІВ.pdf",
+                      "fileType":  "pdf",
+                      "pageUrl":  "activity2.html",
+                      "documentType":  "education-file"
                   },
                   {
                       "id":  "video-DMHGQJKWENo",
@@ -6041,6 +6197,245 @@
                       "language":  "uk",
                       "videoId":  "Q8KNXpftoJE",
                       "pageUrl":  "activity1.html#video-Q8KNXpftoJE",
+                      "documentType":  "video-support",
+                      "rankBoost":  55
+                  },
+                  {
+                      "id":  "video-9UyBUqF-GWY",
+                      "type":  "video",
+                      "url":  "activity1.html#video-9UyBUqF-GWY",
+                      "title":  {
+                                    "uk":  "РАШИЗМ ЯК ФОРМА ЕТНОФІЛЕТИЗМУ",
+                                    "en":  "RASHISM AS A FORM OF ETHNOPHYLETISM"
+                                },
+                      "titleEn":  "RASHISM AS A FORM OF ETHNOPHYLETISM",
+                      "section":  {
+                                      "uk":  "Відео",
+                                      "en":  "Video"
+                                  },
+                      "description":  {
+                                          "uk":  "Доповідь прот. Віталія Ігнатьєва — «Рашизм як форма етнофілетизму» (15 листопада 2026).",
+                                          "en":  "A lecture by Archpriest Vitalii Ihnatiev — ‘Rashism as a Form of Ethnophyletism’ (15 November 2026)."
+                                      },
+                      "descriptionEn":  "A lecture by Archpriest Vitalii Ihnatiev — ‘Rashism as a Form of Ethnophyletism’ (15 November 2026).",
+                      "topics":  [
+                                     "video",
+                                     "reports",
+                                     "research",
+                                     "рашизм",
+                                     "етнофілетизм",
+                                     "ідеологія",
+                                     "філософія",
+                                     "релгія",
+                                     "нація",
+                                     "церква",
+                                     "доповідь",
+                                     "відео",
+                                     "rashism",
+                                     "ethnophyletism",
+                                     "ideology",
+                                     "philosophy",
+                                     "religion",
+                                     "nation",
+                                     "church",
+                                     "report"
+                                 ],
+                      "tags":  [
+                                   "video",
+                                   "reports",
+                                   "research",
+                                   "рашизм",
+                                   "етнофілетизм",
+                                   "ідеологія",
+                                   "філософія",
+                                   "релгія",
+                                   "нація",
+                                   "церква",
+                                   "доповідь",
+                                   "відео",
+                                   "rashism",
+                                   "ethnophyletism",
+                                   "ideology",
+                                   "philosophy",
+                                   "religion",
+                                   "nation",
+                                   "church",
+                                   "report",
+                                   "Відео",
+                                   "Доповіді",
+                                   "Матеріали",
+                                   "Video",
+                                   "Reports",
+                                   "Materials"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+                                                  "рашизм",
+                                                  "етнофілетизм",
+                                                  "ідеологія",
+                                                  "філософія",
+                                                  "релгія",
+                                                  "нація",
+                                                  "церква",
+                                                  "доповідь",
+                                                  "відео",
+                                                  "Відео",
+                                                  "Доповіді",
+                                                  "Матеріали"
+                                              ],
+                                       "en":  [
+                                                  "rashism",
+                                                  "ethnophyletism",
+                                                  "ideology",
+                                                  "philosophy",
+                                                  "religion",
+                                                  "nation",
+                                                  "church",
+                                                  "report",
+                                                  "video",
+                                                  "Video",
+                                                  "Reports",
+                                                  "Materials"
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "РАШИЗМ ЯК ФОРМА ЕТНОФІЛЕТИЗМУ Доповідь прот. Віталія Ігнатьєва — «Рашизм як форма етнофілетизму» (15 листопада 2026). рашизм етнофілетизм ідеологія філософія релгія нація церква доповідь відео Відео Доповіді Матеріали",
+                                         "en":  "RASHISM AS A FORM OF ETHNOPHYLETISM A lecture by Archpriest Vitalii Ihnatiev — ‘Rashism as a Form of Ethnophyletism’ (15 November 2026). rashism ethnophyletism ideology philosophy religion nation church report video Rashism as a Form of Ethnophyletism Video Reports Materials"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "рашизм як форма етнофілетизму доповідь прот віталія ігнатьєва рашизм як форма етнофілетизму 15 листопада 2026 рашизм етнофілетизм ідеологія філософія релгія нація церква доповідь відео відео доповіді матеріали",
+                                             "en":  "rashism as a form of ethnophyletism a lecture by archpriest vitalii ihnatiev ‘rashism as a form of ethnophyletism\u0027 15 november 2026 rashism ethnophyletism ideology philosophy religion nation church report video rashism as a form of ethnophyletism video reports materials"
+                                         },
+                      "date":  "2026-11-15",
+                      "videoId":  "9UyBUqF-GWY",
+                      "pageUrl":  "activity1.html#video-9UyBUqF-GWY",
+                      "externalUrl":  "https://www.youtube.com/watch?v=9UyBUqF-GWY",
+                      "rankBoost":  45
+                  },
+                  {
+                      "id":  "document-rashism-yak-forma-etnofiletizmu",
+                      "type":  "document",
+                      "url":  "/files/video-docs/activity1/rashism-yak-forma-etnofiletizmu.pdf",
+                      "title":  {
+                                    "uk":  "РАШИЗМ ЯК ФОРМА ЕТНОФІЛЕТИЗМУ",
+                                    "en":  "Rashism as a Form of Ethnophyletism"
+                                },
+                      "titleEn":  "Rashism as a Form of Ethnophyletism",
+                      "section":  {
+                                      "uk":  "Матеріали до відео",
+                                      "en":  "Video Materials"
+                                  },
+                      "description":  {
+                                          "uk":  "Роздатковий матеріал до доповіді прот. Віталія Ігнатьєва про рашизм як форму етнофілетизму.",
+                                          "en":  "Printed handout for Archpriest Vitalii Ihnatiev’s lecture on rashism as a form of ethnophyletism."
+                                      },
+                      "descriptionEn":  "Printed handout for Archpriest Vitalii Ihnatiev’s lecture on rashism as a form of ethnophyletism.",
+                      "topics":  [
+                                     "document",
+                                     "pdf",
+                                     "materials",
+                                     "video-support",
+                                     "Матеріали",
+                                     "PDF",
+                                     "рашизм",
+                                     "етнофілетизм",
+                                     "ідеологія",
+                                     "нація",
+                                     "церква",
+                                     "філософія",
+                                     "релгія",
+                                     "доповідь",
+                                     "відео",
+                                     "пдф",
+                                     "Materials",
+                                     "rashism",
+                                     "ethnophyletism",
+                                     "ideology",
+                                     "nation",
+                                     "church",
+                                     "philosophy",
+                                     "religion",
+                                     "report",
+                                     "video"
+                                 ],
+                      "tags":  [
+                                   "document",
+                                   "pdf",
+                                   "materials",
+                                   "video-support",
+                                   "Матеріали",
+                                   "PDF",
+                                   "рашизм",
+                                   "етнофілетизм",
+                                   "ідеологія",
+                                   "нація",
+                                   "церква",
+                                   "філософія",
+                                   "релгія",
+                                   "доповідь",
+                                   "відео",
+                                   "пдф",
+                                   "Materials",
+                                   "rashism",
+                                   "ethnophyletism",
+                                   "ideology",
+                                   "nation",
+                                   "church",
+                                   "philosophy",
+                                   "religion",
+                                   "report",
+                                   "video"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+                                                  "Матеріали",
+                                                  "PDF",
+                                                  "рашизм",
+                                                  "етнофілетизм",
+                                                  "ідеологія",
+                                                  "нація",
+                                                  "церква",
+                                                  "філософія",
+                                                  "релгія",
+                                                  "доповідь",
+                                                  "відео",
+                                                  "пдф"
+                                              ],
+                                       "en":  [
+                                                  "Materials",
+                                                  "PDF",
+                                                  "rashism",
+                                                  "ethnophyletism",
+                                                  "ideology",
+                                                  "nation",
+                                                  "church",
+                                                  "philosophy",
+                                                  "religion",
+                                                  "report",
+                                                  "video"
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en"
+                               ],
+                      "searchText":  {
+                                         "uk":  "РАШИЗМ ЯК ФОРМА ЕТНОФІЛЕТИЗМУ Роздатковий матеріал до доповіді прот. Віталія Ігнатьєва про рашизм як форму етнофілетизму. Матеріали PDF рашизм етнофілетизм ідеологія нація церква філософія релгія доповідь відео пдф /files/video-docs/activity1/rashism-yak-forma-etnofiletizmu.pdf Матеріали до відео Матеріали PDF",
+                                         "en":  "Rashism as a Form of Ethnophyletism Printed handout for Archpriest Vitalii Ihnatiev’s lecture on rashism as a form of ethnophyletism. RASHISM AS A FORM OF ETHNOPHYLETISM Materials PDF rashism ethnophyletism ideology nation church philosophy religion report video /files/video-docs/activity1/rashism-yak-forma-etnofiletizmu.pdf Video support documents Materials PDF"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "рашизм як форма етнофілетизму роздатковий матеріал до доповіді прот віталія ігнатьєва про рашизм як форму етнофілетизму матеріали pdf рашизм етнофілетизм ідеологія нація церква філософія релгія доповідь відео пдф files video docs activity1 rashism yak forma etnofiletizmu pdf матеріали до відео матеріали pdf",
+                                             "en":  "rashism as a form of ethnophyletism printed handout for archpriest vitalii ihnatiev\u0027s lecture on rashism as a form of ethnophyletism rashism as a form of ethnophyletism materials pdf rashism ethnophyletism ideology nation church philosophy religion report video files video docs activity1 rashism yak forma etnofiletizmu pdf video support documents materials pdf"
+                                         },
+                      "href":  "/files/video-docs/activity1/rashism-yak-forma-etnofiletizmu.pdf",
+                      "fileType":  "pdf",
+                      "language":  "uk",
+                      "videoId":  "9UyBUqF-GWY",
+                      "pageUrl":  "activity1.html#video-9UyBUqF-GWY",
                       "documentType":  "video-support",
                       "rankBoost":  55
                   },

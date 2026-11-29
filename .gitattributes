@@ -15,3 +15,13 @@
 *.docx binary
 *.woff binary
 *.woff2 binary
+
+# Preserve the verbatim PDF.js distribution, including upstream license formatting.
+files/vendor/pdfjs-6.5.438/** -text
+files/vendor/pdfjs-6.5.438/cmaps/LICENSE whitespace=-blank-at-eol
+files/vendor/pdfjs-6.5.438/l10n/locale.json whitespace=cr-at-eol
+files/vendor/pdfjs-6.5.438/standard_fonts/LICENSE_LIBERATION whitespace=-blank-at-eol
+files/vendor/pdfjs-6.5.438/wasm/LICENSE_OPENJPEG whitespace=-blank-at-eol
+files/vendor/pdfjs-6.5.438/wasm/LICENSE_QCMS whitespace=-blank-at-eol
+files/vendor/pdfjs-6.5.438/web/images/altText_add.svg whitespace=-blank-at-eol
+files/vendor/pdfjs-6.5.438/web/images/altText_done.svg whitespace=-blank-at-eol

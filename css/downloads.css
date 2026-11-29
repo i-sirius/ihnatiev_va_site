@@ -378,6 +378,7 @@ html[data-theme="dark"] .download-row::before {
 }
 
 .download-filetype-icon {
+  --document-icon-size: 1.3rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -394,27 +395,6 @@ html[data-theme="dark"] .download-row::before {
   font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
-}
-
-.download-file-icon {
-  width: 1.3rem;
-  height: 1.3rem;
-}
-
-.download-file-icon.is-pdf {
-  color: #c23a32;
-}
-
-.download-file-icon.is-doc {
-  color: #2d63c8;
-}
-
-.download-file-icon.is-djvu {
-  color: #6c4eb5;
-}
-
-.download-file-icon.is-file {
-  color: var(--primary);
 }
 
 .download-link-text {

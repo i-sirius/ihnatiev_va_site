@@ -4,8 +4,8 @@ const SITE = {
     ownerName: "Sirius",
     authorRealName: "Віталій Ігнатьєв",
     siteDeveloperName: "Sirius",
-    buildVersion: "0.7.84",
-    buildDate: "271126",
+    buildVersion: "0.7.85",
+    buildDate: "291126",
     year: "2026",
     homeTitle: "Ігнатьєв Віталій",
     homeSubtitle: "філософ, викладач, священнослужитель",
@@ -309,6 +309,13 @@ const SITE = {
       emptyResults: "Нічого не знайдено.",
       unavailable: "Пошуковий індекс тимчасово недоступний.",
       open: "Відкрити",
+      videoMaterials: "Матеріали до відео",
+      downloadCategories: {
+        "Монографії": "Монографії",
+        "SCOPUS": "Scopus",
+        "WEB OF SCIENCE": "Web of Science",
+        "ФАХОВІ СТАТТІ": "Фахові статті"
+      },
       types: {
         page: "Сторінка",
         activity: "Діяльність",
@@ -706,6 +713,13 @@ const SITE_EN = {
       emptyResults: "Nothing found.",
       unavailable: "The search index is temporarily unavailable.",
       open: "Open",
+      videoMaterials: "Video materials",
+      downloadCategories: {
+        "Монографії": "Monographs",
+        "SCOPUS": "Scopus",
+        "WEB OF SCIENCE": "Web of Science",
+        "ФАХОВІ СТАТТІ": "Peer-reviewed articles"
+      },
       types: {
         page: "Page",
         activity: "Activity",

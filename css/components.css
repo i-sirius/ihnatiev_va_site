@@ -53,6 +53,107 @@ button:disabled {
   box-shadow: none;
 }
 
+.modal-close-button {
+  --modal-close-bg: #f0ddda;
+  --modal-close-border: #d6bdb9;
+  --modal-close-color: #78504e;
+  --modal-close-hover-bg: #e8c7c4;
+  --modal-close-hover-border: #c8a3a0;
+  --modal-close-hover-color: #653c3b;
+  --modal-close-active-bg: #ddb5b2;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--modal-close-edge, var(--modal-close-border));
+  border-radius: 50%;
+  background: var(--modal-close-surface, var(--modal-close-bg));
+  color: var(--modal-close-ink, var(--modal-close-color));
+  font-size: 20px;
+  line-height: 1;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme="dark"] .modal-close-button {
+  --modal-close-bg: #493638;
+  --modal-close-border: #715255;
+  --modal-close-color: #e5c0be;
+  --modal-close-hover-bg: #604448;
+  --modal-close-hover-border: #91676b;
+  --modal-close-hover-color: #f3d6d3;
+  --modal-close-active-bg: #765256;
+}
+
+html[data-theme="accessible"] .modal-close-button {
+  --modal-close-bg: var(--panel-bg);
+  --modal-close-border: var(--text);
+  --modal-close-color: var(--text);
+  --modal-close-hover-bg: var(--text);
+  --modal-close-hover-border: var(--text);
+  --modal-close-hover-color: var(--panel-bg);
+  --modal-close-active-bg: var(--text);
+}
+
+.modal-close-button,
+.modal-close-button:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.modal-close-button:hover:not(:disabled),
+.modal-close-button:active:not(:disabled) {
+  --modal-close-surface: var(--modal-close-hover-bg);
+  --modal-close-edge: var(--modal-close-hover-border);
+  --modal-close-ink: var(--modal-close-hover-color);
+  background: var(--modal-close-surface);
+  border-color: var(--modal-close-edge);
+  color: var(--modal-close-ink);
+}
+
+.modal-close-button:active:not(:disabled) {
+  --modal-close-surface: var(--modal-close-active-bg);
+}
+
+.modal-close-button:focus:not(:disabled) {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 2px currentColor;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.modal-close-button:focus:not(:focus-visible) {
+  border-color: var(--modal-close-edge, var(--modal-close-border));
+  box-shadow: none;
+  outline: none;
+}
+
+.modal-close-button svg {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-close-button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .modal-close-button:focus-visible {
+    outline-color: ButtonText;
+  }
+}
+
 footer {
   padding: 20px 22px max(20px, env(safe-area-inset-bottom));
   color: var(--muted);
@@ -83,4 +184,38 @@ footer {
 .footer-counter-value {
   color: var(--primary-dark);
   font-weight: 800;
+}
+
+.document-format-icon {
+  display: block;
+  width: var(--document-icon-size, 22px);
+  height: var(--document-icon-size, 22px);
+  flex: 0 0 auto;
+}
+
+.document-format-icon.is-pdf {
+  color: var(--document-pdf-color, #c23a32);
+}
+
+.document-format-icon.is-doc {
+  color: var(--document-word-color, #2d63c8);
+}
+
+.document-format-icon.is-djvu {
+  color: var(--document-djvu-color, #6c4eb5);
+}
+
+.document-format-icon.is-file {
+  color: var(--primary);
+}
+
+html[data-theme="dark"] .document-format-icon,
+.document-lightbox-filetype {
+  --document-pdf-color: #f38881;
+  --document-word-color: #90b5ff;
+  --document-djvu-color: #ba9cf0;
+}
+
+html[data-theme="accessible"] .document-format-icon {
+  color: inherit;
 }

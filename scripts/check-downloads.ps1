@@ -26,7 +26,11 @@ $AllowedFileFields = @(
   "textLayer",
   "contentKind",
   "pages",
-  "purchase"
+  "purchase",
+  "enabled",
+  "hidden",
+  "draft",
+  "search"
 )
 $AllowedGroupFields = @("title", "files")
 $AllowedPurchaseFields = @("mode", "href", "label", "subject", "message")
@@ -585,15 +589,18 @@ function Test-SearchIndex {
 
   $ManifestHrefSet = @{}
   foreach ($Entry in $ManifestFiles) {
-    $ManifestHrefSet[[string]$Entry.File.href] = $true
+    $File = $Entry.File
+    if ($File.enabled -ne $false -and $File.hidden -ne $true -and $File.draft -ne $true -and $File.search -ne $false) {
+      $ManifestHrefSet[[string]$File.href] = $File
+    }
   }
 
   $Items = @($Index.items)
   if ($Index.itemCount -ne $Items.Count) {
     Add-CheckError "files/downloads/search-index.json: itemCount does not match items length"
   }
-  if ($Items.Count -ne $ManifestFiles.Count) {
-    Add-CheckError "files/downloads/search-index.json: item count does not match files.json"
+  if ($Items.Count -ne $ManifestHrefSet.Count) {
+    Add-CheckError "files/downloads/search-index.json: item count does not match searchable records in files.json; run scripts/build-downloads-index.ps1"
   }
 
   $IdSet = @{}
@@ -620,6 +627,13 @@ function Test-SearchIndex {
     Add-SetValue $HrefSet $Href "search-index"
     if (-not $ManifestHrefSet.ContainsKey($Href)) {
       Add-CheckError "files/downloads/search-index.json: extra href not present in files.json `"$Href`""
+    } else {
+      $Label = $ManifestHrefSet[$Href].label
+      $TitleUk = if ($Label -is [string]) { $Label.Trim() } else { (Get-PlainText $Label.uk) }
+      $TitleEn = if ($Label -is [string] -or -not ($Label.PSObject.Properties.Name -contains "en")) { $TitleUk } else { (Get-PlainText $Label.en) }
+      if ($Item.title.uk -cne $TitleUk -or $Item.title.en -cne $TitleEn) {
+        Add-CheckError "files/downloads/search-index.json: outdated title for $($Item.id); run scripts/build-downloads-index.ps1"
+      }
     }
 
     $Title = Get-PlainText $Item.title

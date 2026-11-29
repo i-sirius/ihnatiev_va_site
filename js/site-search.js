@@ -567,23 +567,30 @@
       return fallbackLabels.uk[normalizedType];
     }
 
-    return normalizedType
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toLocaleUpperCase(locale));
+    return (fallbackLabels[locale] || fallbackLabels.uk).page;
   }
 
   function getResultMeta(record, locale, ui) {
-    const parts = [getResultTypeLabel(record.type, locale, ui)];
-    const section = getLocalizedValue(record.section, locale, "");
-    const category = getLocalizedValue(record.category, locale, "") || getLocalizedValue(record.documentType, locale, "");
+    if (record.type === "document" && record.documentType === "video-support") {
+      return ui.videoMaterials || (locale === "en" ? "Video materials" : "Матеріали до відео");
+    }
 
-    [section, category].forEach((item) => {
+    const type = getResultTypeLabel(record.type, locale, ui);
+    const section = !["publication", "download"].includes(record.type) && record.section && record.section[locale];
+    const category = record.type === "download" && record.category;
+    const publicCategory = typeof category === "string"
+      ? (ui.downloadCategories || {})[category]
+      : category && category[locale];
+    const parts = [];
+    const seen = new Set();
+    [type, section, publicCategory].forEach((item) => {
       const text = typeof item === "string" ? item.trim() : "";
-      if (text && parts.indexOf(text) === -1) {
+      const key = text.toLocaleLowerCase(locale);
+      if (text && !seen.has(key)) {
         parts.push(text);
+        seen.add(key);
       }
     });
-
     return parts.join(" · ");
   }
 
@@ -689,7 +696,55 @@
     return mergedItems;
   }
 
-  function createResult(record, words, query, locale, ui) {
+  function getPdfResultHref(record) {
+    const href = record.href || (record.type === "document" ? record.url : "");
+    if (!href) {
+      return "";
+    }
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin === window.location.origin && /^https?:$/.test(url.protocol) && /\.pdf$/i.test(url.pathname)) {
+        return href;
+      }
+    } catch (error) {
+      // Keep the material link if its file URL cannot be resolved.
+    }
+    return "";
+  }
+
+  function createPdfPreviewLink(record, query, locale) {
+    const href = getPdfResultHref(record);
+    if (!href) {
+      return null;
+    }
+    const link = document.createElement("a");
+    const actionLabel = locale === "en" ? "Preview PDF" : "Переглянути PDF";
+    const label = getLocalizedValue(record.title, locale, record.titleEn || "PDF");
+    link.href = href;
+    link.className = "site-search-result-link";
+    link.setAttribute("data-search-pdf-preview", "");
+    link.setAttribute("aria-label", `${actionLabel} — ${label}`);
+    link.textContent = actionLabel;
+    link.addEventListener("click", (event) => {
+      const api = window.SiteDocumentLightbox;
+      if (!api || !siteUtils.isPlainActivation(event)) {
+        return;
+      }
+      const lightbox = api.ensure({ getDownloadFileType: (file) => file.type });
+      const file = { href, label, search: query, type: "PDF", pageSearch: record.pageSearch, showDownload: true };
+      const opened = typeof lightbox.showPdfPreview === "function"
+        ? lightbox.showPdfPreview(file, link)
+        : api.shouldUseStandalonePdfPanel(file.type)
+          ? lightbox.showStandalonePdfPanel(file, link)
+          : lightbox.showPreview(file, link);
+      if (opened) {
+        event.preventDefault();
+      }
+    });
+    return link;
+  }
+
+  function createResult(record, words, query, locale, ui, videoDocuments) {
     const article = document.createElement("article");
     const meta = document.createElement("div");
     const title = document.createElement("h3");
@@ -704,6 +759,17 @@
     link.className = "site-search-result-link";
 
     meta.textContent = getResultMeta(record, locale, ui);
+    const format = window.SiteDocumentIcons.getTypeFromHref(record.href || (type === "document" ? record.url : ""));
+    if (format) {
+      const fileType = document.createElement("span");
+      fileType.className = "site-search-result-format";
+      fileType.textContent = format;
+      fileType.insertAdjacentHTML("afterbegin", window.SiteDocumentIcons.getMarkup(format));
+      if (meta.textContent) {
+        fileType.insertAdjacentHTML("afterbegin", '<span class="site-search-result-format-separator"> · </span>');
+      }
+      meta.appendChild(fileType);
+    }
     appendHighlightedText(title, getLocalizedValue(record.title, locale, record.titleEn || ""), words, locale);
     appendHighlightedText(snippet, getSnippet(record, words, locale), words, locale);
     link.textContent = getResultActionLabel(record, locale, ui);
@@ -711,11 +777,58 @@
       link.setAttribute("href", "#");
       link.setAttribute("aria-disabled", "true");
     }
+    if (type === "video" && siteUtils.isYouTubeVideoId(record.videoId)) {
+      link.addEventListener("click", (event) => {
+        const feed = window.SiteYoutubeFeed;
+        if (siteUtils.isPlainActivation(event) && feed && typeof feed.openSearchPreview === "function" &&
+            feed.openSearchPreview(record.videoId, link.href, query)) {
+          event.preventDefault();
+        }
+      });
+    } else if (type === "publication" && query && typeof siteUtils.getMaterialSearch === "function" && getPdfResultHref(record)) {
+      link.addEventListener("click", (event) => {
+        if (!siteUtils.isPlainActivation(event)) {
+          return;
+        }
+        const url = new URL(link.href);
+        if (url.origin === window.location.origin && /\/activity1\.html$/.test(url.pathname) && /^#publication-\d+$/.test(url.hash)) {
+          url.hash += `&search=${encodeQueryValue(query)}`;
+          event.preventDefault();
+          window.location.assign(url.href);
+        }
+      });
+    }
 
     article.appendChild(meta);
     article.appendChild(title);
     article.appendChild(snippet);
-    article.appendChild(link);
+
+    const file = ["document", "download", "publication"].includes(type)
+      ? createPdfPreviewLink(record, query, locale)
+      : null;
+    if (file && type === "document") {
+      article.appendChild(file);
+      return article;
+    }
+
+    const related = type === "video" ? videoDocuments.get(record.videoId) || [] : [];
+    const actions = related.map((document) => createPdfPreviewLink(document, query, locale)).filter(Boolean);
+    if (file && type === "download") {
+      actions.unshift(file, link);
+    } else {
+      actions.unshift(link);
+      if (file && type === "publication") {
+        actions.push(file);
+      }
+    }
+    if (actions.length === 1) {
+      article.appendChild(link);
+    } else {
+      const group = document.createElement("div");
+      group.className = "site-search-result-actions";
+      actions.forEach((action) => group.appendChild(action));
+      article.appendChild(group);
+    }
     return article;
   }
 
@@ -735,6 +848,7 @@
     const clearLabel = document.createElement("span");
     let indexItems = [];
     let baseIndexItems = [];
+    const videoDocuments = new Map();
     let downloadsIndexLoaded = false;
     let downloadsIndexLoading = false;
     let searchTimer = 0;
@@ -777,6 +891,9 @@
     }
 
     function render(query) {
+      if (document.querySelector("[data-document-lightbox]:not([hidden]), [data-pdf-standalone-panel]:not([hidden])")) {
+        return;
+      }
       const locale = getLocale(site);
       const words = getSearchWords(query, locale);
       const hasQuery = !!normalizeSearchText(query, locale);
@@ -820,7 +937,7 @@
 
       status.textContent = "";
       matches.slice(0, 60).forEach((item) => {
-        results.appendChild(createResult(item.record, words, query, locale, ui));
+        results.appendChild(createResult(item.record, words, query, locale, ui, videoDocuments));
       });
     }
 
@@ -913,6 +1030,13 @@
       })
       .then((payload) => {
         baseIndexItems = payload && Array.isArray(payload.items) ? payload.items : [];
+        baseIndexItems.forEach((record) => {
+          if (record.type === "document" && record.videoId && getPdfResultHref(record)) {
+            const documents = videoDocuments.get(record.videoId) || [];
+            documents.push(record);
+            videoDocuments.set(record.videoId, documents);
+          }
+        });
         indexItems = baseIndexItems;
         render(input.value || "");
       })

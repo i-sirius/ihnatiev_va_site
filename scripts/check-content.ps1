@@ -68,6 +68,12 @@ function Read-JsonFile {
       }
     }
 
+    if ($RelativePath -eq "package-lock.json") {
+      # npm uses an empty packages key for the root project. Windows
+      # PowerShell cannot represent it on the PSCustomObject it creates.
+      $Content = $Content -replace '([,{]\s*)""(\s*:)', '$1"<root package>"$2'
+    }
+
     return $Content | ConvertFrom-Json
   } catch {
     Add-CheckError "${RelativePath}: invalid JSON ($($_.Exception.Message))"

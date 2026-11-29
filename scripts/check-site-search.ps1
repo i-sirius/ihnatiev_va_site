@@ -6,6 +6,7 @@ $DownloadsManifestPath = Join-Path $Root "files/downloads/files.json"
 $DownloadsSearchIndexPath = Join-Path $Root "files/downloads/search-index.json"
 $AudioContentPath = Join-Path $Root "files/content/audio.json"
 $VideoContentPath = Join-Path $Root "files/content/video-index.json"
+$EducationFilesPath = Join-Path $Root "files/activity2/files.json"
 $SearchContentPath = Join-Path $Root "files/content/search-sections.json"
 $SiteSearchJsPath = Join-Path $Root "js/site-search.js"
 $DownloadsRendererJsPath = Join-Path $Root "js/downloads-renderer.js"
@@ -410,6 +411,7 @@ $DownloadsManifest = Read-JsonFile $DownloadsManifestPath
 $DownloadsSearchIndex = if (Test-Path -LiteralPath $DownloadsSearchIndexPath) { Read-JsonFile $DownloadsSearchIndexPath } else { $null }
 $AudioContent = Read-JsonFile $AudioContentPath
 $VideoContent = Read-JsonFile $VideoContentPath
+$EducationFiles = Read-JsonFile $EducationFilesPath
 $SearchContent = Read-JsonFile $SearchContentPath
 $SiteSearchJs = if (Test-Path -LiteralPath $SiteSearchJsPath) { Get-Content -Raw -Encoding UTF8 $SiteSearchJsPath } else { "" }
 $DownloadsRendererJs = if (Test-Path -LiteralPath $DownloadsRendererJsPath) { Get-Content -Raw -Encoding UTF8 $DownloadsRendererJsPath } else { "" }
@@ -421,6 +423,7 @@ foreach ($AudioItem in @($AudioContent.items)) {
   if (
     $AudioItem -and
     $AudioItem.enabled -ne $false -and
+    $AudioItem.hidden -ne $true -and $AudioItem.draft -ne $true -and $AudioItem.search -ne $false -and
     ([string]$AudioItem.section) -eq "church" -and
     ([string]$AudioItem.category) -eq "sermons" -and
     ([string]$AudioItem.src).Trim()
@@ -429,12 +432,14 @@ foreach ($AudioItem in @($AudioContent.items)) {
   }
 }
 $ExpectedVideoRecords = 0
-$ExpectedDocumentRecords = 0
+$ExpectedDocumentRecords = @($EducationFiles.files | Where-Object {
+  $_ -and $_.enabled -ne $false -and $_.hidden -ne $true -and $_.draft -ne $true -and $_.search -ne $false -and $_.href
+}).Count
 foreach ($VideoItem in @($VideoContent.items)) {
-  if ($VideoItem -and $VideoItem.enabled -ne $false -and ([string]$VideoItem.id).Trim()) {
+  if ($VideoItem -and $VideoItem.enabled -ne $false -and $VideoItem.hidden -ne $true -and $VideoItem.draft -ne $true -and $VideoItem.search -ne $false -and ([string]$VideoItem.id).Trim()) {
     $ExpectedVideoRecords += 1
     foreach ($Document in @($VideoItem.supportDocuments)) {
-      if ($Document -and $Document.enabled -ne $false -and ([string]$Document.url).Trim()) {
+      if ($Document -and $Document.enabled -ne $false -and $Document.hidden -ne $true -and $Document.draft -ne $true -and $Document.search -ne $false -and ([string]$Document.url).Trim()) {
         $ExpectedDocumentRecords += 1
       }
     }
@@ -451,12 +456,12 @@ foreach ($RequiredText in @("getAllFieldText", "getInitialDownloadsItemId", "dat
     Add-CheckError "js/downloads-renderer.js: missing downloads deep-link/search support `"$RequiredText`""
   }
 }
-foreach ($RequiredText in @("data-video-id", "resolveTargetVideoCard", "scheduleTargetVideoCardScroll", "video-")) {
+foreach ($RequiredText in @("data-video-id", "resolveTargetVideoCard", "resolveMaterialTarget", "video-")) {
   if ($YoutubeFeedJs.IndexOf($RequiredText) -lt 0) {
     Add-CheckError "js/youtube-feed.js: missing video deep-link support `"$RequiredText`""
   }
 }
-foreach ($RequiredText in @("getPublicationItemId", "schedulePublicationTargetResolve", "data-publication-id", "publication-")) {
+foreach ($RequiredText in @("getPublicationItemId", "resolvePublicationTarget", "resolveMaterialTarget", "data-publication-id", "publication-")) {
   if ($PageContentJs.IndexOf($RequiredText) -lt 0) {
     Add-CheckError "js/page-content.js: missing publication deep-link support `"$RequiredText`""
   }
@@ -558,7 +563,8 @@ if ($Index) {
 
     if ($Item.type -eq "document") {
       $DocumentRecords += 1
-      if (-not $Item.videoId) {
+      $IsEducationFile = $Item.documentType -eq "education-file"
+      if (-not $IsEducationFile -and -not $Item.videoId) {
         Add-CheckError "${Context}: document record missing related videoId"
       }
       if (-not $Item.href) {
@@ -569,11 +575,13 @@ if ($Index) {
           Add-CheckError "${Context}: document href ${HrefProblem}"
         }
       }
-      if (([string]$Item.fileType).ToLowerInvariant() -ne "pdf") {
-        Add-CheckError "${Context}: document record should declare fileType pdf"
+      $Format = ([string]$Item.fileType).ToLowerInvariant()
+      $AllowedFormats = if ($IsEducationFile) { @("pdf", "doc", "docx") } else { @("pdf") }
+      if ($Format -notin $AllowedFormats) {
+        Add-CheckError "${Context}: document record should declare one of $($AllowedFormats -join ', ')"
       }
-      if (([string]$Item.url) -notmatch "\.pdf($|[?#])") {
-        Add-CheckError "${Context}: document record should link directly to a PDF"
+      if ($Item.url -ne $Item.href -or ([string]$Item.url) -notmatch "\.$([regex]::Escape($Format))($|[?#])") {
+        Add-CheckError "${Context}: document record should link directly to its $Format file"
       }
     }
 
@@ -594,7 +602,7 @@ if ($Index) {
     Add-CheckError "files/search/site-search-index.json: video record count ${VideoRecords} does not match files/content/video-index.json ${ExpectedVideoRecords}"
   }
   if ($DocumentRecords -ne $ExpectedDocumentRecords) {
-    Add-CheckError "files/search/site-search-index.json: document record count ${DocumentRecords} does not match files/content/video-index.json ${ExpectedDocumentRecords}"
+    Add-CheckError "files/search/site-search-index.json: document record count ${DocumentRecords} does not match video and education catalogs (${ExpectedDocumentRecords})"
   }
   foreach ($RequiredPageId in $RequiredPageIds) {
     if (-not $Ids.ContainsKey($RequiredPageId)) {
@@ -712,6 +720,12 @@ if ($Index) {
       Add-CheckError "site search record $($RuntimeItem.id): rendered metadata contains object token"
     }
   }
+}
+
+try {
+  & (Join-Path $PSScriptRoot "build-site-search-index.ps1") -Check
+} catch {
+  Add-CheckError $_.Exception.Message
 }
 
 if ($Errors.Count -gt 0) {

@@ -243,7 +243,7 @@
 
     function getInitialDownloadsQuery() {
       const search = getInitialDownloadsParam("search");
-      const query = search || getInitialDownloadsParam("q") || getInitialDownloadsParam("item");
+      const query = search || getInitialDownloadsParam("q");
       return query && query.trim().length > 1 ? query : "";
     }
 
@@ -672,40 +672,6 @@
       return `contact.html${query ? `?${query}` : ""}`;
     }
 
-    function getFileIconMarkup(fileType = "FILE") {
-      const normalizedType = String(fileType).toUpperCase();
-
-      if (normalizedType === "PDF") {
-        return `
-          <svg class="download-file-icon is-pdf" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M6 2.8h8.4L20 8.4V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Zm7.8 1.8v4.3h4.3L13.8 4.6ZM8 17.8v-6h2.6c1.5 0 2.4.8 2.4 2.1 0 1.4-.9 2.2-2.4 2.2H9.5v1.7H8Zm1.5-3h1c.6 0 1-.3 1-.9s-.4-.8-1-.8h-1v1.7Zm4.4 3v-6h2.3c1.9 0 3.2 1.2 3.2 3s-1.3 3-3.2 3h-2.3Zm1.5-1.3h.7c1.1 0 1.8-.7 1.8-1.8s-.7-1.8-1.8-1.8h-.7v3.6Zm4.7 1.3v-6h3.9v1.3h-2.4v1.2h2.1v1.3h-2.1v2.2h-1.5Z"/>
-          </svg>
-        `;
-      }
-
-      if (normalizedType === "DOC" || normalizedType === "DOCX") {
-        return `
-          <svg class="download-file-icon is-doc" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M6 2.8h8.4L20 8.4V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Zm7.8 1.8v4.3h4.3L13.8 4.6ZM7.8 17.8v-6H10c1.9 0 3.1 1.2 3.1 3s-1.2 3-3.1 3H7.8Zm1.5-1.3H10c1 0 1.6-.6 1.6-1.7S11 13.1 10 13.1H9.3v3.4Zm7.2 1.4c-1.7 0-2.8-1.2-2.8-3.1s1.1-3.1 2.8-3.1 2.8 1.2 2.8 3.1-1.1 3.1-2.8 3.1Zm0-1.3c.8 0 1.3-.7 1.3-1.8s-.5-1.8-1.3-1.8-1.3.7-1.3 1.8.5 1.8 1.3 1.8Z"/>
-          </svg>
-        `;
-      }
-
-      if (normalizedType === "DJVU" || normalizedType === "DJV") {
-        return `
-          <svg class="download-file-icon is-djvu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M6 2.8h8.4L20 8.4V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Zm7.8 1.8v4.3h4.3L13.8 4.6ZM7.7 17.8v-6h1.5v4.7h2.3v1.3H7.7Zm5.2.1c-1 0-1.8-.3-2.4-.9l.8-1.1c.4.4.8.6 1.4.6.6 0 .9-.3.9-.8v-3.9h1.5v3.9c0 1.4-.8 2.2-2.2 2.2Zm5.2 0c-1.8 0-2.9-1.2-2.9-3.1s1.1-3.1 2.9-3.1c1 0 1.8.4 2.3 1l-.9 1c-.3-.4-.8-.7-1.4-.7-.9 0-1.4.7-1.4 1.8s.6 1.8 1.4 1.8c.6 0 1.1-.3 1.4-.7l.9 1c-.5.7-1.3 1-2.3 1Z"/>
-          </svg>
-        `;
-      }
-
-      return `
-        <svg class="download-file-icon is-file" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M6 2.8h8.4L20 8.4V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Zm7.8 1.8v4.3h4.3L13.8 4.6ZM8 17.7v-5.8h1.5v4.5h2.6v1.3H8Zm5-5.8h1.5v5.8H13v-5.8Zm2.8 0h4.1v1.3h-2.6v1h2.2v1.3h-2.2v2.2h-1.5v-5.8Z"/>
-        </svg>
-      `;
-    }
-
     function shouldUseDirectPdfActions(fileType = "FILE") {
       return Boolean(
         window.SiteDocumentLightbox &&
@@ -811,7 +777,7 @@
       icon.className = "download-filetype-icon";
       label.className = "download-filetype-label";
 
-      icon.insertAdjacentHTML("beforeend", getFileIconMarkup(fileType));
+      icon.insertAdjacentHTML("beforeend", window.SiteDocumentIcons.getMarkup(fileType));
       label.textContent = fileType;
 
       fileTypeElement.appendChild(icon);
@@ -860,8 +826,8 @@
         if (setSafeUrlAttribute(summary, "data-preview-href", href)) {
           summary.dataset.previewLabel = label;
           summary.dataset.previewType = fileType;
-          if (previewSearch && previewSearch.term) {
-            summary.dataset.previewSearch = context.searchQuery || previewSearch.term;
+          if (fileType === "PDF" && context.searchQuery) {
+            summary.dataset.previewSearch = context.searchQuery;
           }
           if (previewSearch && previewSearch.page) {
             summary.dataset.previewPage = previewSearch.page;
@@ -895,7 +861,7 @@
       return summary;
     }
 
-    function createDownloadActions(file = {}) {
+    function createDownloadActions(file = {}, context = {}) {
       const fileType = getFileType(file);
       const href = getFileHref(file);
       const label = getFileLabel(file);
@@ -944,6 +910,7 @@
           openLink.setAttribute("data-pdf-standalone-trigger", "");
           openLink.setAttribute("data-pdf-standalone-href", String(href).trim());
           openLink.setAttribute("data-pdf-standalone-label", label);
+          openLink.setAttribute("data-pdf-standalone-search", context.searchQuery || "");
         }
         actions.appendChild(openLink);
       }
@@ -978,12 +945,13 @@
       const itemKeys = getDownloadItemKeys(file);
 
       if (itemKeys.length) {
+        listItem.downloadItemKeys = itemKeys;
         listItem.setAttribute("data-download-item", itemKeys[0]);
         listItem.setAttribute("data-download-item-aliases", itemKeys.join(" "));
       }
       row.className = "download-row";
       row.appendChild(createDownloadSummary(file, context));
-      row.appendChild(createDownloadActions(file));
+      row.appendChild(createDownloadActions(file, context));
       listItem.appendChild(row);
 
       return listItem;
@@ -1006,8 +974,8 @@
 
       const items = container.querySelectorAll("[data-download-item]");
       for (let index = 0; index < items.length; index += 1) {
-        const aliases = ` ${items[index].getAttribute("data-download-item-aliases") || ""} `;
-        if (aliases.indexOf(` ${normalizedItemId} `) !== -1) {
+        const aliases = items[index].downloadItemKeys || [];
+        if (aliases.indexOf(normalizedItemId) !== -1) {
           return items[index];
         }
       }
@@ -1015,59 +983,30 @@
       return null;
     }
 
-    function markDownloadItem(container, itemId) {
-      const target = findDownloadItemElement(container, itemId);
-      if (!target) {
-        return false;
-      }
-
-      if (target.classList) {
-        target.classList.add("is-targeted");
-      }
-      target.style.scrollMarginTop = "96px";
+    function markDownloadItem(target) {
+      target.classList.add("is-targeted");
       target.style.outline = "2px solid rgba(145, 110, 42, 0.45)";
       target.style.outlineOffset = "4px";
-      if (typeof target.scrollIntoView === "function") {
-        target.scrollIntoView(true);
-        if (typeof window.scrollBy === "function") {
-          window.setTimeout(() => window.scrollBy(0, -88), 20);
-        }
-      }
       window.setTimeout(() => {
-        if (target.classList) {
-          target.classList.remove("is-targeted");
-        }
+        target.classList.remove("is-targeted");
         target.style.outline = "";
         target.style.outlineOffset = "";
       }, 2800);
-      return true;
     }
 
-    function markFirstDownloadResult(container) {
-      const target = container ? container.querySelector("[data-download-item]") : null;
+    function resolveDownloadsTarget(container, state) {
+      const target = state.item
+        ? findDownloadItemElement(container, state.item)
+        : state.query && container.querySelector("[data-download-item]");
       if (!target) {
-        return false;
-      }
-
-      return markDownloadItem(container, target.getAttribute("data-download-item"));
-    }
-
-    function scheduleDownloadsTargetResolve(container, state) {
-      const delays = [0, 120, 300, 700, 1200, 2000, 3200];
-      if (!state || (!state.item && !state.query)) {
         return;
       }
 
-      delays.forEach((delay) => {
-        window.setTimeout(() => {
-          if (state.item && markDownloadItem(container, state.item)) {
-            return;
-          }
-          if (state.query) {
-            markFirstDownloadResult(container);
-          }
-        }, delay);
-      });
+      const subgroup = target.closest("details");
+      if (subgroup) {
+        subgroup.open = true;
+      }
+      siteUtils.resolveMaterialTarget(target, markDownloadItem);
     }
 
     function createEmptyMessage(text, className) {
@@ -1260,14 +1199,15 @@
       return panel;
     }
 
-    function filterMonographs(monographs, words, topic) {
+    function filterMonographs(monographs, words, topic, itemId) {
       return monographs.filter((file) =>
+        (itemId && getDownloadItemKeys(file).includes(itemId)) ||
         matchesTopic(file, { collection: "monographs" }, topic) &&
         matchesSearch(file, { category: getDownloadsUi().monographsTitle || "Монографії" }, words)
       );
     }
 
-    function filterArticleGroups(articleGroups, words, topic) {
+    function filterArticleGroups(articleGroups, words, topic, itemId) {
       return articleGroups
         .map((group) => {
           const category = getLocalizedValue(group.title, getDownloadsUi().subgroupFallback || "Розділ");
@@ -1276,6 +1216,7 @@
             title: group.title,
             category,
             files: files.filter((file) =>
+              (itemId && getDownloadItemKeys(file).includes(itemId)) ||
               matchesTopic(file, { collection: "articles" }, topic) &&
               matchesSearch(file, { category }, words)
             )
@@ -1291,15 +1232,15 @@
       }, 0);
     }
 
-    function renderGroupsInto(container, groups, query, topic = "all") {
+    function renderGroupsInto(container, groups, query, topic, itemId) {
       const downloadsUi = getDownloadsUi();
       const words = getSearchWords(query);
       const activeTopic = topic || "all";
       const hasActiveFilter = words.length || activeTopic !== "all";
       const monographs = Array.isArray(groups.monographs) ? groups.monographs : [];
       const articleGroups = Array.isArray(groups.articles) ? groups.articles : [];
-      const filteredMonographs = filterMonographs(monographs, words, activeTopic);
-      const filteredArticleGroups = filterArticleGroups(articleGroups, words, activeTopic);
+      const filteredMonographs = filterMonographs(monographs, words, activeTopic, itemId);
+      const filteredArticleGroups = filterArticleGroups(articleGroups, words, activeTopic, itemId);
       const totalMatches = filteredMonographs.length + countArticleFiles(filteredArticleGroups);
       const groupsWrap = document.createElement("div");
       const monographsSection = document.createElement("section");
@@ -1425,6 +1366,7 @@
               state.query,
               state.topicFiltersExpanded,
               (topic) => {
+                state.item = "";
                 state.topic = topic || "all";
                 if (state.topic !== "all") {
                   state.topicFiltersExpanded = true;
@@ -1437,8 +1379,7 @@
               }
             )
           );
-          renderGroupsInto(results, groups, state.query, state.topic);
-          scheduleDownloadsTargetResolve(results, state);
+          renderGroupsInto(results, groups, state.query, state.topic, state.item);
         }
         const searchControls = createSearchControls((query) => {
           state.query = query;
@@ -1460,6 +1401,7 @@
         element.appendChild(filters);
         element.appendChild(results);
         renderCurrentGroups();
+        resolveDownloadsTarget(results, state);
       });
     }
 

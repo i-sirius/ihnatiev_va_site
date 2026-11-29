@@ -3,6 +3,7 @@
     let lightbox = document.querySelector("[data-gallery-lightbox]");
 
     if (!lightbox) {
+      const closeIcon = window.SiteUtils.modalCloseIcon || "×";
       lightbox = document.createElement("div");
       lightbox.className = "gallery-lightbox";
       lightbox.hidden = true;
@@ -10,7 +11,7 @@
       lightbox.innerHTML = `
         <div class="lightbox-stage">
           <div class="lightbox-toolbar">
-            <button class="lightbox-close" type="button" data-lightbox-close>×</button>
+            <button class="modal-close-button" type="button" data-lightbox-close>${closeIcon}</button>
           </div>
           <div class="lightbox-content">
             <button class="lightbox-nav prev" type="button" data-lightbox-prev>‹</button>
@@ -89,7 +90,9 @@
     }
 
     function showByIndex(index) {
-      if (!state.items.length) {
+      if (!state.items.length || document.querySelector(
+        "[data-document-lightbox]:not([hidden]), [data-video-lightbox]:not([hidden]), [data-pdf-standalone-panel]:not([hidden])"
+      )) {
         return;
       }
 

@@ -50,8 +50,31 @@
 Перед рефакторингом або публікацією бажано запускати:
 
 ```powershell
+npm ci --ignore-scripts
 npm run check:content
 ```
+
+Після змін у джерелах пошуку перебудуйте індекс і додайте його до того самого pull request. Перевірка GitHub Actions порівнює записи з джерелами та показує ID відсутніх або застарілих матеріалів.
+
+Якщо зміни стосуються `files/downloads/files.json`, спершу запустіть `scripts/build-downloads-index.ps1` і теж додайте оновлений індекс завантажень до pull request.
+
+```powershell
+.\scripts\build-site-search-index.ps1
+.\scripts\check-site-search.ps1
+```
+
+Після додавання, заміни чи вилучення опублікованого PDF оновіть індекс тексту в тій самій гілці. Для генерації потрібен Poppler із командою `pdftotext`.
+
+```powershell
+node scripts/build-pdf-text-index.js
+node scripts/build-pdf-text-index.js --check
+```
+
+За потреби передайте скрипту повний шлях до `pdftotext`. Перевірка в CI звіряє перелік опублікованих файлів та SHA-256 без Poppler.
+
+Вбудований перегляд у сучасних браузерах завантажує Mozilla PDF.js **6.5.438** і worker з `files/vendor/pdfjs-6.5.438/` під час першого відкриття PDF. Дистрибутив походить з [офіційного пакета pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438) і має ліцензію Apache-2.0. Українська локалізація походить з [того самого тега Mozilla](https://github.com/mozilla/pdf.js/blob/v6.5.438/l10n/uk/viewer.ftl), англійська вбудована у viewer layer. Під час оновлення версії замініть core, worker, viewer layer, CSS і допоміжні ресурси разом. Файли для виконання JavaScript із PDF і редактор анотацій в інтерфейсі не використовуються.
+
+PDF.js шукає у власному текстовому шарі. Повний PDF-індекс залишається для резервного переглядача. Глобальний пошук використовує власний індекс матеріалів із метаданими й уривками `pageSearch`. Safari/iOS 12 та браузери без потрібних API використовують резервний переглядач.
 
 Якщо на Windows-машині ще немає Node/npm, можна запустити локальний дубль:
 

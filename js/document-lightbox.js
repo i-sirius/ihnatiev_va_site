@@ -1,4 +1,68 @@
 (() => {
+  const focusableSelector = "a[href], button, input, select, textarea, iframe, audio[controls], video[controls], object, embed, summary, [tabindex], [contenteditable]:not([contenteditable='false'])";
+  let pdfTextIndex;
+  let pdfViewerModule;
+
+  function getModernPdfUrl(href) {
+    try {
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || url.search || url.username || url.password ||
+          !/^https?:$/.test(url.protocol) ||
+          !/^\/files\/(?:activity2|downloads|publications|video-docs)\/.+\.pdf$/i.test(url.pathname) ||
+          /%(?:2f|5c|00)/i.test(url.pathname)) return "";
+      url.hash = "";
+      return url.href;
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function supportsModernPdf() {
+    return !document.documentElement.classList.contains("no-modern-effects") &&
+      !!Promise.withResolvers && !!Map.prototype.getOrInsertComputed &&
+      !!window.Worker && !!window.ResizeObserver && "noModule" in document.createElement("script");
+  }
+
+  function loadPdfViewer() {
+    if (!pdfViewerModule) {
+      const script = document.createElement("script");
+      const style = document.createElement("link");
+      script.type = "module";
+      script.src = "js/pdf-viewer.mjs";
+      style.rel = "stylesheet";
+      style.href = "files/vendor/pdfjs-6.5.438/web/pdf_viewer.css";
+      pdfViewerModule = Promise.all([script, style].map((element) => new Promise((resolve, reject) => {
+        element.onload = resolve;
+        element.onerror = reject;
+        document.head.appendChild(element);
+      }))).then(() => window.sitePdfViewer).then((open) => {
+        if (typeof open !== "function") throw new Error("PDF viewer unavailable");
+        return open;
+      }).catch((error) => {
+        script.remove();
+        style.remove();
+        pdfViewerModule = null;
+        throw error;
+      });
+    }
+    return pdfViewerModule;
+  }
+
+  function loadPdfTextIndex() {
+    if (!pdfTextIndex) {
+      pdfTextIndex = fetch("files/search/pdf-text-index.json").then((response) => {
+        if (!response.ok) {
+          throw new Error("PDF text index unavailable");
+        }
+        return response.json();
+      }).catch(() => {
+        pdfTextIndex = null;
+        return null;
+      });
+    }
+    return pdfTextIndex;
+  }
+
   function canPreviewDownloadFile(fileType = "FILE") {
     const normalizedType = String(fileType).toUpperCase();
     return ["PDF", "PNG", "JPG", "JPEG", "WEBP", "GIF", "TXT", "HTM", "HTML"].indexOf(
@@ -33,13 +97,14 @@
       return true;
     }
 
-    return isIOSPdfEnvironment();
+    return !supportsModernPdf() && (isIOSPdfEnvironment() || navigator.pdfViewerEnabled === false);
   }
 
   function shouldUseStandalonePdfPanel(fileType = "FILE") {
     return (
       String(fileType).toUpperCase() === "PDF" &&
       !document.documentElement.classList.contains("no-modern-effects") &&
+      !supportsModernPdf() &&
       isIOSPdfEnvironment() &&
       isStandaloneAppMode()
     );
@@ -50,6 +115,7 @@
     getLocalizedValue = (value, fallback = "") => value || fallback,
     getDownloadFileType = () => "FILE"
   } = {}) {
+    const closeIcon = window.SiteUtils.modalCloseIcon || "×";
     let lightbox = document.querySelector("[data-document-lightbox]");
 
     if (!lightbox) {
@@ -57,12 +123,15 @@
       lightbox.className = "gallery-lightbox document-lightbox";
       lightbox.hidden = true;
       lightbox.setAttribute("data-document-lightbox", "");
+      lightbox.setAttribute("role", "dialog");
+      lightbox.setAttribute("aria-modal", "true");
+      lightbox.setAttribute("aria-labelledby", "document-lightbox-title");
       lightbox.innerHTML = `
         <div class="lightbox-stage document-lightbox-stage">
           <div class="lightbox-toolbar document-lightbox-toolbar">
             <div class="document-lightbox-meta">
               <span class="document-lightbox-filetype" data-document-filetype></span>
-              <span class="document-lightbox-title" data-document-title></span>
+              <span id="document-lightbox-title" class="document-lightbox-title" data-document-title></span>
             </div>
             <div class="document-lightbox-actions">
               <a
@@ -78,38 +147,66 @@
                 download
                 data-document-download
               ></a>
-              <button class="lightbox-close" type="button" data-document-close>×</button>
+              <button class="modal-close-button" type="button" data-document-close>${closeIcon}</button>
             </div>
           </div>
           <div class="document-lightbox-view">
-            <div class="document-lightbox-search-hit" data-document-search-hit hidden>
-              <div class="document-lightbox-search-meta">
-                <span data-document-search-label></span>
-                <mark data-document-search-term></mark>
+            <div class="document-pdf-search" data-document-pdf-search hidden>
+              <form class="document-pdf-search-form" data-document-pdf-search-form>
+                <label>
+                  <span data-document-pdf-search-label></span>
+                  <input type="search" autocomplete="off" data-document-pdf-search-input>
+                </label>
+                <button type="submit" data-document-pdf-search-submit></button>
+                <div class="document-pdf-search-navigation" data-document-search-controls hidden>
+                  <span data-document-search-count aria-live="polite"></span>
+                  <button type="button" data-document-search-prev></button>
+                  <button type="button" data-document-search-next></button>
+                </div>
+                <button type="button" data-document-pdf-search-clear></button>
+                <div class="document-pdf-reading-controls" data-document-pdf-reading-controls hidden>
+                  <input type="number" min="1" inputmode="numeric" data-pdf-page>
+                  <span data-pdf-pages></span>
+                  <button type="button" data-pdf-scale="out">−</button>
+                  <button type="button" data-pdf-scale="in">+</button>
+                  <select data-pdf-fit>
+                    <option value="page-fit"></option>
+                    <option value="page-width"></option>
+                    <option value="custom" disabled></option>
+                  </select>
+                </div>
+                <p role="status" data-document-pdf-search-status hidden></p>
+              </form>
+              <div class="document-lightbox-search-hit" data-document-search-hit hidden>
                 <span data-document-search-page></span>
+                <p data-document-search-snippet></p>
               </div>
-              <p data-document-search-snippet></p>
-              <div class="document-lightbox-search-controls" data-document-search-controls hidden>
-                <button type="button" data-document-search-prev></button>
-                <span data-document-search-count></span>
-                <button type="button" data-document-search-next></button>
-              </div>
-            </div>
-            <div class="document-lightbox-text-search" data-document-text-search hidden>
-              <div class="document-lightbox-text-search-title" data-document-text-search-title></div>
-              <p data-document-text-search-body></p>
+              <details class="document-pdf-search-context" data-document-pdf-search-context hidden>
+                <summary id="document-pdf-text-title" data-document-text-search-title></summary>
+                <div class="document-lightbox-text-search" data-document-text-search role="region"
+                  tabindex="0" aria-labelledby="document-pdf-text-title">
+                  <p data-document-text-search-body></p>
+                  <p data-document-pdf-native-note hidden></p>
+                </div>
+              </details>
             </div>
             <iframe
               class="document-lightbox-frame"
               data-document-frame
               hidden
             ></iframe>
-            <div class="document-lightbox-fallback" data-document-fallback hidden>
+            <div class="document-pdf-renderer" data-document-pdf-renderer hidden>
+              <div class="document-pdf-viewport" tabindex="0" role="region">
+                <div class="pdfViewer"></div>
+              </div>
+            </div>
+            <div class="document-lightbox-fallback" data-document-fallback role="status" hidden>
               <p class="document-lightbox-fallback-title" data-document-fallback-title></p>
               <p class="document-lightbox-fallback-text" data-document-fallback-text></p>
             </div>
           </div>
         </div>
+        <span class="document-lightbox-focus-end" tabindex="0" data-document-focus-end></span>
       `;
       document.body.appendChild(lightbox);
     }
@@ -139,9 +236,10 @@
               rel="noopener noreferrer"
               data-pdf-standalone-open
             ></a>
+            <a class="pdf-standalone-action" download data-pdf-standalone-download hidden></a>
             <button class="pdf-standalone-action" type="button" data-pdf-standalone-share></button>
             <button class="pdf-standalone-action" type="button" data-pdf-standalone-copy></button>
-            <button class="pdf-standalone-action" type="button" data-pdf-standalone-close></button>
+            <button class="modal-close-button" type="button" data-pdf-standalone-close>${closeIcon}</button>
           </div>
           <label class="pdf-standalone-copy-field" data-pdf-standalone-copy-fallback hidden>
             <span data-pdf-standalone-copy-label></span>
@@ -185,27 +283,36 @@
         "Можна відкрити файл окремо або одразу завантажити його кнопкою вище.";
     }
 
-    const frame = lightbox.querySelector("[data-document-frame]");
     const fallback = lightbox.querySelector("[data-document-fallback]");
     const title = lightbox.querySelector("[data-document-title]");
     const filetype = lightbox.querySelector("[data-document-filetype]");
     const openLink = lightbox.querySelector("[data-document-open]");
     const downloadLink = lightbox.querySelector("[data-document-download]");
-    const searchHit = lightbox.querySelector("[data-document-search-hit]");
-    const searchLabel = lightbox.querySelector("[data-document-search-label]");
-    const searchTerm = lightbox.querySelector("[data-document-search-term]");
-    const searchPage = lightbox.querySelector("[data-document-search-page]");
-    const searchSnippet = lightbox.querySelector("[data-document-search-snippet]");
-    const searchControls = lightbox.querySelector("[data-document-search-controls]");
-    const searchPrev = lightbox.querySelector("[data-document-search-prev]");
-    const searchNext = lightbox.querySelector("[data-document-search-next]");
-    const searchCount = lightbox.querySelector("[data-document-search-count]");
-    const textSearch = lightbox.querySelector("[data-document-text-search]");
-    const textSearchTitle = lightbox.querySelector("[data-document-text-search-title]");
-    const textSearchBody = lightbox.querySelector("[data-document-text-search-body]");
+    const pdfSearch = document.querySelector("[data-document-pdf-search]");
+    const pdfSearchForm = pdfSearch.querySelector("form");
+    const pdfSearchInput = pdfSearchForm.querySelector("input");
+    const pdfSearchStatus = pdfSearchForm.querySelector("[data-document-pdf-search-status]");
+    const pdfReader = lightbox.querySelector("[data-document-pdf-renderer]");
+    const readingControls = pdfSearchForm.querySelector("[data-document-pdf-reading-controls]");
+    const pdfPage = readingControls.querySelector("[data-pdf-page]");
+    const pdfPages = readingControls.querySelector("[data-pdf-pages]");
+    const pdfFit = readingControls.querySelector("[data-pdf-fit]");
+    const searchHit = pdfSearch.querySelector("[data-document-search-hit]");
+    const searchPage = pdfSearch.querySelector("[data-document-search-page]");
+    const searchSnippet = pdfSearch.querySelector("[data-document-search-snippet]");
+    const searchControls = pdfSearch.querySelector("[data-document-search-controls]");
+    const searchPrev = pdfSearch.querySelector("[data-document-search-prev]");
+    const searchNext = pdfSearch.querySelector("[data-document-search-next]");
+    const searchCount = pdfSearch.querySelector("[data-document-search-count]");
+    const searchContext = pdfSearch.querySelector("[data-document-pdf-search-context]");
+    const textSearch = pdfSearch.querySelector("[data-document-text-search]");
+    const textSearchTitle = pdfSearch.querySelector("[data-document-text-search-title]");
+    const textSearchBody = pdfSearch.querySelector("[data-document-text-search-body]");
+    const pdfNativeNote = pdfSearch.querySelector("[data-document-pdf-native-note]");
     const standaloneTitle = standalonePanel.querySelector("[data-pdf-standalone-title]");
     const standaloneText = standalonePanel.querySelector("[data-pdf-standalone-text]");
     const standaloneOpen = standalonePanel.querySelector("[data-pdf-standalone-open]");
+    const standaloneDownload = standalonePanel.querySelector("[data-pdf-standalone-download]");
     const standaloneShare = standalonePanel.querySelector("[data-pdf-standalone-share]");
     const standaloneCopy = standalonePanel.querySelector("[data-pdf-standalone-copy]");
     const standaloneClose = standalonePanel.querySelector("[data-pdf-standalone-close]");
@@ -213,21 +320,132 @@
     const standaloneCopyLabel = standalonePanel.querySelector("[data-pdf-standalone-copy-label]");
     const standaloneCopyInput = standalonePanel.querySelector("[data-pdf-standalone-copy-input]");
     const standaloneCopyStatus = standalonePanel.querySelector("[data-pdf-standalone-copy-status]");
+    const closeButton = lightbox.querySelector("[data-document-close]");
+    const focusEnd = lightbox.querySelector("[data-document-focus-end]");
+    const modal = lightbox.documentModalState || {
+      active: null,
+      trigger: null,
+      background: new Map(),
+      tabIndexes: new Map(),
+      observer: null
+    };
+    lightbox.documentModalState = modal;
 
-    function closeLightbox() {
+    function focusElement(element) {
+      if (element) {
+        element.focus({ preventScroll: true });
+      }
+    }
+
+    function focusFallback() {
+      const main = document.querySelector("main");
+      if (main) {
+        if (!main.hasAttribute("tabindex")) {
+          main.tabIndex = -1;
+          main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+        }
+        focusElement(main);
+      }
+    }
+
+    function isolateBackground() {
+      Array.from(document.body.children).forEach((element) => {
+        if (element === modal.active || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(element.tagName)) {
+          return;
+        }
+        const attribute = "inert" in element ? "inert" : "aria-hidden";
+        if (!modal.background.has(element)) {
+          modal.background.set(element, { attribute, value: element.getAttribute(attribute) });
+          element.setAttribute(attribute, attribute === "inert" ? "" : "true");
+        }
+        if (attribute === "aria-hidden") {
+          const descendants = Array.from(element.querySelectorAll(focusableSelector));
+          if (element.matches(focusableSelector)) {
+            descendants.unshift(element);
+          }
+          descendants.forEach((node) => {
+            if (!modal.tabIndexes.has(node)) {
+              modal.tabIndexes.set(node, node.getAttribute("tabindex"));
+              node.tabIndex = -1;
+            }
+          });
+        }
+      });
+    }
+
+    function restoreAttribute(element, name, value) {
+      if (value === null) {
+        element.removeAttribute(name);
+      } else {
+        element.setAttribute(name, value);
+      }
+    }
+
+    function openModal(dialog, trigger, initialFocus, close) {
+      if (modal.active === dialog) {
+        return;
+      }
+      const previousTrigger = modal.trigger;
+      if (modal.active) {
+        modal.close(false);
+      }
+      modal.active = dialog;
+      modal.close = close;
+      modal.trigger = trigger || previousTrigger || document.activeElement;
+      document.body.classList.add(dialog === standalonePanel ? "pdf-standalone-open" : "lightbox-open");
+      focusElement(initialFocus);
+      isolateBackground();
+      if (window.MutationObserver) {
+        modal.observer = new MutationObserver((records) => {
+          if (modal.active && records.some((record) => !modal.active.contains(record.target))) {
+            isolateBackground();
+          }
+        });
+        modal.observer.observe(document.body, { childList: true, subtree: true });
+      }
+    }
+
+    function releaseModal(dialog, restoreFocus) {
+      if (modal.active !== dialog) {
+        return;
+      }
+      modal.active = null;
+      modal.close = null;
+      if (modal.observer) {
+        modal.observer.disconnect();
+        modal.observer = null;
+      }
+      modal.background.forEach(({ attribute, value }, element) => restoreAttribute(element, attribute, value));
+      modal.tabIndexes.forEach((value, element) => restoreAttribute(element, "tabindex", value));
+      modal.background.clear();
+      modal.tabIndexes.clear();
+
+      const trigger = modal.trigger;
+      modal.trigger = null;
+      if (restoreFocus) {
+        if (trigger && trigger.isConnected && !trigger.disabled && trigger.getClientRects().length && !dialog.contains(trigger)) {
+          focusElement(trigger);
+        }
+        if (document.activeElement !== trigger || trigger === document.body) {
+          focusFallback();
+        }
+      }
+    }
+
+    function getModalControls() {
+      return Array.from(modal.active.querySelectorAll(focusableSelector)).filter((element) =>
+        !element.hasAttribute("data-document-focus-end") && !element.disabled && element.tabIndex >= 0 && element.getClientRects().length
+      );
+    }
+
+    function closeLightbox(restoreFocus = true) {
       lightbox.hidden = true;
       document.body.classList.remove("lightbox-open");
-      frame && frame.setAttribute("hidden", "");
       fallback && fallback.setAttribute("hidden", "");
-
-      if (frame) {
-        if (frame.previewRefreshTimer) {
-          window.clearTimeout(frame.previewRefreshTimer);
-          frame.previewRefreshTimer = 0;
-        }
-        frame.src = "about:blank";
-        frame.dataset.currentPreviewHref = "";
-      }
+      replacePreviewFrame();
+      releasePdfDocument();
+      releaseModernPdf();
+      releaseModal(lightbox, restoreFocus);
     }
 
     function getAbsoluteFileHref(href = "") {
@@ -240,7 +458,7 @@
 
     function getPdfPreviewHref(href = "", search = "", page = "") {
       const cleanHref = String(href || "").split("#")[0];
-      const parts = ["toolbar=1", "navpanes=0", "view=FitH"];
+      const parts = ["toolbar=1", "navpanes=0"];
       const normalizedSearch = String(search || "").trim();
       const pageNumber = parseInt(page, 10);
 
@@ -255,330 +473,386 @@
       return `${cleanHref}#${parts.join("&")}`;
     }
 
-    function getPreviewBaseHref(href = "") {
-      return String(href || "").split("#")[0];
+    function replacePreviewFrame(href = "") {
+      const current = lightbox.querySelector("[data-document-frame]");
+      const next = current.cloneNode(false);
+      next.hidden = !href;
+      if (href) {
+        next.setAttribute("src", href);
+      } else {
+        next.removeAttribute("src");
+      }
+      // Replacing the frame avoids adding its navigations to the page's history.
+      current.parentNode.replaceChild(next, current);
     }
 
-    function refreshPdfPreviewFrame(targetFrame, nextHref = "", forceHashRefresh = false) {
-      if (!targetFrame || !nextHref) {
+    function releasePdfDocument() {
+      const documentState = lightbox.pdfDocument;
+      if (!documentState) {
         return;
       }
+      lightbox.pdfDocument = null;
+      if (documentState.controller) {
+        documentState.controller.abort();
+      }
+      if (documentState.objectUrl) {
+        URL.revokeObjectURL(documentState.objectUrl);
+      }
+    }
 
-      const currentHref = targetFrame.dataset.currentPreviewHref || "";
-      const sameHref = currentHref === nextHref;
-      const sameBase =
-        currentHref &&
-        getPreviewBaseHref(currentHref) === getPreviewBaseHref(nextHref);
+    function releaseModernPdf() {
+      const session = lightbox.modernPdf;
+      lightbox.modernPdf = null;
+      pdfReader.hidden = true;
+      readingControls.hidden = true;
+      if (session && session.viewer) {
+        session.viewer.destroy().catch(() => {});
+      }
+    }
 
-      if (sameHref) {
-        return;
+    function startModernPdf(file, frame, openLink) {
+      const url = getModernPdfUrl(file.href);
+      if (!url || !supportsModernPdf()) {
+        return false;
       }
 
-      if (targetFrame.previewRefreshTimer) {
-        window.clearTimeout(targetFrame.previewRefreshTimer);
-        targetFrame.previewRefreshTimer = 0;
-      }
+      const en = site.currentLocale === "en";
+      const session = { query: file.search || "", viewer: null };
+      lightbox.modernPdf = session;
+      preparePdfSearch(file, lightbox, frame.parentNode, openLink, true, true);
+      fallbackTitle.textContent = en ? "Loading PDF…" : "Завантаження PDF…";
+      fallbackText.textContent = "";
+      fallback.hidden = false;
+      pdfReader.firstElementChild.setAttribute("aria-label", en ? "PDF document" : "Документ PDF");
+      pdfPage.setAttribute("aria-label", en ? "Page number" : "Номер сторінки");
+      pdfFit.setAttribute("aria-label", en ? "Page zoom" : "Масштаб сторінки");
+      pdfFit.options[0].textContent = en ? "Whole page" : "Ціла сторінка";
+      pdfFit.options[1].textContent = en ? "Fit width" : "За шириною";
+      pdfFit.options[2].textContent = en ? "Custom zoom" : "Власний масштаб";
+      readingControls.querySelector('[data-pdf-scale="out"]').setAttribute("aria-label", en ? "Zoom out" : "Зменшити масштаб");
+      readingControls.querySelector('[data-pdf-scale="in"]').setAttribute("aria-label", en ? "Zoom in" : "Збільшити масштаб");
+      searchPdf(session.query);
 
-      targetFrame.dataset.currentPreviewHref = nextHref;
-
-      if (forceHashRefresh && sameBase) {
-        targetFrame.src = "about:blank";
-        targetFrame.previewRefreshTimer = window.setTimeout(() => {
-          targetFrame.previewRefreshTimer = 0;
-          if (targetFrame.dataset.currentPreviewHref === nextHref) {
-            targetFrame.src = nextHref;
+      loadPdfViewer().then((open) => {
+        if (lightbox.modernPdf !== session) return;
+        pdfReader.hidden = false;
+        session.viewer = open({
+          url,
+          host: pdfReader,
+          language: en ? "en" : "uk",
+          page: parseInt(file.page, 10),
+          onPage(page, count, fit) {
+            if (lightbox.modernPdf !== session) return;
+            pdfPage.value = page;
+            pdfPage.max = count;
+            pdfPages.textContent = (en ? "of " : "із ") + count;
+            pdfFit.value = fit;
+            readingControls.hidden = false;
+          },
+          onFind(result) {
+            if (lightbox.modernPdf === session) showModernMatches(session, openLink, file.href, en, result);
+          },
+          onRendered() {
+            if (lightbox.modernPdf === session) fallback.hidden = true;
           }
-        }, 30);
-        return;
-      }
-
-      targetFrame.src = nextHref;
-    }
-
-    function getSearchWords(search = "") {
-      const normalizedSearch = normalizeSearchText(search);
-      return normalizedSearch
-        ? normalizedSearch.split(" ").filter((word) => word.length >= 2)
-        : [];
-    }
-
-    function getUniqueSearchWords(search = "") {
-      const words = getSearchWords(search);
-      const uniqueWords = [];
-
-      for (let index = 0; index < words.length; index += 1) {
-        if (uniqueWords.indexOf(words[index]) === -1) {
-          uniqueWords.push(words[index]);
-        }
-      }
-
-      return uniqueWords;
-    }
-
-    function getFirstSearchTerm(search = "") {
-      const words = getUniqueSearchWords(search);
-      return words.length ? words[0] : String(search || "").trim();
-    }
-
-    function getHitSearchTerm(hit = {}, fallbackSearch = "") {
-      const matchedTerms = Array.isArray(hit.matchedTerms) ? hit.matchedTerms : [];
-      return matchedTerms.length ? matchedTerms[0] : getFirstSearchTerm(fallbackSearch);
-    }
-
-    function getMatchedTerms(text = "", words = []) {
-      const normalizedText = normalizeSearchText(text);
-      const matchedTerms = [];
-
-      for (let index = 0; index < words.length; index += 1) {
-        if (normalizedText.indexOf(words[index]) !== -1) {
-          matchedTerms.push(words[index]);
-        }
-      }
-
-      return matchedTerms;
-    }
-
-    function getTextSnippet(text = "", terms = []) {
-      const source = String(text || "");
-      const normalizedSource = normalizeSearchText(source);
-      let matchIndex = -1;
-      let matchLength = 0;
-
-      for (let index = 0; index < terms.length; index += 1) {
-        const termIndex = normalizedSource.indexOf(terms[index]);
-        if (termIndex >= 0 && (matchIndex < 0 || termIndex < matchIndex)) {
-          matchIndex = termIndex;
-          matchLength = terms[index].length;
-        }
-      }
-
-      if (matchIndex < 0) {
-        return source.slice(0, 260);
-      }
-
-      const start = Math.max(0, matchIndex - 120);
-      const end = Math.min(source.length, matchIndex + matchLength + 170);
-      return `${start > 0 ? "... " : ""}${source.slice(start, end)}${end < source.length ? " ..." : ""}`;
-    }
-
-    function buildSearchHits({ href = "", search = "", page = "", snippet = "" } = {}) {
-      const entry = getDownloadsIndexEntry(href);
-      const pageSearch = entry && Array.isArray(entry.pageSearch) ? entry.pageSearch : [];
-      const words = getUniqueSearchWords(search);
-      const hits = [];
-      const seenSnippets = [];
-      const fallbackTerms = getMatchedTerms(snippet, words);
-      const pageNumber = parseInt(page, 10);
-
-      for (let index = 0; index < pageSearch.length; index += 1) {
-        const pageEntry = pageSearch[index];
-        const pageText = pageEntry && pageEntry.text ? String(pageEntry.text) : "";
-        const matchedTerms = getMatchedTerms(pageText, words);
-
-        if (!matchedTerms.length) {
-          continue;
-        }
-
-        const nextSnippet = getTextSnippet(pageText, matchedTerms);
-        const normalizedSnippet = normalizeSearchText(nextSnippet);
-
-        if (seenSnippets.indexOf(normalizedSnippet) !== -1) {
-          continue;
-        }
-
-        seenSnippets.push(normalizedSnippet);
-        hits.push({
-          page: pageEntry && pageEntry.page ? String(pageEntry.page) : "",
-          snippet: nextSnippet,
-          text: pageText,
-          matchedTerms,
-          score: matchedTerms.length
         });
-      }
-
-      hits.sort((first, second) => {
-        if (second.score !== first.score) {
-          return second.score - first.score;
+        session.viewer.find(session.query);
+        return session.viewer.opened;
+      }).catch((error) => {
+        if (lightbox.modernPdf !== session) return;
+        releaseModernPdf();
+        const nativeFile = { ...file, search: session.query };
+        if (error && (error.name === "InvalidPDFException" || error.name === "ResponseException")) {
+          pdfSearch.hidden = true;
+          showPdfLoadError(en);
+          return;
         }
-
-        return (parseInt(first.page, 10) || 0) - (parseInt(second.page, 10) || 0);
+        const canEmbedNative = !isIOSPdfEnvironment() && navigator.pdfViewerEnabled !== false;
+        const initialSearch = preparePdfSearch(nativeFile, lightbox, frame.parentNode, openLink, canEmbedNative);
+        if (canEmbedNative) {
+          loadPdfDocument(file.href, openLink.href, initialSearch);
+        } else {
+          fallbackTitle.textContent = en ? "Open the PDF in your browser." : "Відкрийте PDF у браузері.";
+        }
       });
+      return true;
+    }
 
-      if (!hits.length && (snippet || pageNumber > 0)) {
-        hits.push({
-          page: pageNumber > 0 ? String(pageNumber) : "",
-          snippet,
-          text: "",
-          matchedTerms: fallbackTerms.length ? fallbackTerms : [getFirstSearchTerm(search)].filter(Boolean),
-          score: fallbackTerms.length
+    function showPdfLoadError(english) {
+      fallbackTitle.textContent = english ? "Could not load the PDF." : "Не вдалося завантажити PDF.";
+      fallbackText.textContent = english
+        ? "The file is unavailable or the response was not a PDF. Try opening it separately or downloading it."
+        : "Файл недоступний або сервер повернув інший формат. Спробуйте відкрити його окремо чи завантажити.";
+      fallback.hidden = false;
+    }
+
+    function showModernMatches(session, openLink, href, english, result) {
+      searchControls.hidden = !result.total;
+      searchPrev.disabled = result.total <= 1;
+      searchNext.disabled = result.total <= 1;
+      searchCount.textContent = result.current + (english ? " of " : " із ") + result.total;
+      pdfSearchStatus.hidden = !!result.total || !session.query;
+      pdfSearchStatus.textContent = result.hasText
+        ? (english ? "Matches: 0" : "Збігів: 0")
+        : (english ? "Searchable PDF text is unavailable." : "Доступний для пошуку текст PDF відсутній.");
+      openLink.href = getPdfPreviewHref(href, session.query, result.page);
+    }
+
+    function loadPdfDocument(href, previewHref, initialSearch) {
+      const english = site.currentLocale === "en";
+      const controller = window.AbortController ? new AbortController() : null;
+      const documentState = { controller, previewHref, objectUrl: "" };
+      lightbox.pdfDocument = documentState;
+      fallbackTitle.textContent = english ? "Loading PDF…" : "Завантаження PDF…";
+      fallbackText.textContent = "";
+      fallback.hidden = false;
+
+      const options = controller ? { mode: "same-origin", signal: controller.signal } : { mode: "same-origin" };
+      const source = getAbsoluteFileHref(String(href).split("#")[0]);
+      fetch(source, options).then((response) => {
+        const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+        if (response.status !== 200 || (type !== "application/pdf" && type !== "application/octet-stream")) {
+          throw new Error("Unavailable PDF response");
+        }
+        return response.arrayBuffer();
+      }).then(async (bytes) => {
+        if (lightbox.pdfDocument !== documentState) {
+          return;
+        }
+        const signature = new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 5));
+        if (String.fromCharCode.apply(null, signature) !== "%PDF-") {
+          throw new Error("Invalid PDF signature");
+        }
+        // An opening fragment can select a page. Keep the native frame stable after it mounts.
+        if (initialSearch && lightbox.searchHitState.loading) {
+          let timer;
+          const deadline = new Promise((resolve) => {
+            timer = window.setTimeout(resolve, 400);
+          });
+          await Promise.race([initialSearch, deadline]);
+          window.clearTimeout(timer);
+          if (lightbox.pdfDocument !== documentState) {
+            return;
+          }
+        }
+        documentState.objectUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        const fragment = new URL(documentState.previewHref, window.location.href).hash;
+        replacePreviewFrame(documentState.objectUrl + fragment);
+        fallback.hidden = true;
+      }).catch(() => {
+        if (lightbox.pdfDocument !== documentState) {
+          return;
+        }
+        showPdfLoadError(english);
+      });
+    }
+
+    function pdfPattern(term) {
+      return term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/['’ʼ]/g, "['’ʼ]")
+        .replace(/[-‐‑‒–—]/g, "[-‐‑‒–—]")
+        .replace(/\s+/g, "\\s+");
+    }
+
+    function findPdfHits(pages, search) {
+      const quoted = /^["“«][\s\S]+["”»]$/.test(search);
+      const phrase = quoted ? search.slice(1, -1).trim() : search;
+      if (!phrase) {
+        return [];
+      }
+
+      function collect(pattern) {
+        const hits = [];
+        pages.forEach((text, index) => {
+          if (!text) {
+            return;
+          }
+          const matches = [];
+          pattern.lastIndex = 0;
+          let match;
+          while ((match = pattern.exec(text))) {
+            matches.push({ start: match.index, end: match.index + match[0].length, term: match[0] });
+          }
+          matches.forEach((range) => hits.push({ page: index + 1, text, matches, range }));
+        });
+        return hits;
+      }
+
+      const hits = collect(new RegExp(pdfPattern(phrase), "giu"));
+      if (hits.length || quoted || !/\s/.test(phrase)) {
+        return hits;
+      }
+      const words = phrase.split(/\s+/).filter((word) => word.length >= 3);
+      return words.length ? collect(new RegExp(words.map(pdfPattern).join("|"), "giu")) : [];
+    }
+
+    function getPdfPages(index, state) {
+      const url = new URL(state.href, window.location.href);
+      if (index && index.documents && url.origin === window.location.origin) {
+        const filesPath = new URL("files/", window.location.href).pathname;
+        const pathname = decodeURIComponent(url.pathname);
+        const key = pathname.startsWith(filesPath) ? "files/" + pathname.slice(filesPath.length) : pathname.slice(1);
+        if (Array.isArray(index.documents[key])) {
+          return index.documents[key];
+        }
+      }
+
+      // Reuse the older excerpts when the full index is unavailable offline.
+      const downloads = window.SiteDownloadsSearchIndex || {};
+      const excerpts = state.file.pageSearch || (downloads[state.href] || {}).pageSearch;
+      const pages = [];
+      state.excerpts = true;
+      if (Array.isArray(excerpts)) {
+        excerpts.forEach((entry) => { pages[entry.page - 1] = entry.text; });
+      }
+      return pages;
+    }
+
+    function renderPdfHighlights(container, text, ranges, activeRange) {
+      container.textContent = "";
+      let position = 0;
+      let activeMark = null;
+      ranges.forEach((range) => {
+        container.appendChild(document.createTextNode(text.slice(position, range.start)));
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(range.start, range.end);
+        if (range === activeRange) {
+          mark.setAttribute("aria-current", "true");
+          activeMark = mark;
+        }
+        container.appendChild(mark);
+        position = range.end;
+      });
+      container.appendChild(document.createTextNode(text.slice(position)));
+      return activeMark;
+    }
+
+    function renderPdfSearch(state) {
+      const en = state.english;
+      const hit = state.hits[state.index];
+      const search = state.search;
+      searchHit.hidden = !hit;
+      searchContext.hidden = !hit;
+      searchControls.hidden = !hit;
+      pdfSearchStatus.hidden = !search;
+      pdfSearchStatus.classList.toggle("is-quiet", !!hit && state.coverage === "complete" && state.canEmbed);
+      if (state.loading) {
+        pdfSearchStatus.textContent = en ? "Searching PDF…" : "Пошук у PDF…";
+        return;
+      }
+
+      const messages = [];
+      if (search && state.coverage === "unavailable") {
+        messages.push(en ? "Searchable PDF text is unavailable." : "Доступний для пошуку текст PDF відсутній.");
+      } else if (search) {
+        messages.push((en ? "Matches: " : "Збігів: ") + state.hits.length);
+        if (state.coverage === "partial") {
+          messages.push(en ? "Only available text was searched." : "Пошук охоплює доступну частину тексту.");
+        }
+      }
+      if (search && !state.canEmbed) {
+        messages.push(en ? "Your PDF viewer may open the file without highlighting." :
+          "Зовнішній переглядач може відкрити файл без підсвічування.");
+      }
+      pdfSearchStatus.textContent = messages.join(" ");
+
+      if (hit) {
+        searchPage.textContent = (en ? "page " : "сторінка ") + hit.page;
+        const snippetStart = Math.max(0, hit.range.start - 72);
+        const snippetEnd = Math.min(hit.text.length, hit.range.end + 96);
+        const snippetRange = { start: hit.range.start - snippetStart, end: hit.range.end - snippetStart };
+        renderPdfHighlights(searchSnippet, hit.text.slice(snippetStart, snippetEnd), [snippetRange], snippetRange);
+        searchPrev.textContent = en ? "Back" : "Назад";
+        searchNext.textContent = en ? "Next" : "Далі";
+        searchPrev.setAttribute("aria-label", en ? "Previous match" : "Попередній збіг");
+        searchNext.setAttribute("aria-label", en ? "Next match" : "Наступний збіг");
+        searchCount.textContent = (state.index + 1) + (en ? " of " : " із ") + state.hits.length;
+        searchPrev.disabled = state.hits.length === 1;
+        searchNext.disabled = state.hits.length === 1;
+        textSearchTitle.textContent = (en ? "PDF text, page " : "Текст PDF, сторінка ") + hit.page;
+        const mark = renderPdfHighlights(textSearchBody, hit.text, hit.matches, hit.range);
+        window.requestAnimationFrame(() => {
+          if (mark && mark.isConnected) {
+            textSearch.scrollTop += mark.getBoundingClientRect().top - textSearch.getBoundingClientRect().top - 32;
+          }
         });
       }
 
-      return hits;
+      const nativeSearch = hit ? hit.range.term.toLowerCase() : state.coverage === "unavailable" ? search : "";
+      const href = getPdfPreviewHref(state.href, nativeSearch, hit ? hit.page : state.file.page);
+      state.openLink.href = href;
+      if (state.canEmbed && lightbox.pdfDocument && !lightbox.pdfDocument.objectUrl) {
+        lightbox.pdfDocument.previewHref = href;
+      }
     }
 
-    function renderSearchHit(hit = null, hitIndex = 0, hits = [], search = "") {
-      const hasSearchHit = Boolean(hit && (hit.page || hit.snippet));
-      if (!searchHit) {
+    function searchPdf(query) {
+      const state = lightbox.searchHitState;
+      if (!state || state.owner.hidden) {
         return;
       }
 
-      if (!hasSearchHit) {
-        searchHit.hidden = true;
-        if (searchControls) {
-          searchControls.hidden = true;
-        }
+      const search = String(query || "").trim();
+      if (state.owner === lightbox && lightbox.modernPdf) {
+        const session = lightbox.modernPdf;
+        session.query = search;
+        searchControls.hidden = true;
+        pdfSearchStatus.classList.remove("is-quiet");
+        pdfSearchStatus.hidden = !search;
+        pdfSearchStatus.textContent = state.english ? "Searching PDF…" : "Пошук у PDF…";
+        state.openLink.href = getPdfPreviewHref(state.href, search, state.file.page);
+        if (session.viewer) session.viewer.find(search);
+        return;
+      }
+      const request = {};
+      state.request = request;
+      state.search = search;
+      state.hits = [];
+      state.index = 0;
+      state.loading = !!search;
+      state.coverage = "";
+      state.excerpts = false;
+      renderPdfSearch(state);
+      if (!search) {
         return;
       }
 
-      if (searchLabel) {
-        searchLabel.textContent = previewUi.searchHit || "Знайдено";
-      }
-      if (searchTerm) {
-        const matchedTerms = hit && Array.isArray(hit.matchedTerms) ? hit.matchedTerms : [];
-        searchTerm.textContent = matchedTerms.length ? matchedTerms.join(", ") : getFirstSearchTerm(search);
-      }
-      if (searchPage) {
-        searchPage.textContent = hit.page
-          ? `${previewUi.searchPage || "сторінка"} ${hit.page}`
-          : "";
-      }
-      if (searchSnippet) {
-        renderHighlightedText(searchSnippet, hit.snippet || "", hit.matchedTerms || getUniqueSearchWords(search));
-      }
-
-      if (searchControls && searchPrev && searchNext && searchCount) {
-        const hasMultipleHits = hits.length > 1;
-        searchControls.hidden = !hasMultipleHits;
-        searchPrev.textContent = previewUi.searchPrevious || "< Попередній фрагмент";
-        searchNext.textContent = previewUi.searchNext || "Наступний фрагмент >";
-        searchCount.textContent = `${hitIndex + 1} / ${hits.length}`;
-        searchPrev.disabled = !hasMultipleHits;
-        searchNext.disabled = !hasMultipleHits;
-        searchPrev.setAttribute("aria-label", previewUi.searchPreviousAria || "Попередній знайдений фрагмент");
-        searchNext.setAttribute("aria-label", previewUi.searchNextAria || "Наступний знайдений фрагмент");
-      }
-
-      searchHit.hidden = false;
+      return loadPdfTextIndex().then((index) => {
+        if (state.owner.hidden || lightbox.searchHitState !== state || state.request !== request) {
+          return;
+        }
+        const pages = getPdfPages(index, state);
+        state.coverage = !pages.some(Boolean) ? "unavailable" :
+          state.excerpts || pages.some((page) => !page) ? "partial" : "complete";
+        state.hits = findPdfHits(pages, search);
+        state.loading = false;
+        renderPdfSearch(state);
+      });
     }
 
-    function normalizeSearchText(value = "") {
-      return String(value || "")
-        .toLocaleLowerCase(site.currentLocale || site.defaultLocale || "uk")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function getDownloadsIndexEntry(href = "") {
-      const index = window.SiteDownloadsSearchIndex || {};
-      return href && index[href] ? index[href] : null;
-    }
-
-    function findPageSearchEntry(entry, search = "", page = "") {
-      const pageSearch = entry && Array.isArray(entry.pageSearch) ? entry.pageSearch : [];
-      const pageNumber = parseInt(page, 10);
-      const normalizedSearch = normalizeSearchText(search);
-      let fallbackEntry = null;
-
-      for (let index = 0; index < pageSearch.length; index += 1) {
-        const pageEntry = pageSearch[index];
-        const pageText = normalizeSearchText(pageEntry && pageEntry.text);
-
-        if (pageNumber > 0 && pageEntry && pageEntry.page === pageNumber) {
-          fallbackEntry = pageEntry;
-          if (!normalizedSearch || pageText.indexOf(normalizedSearch) !== -1) {
-            return pageEntry;
-          }
-        }
-
-        if (!fallbackEntry && normalizedSearch && pageText.indexOf(normalizedSearch) !== -1) {
-          fallbackEntry = pageEntry;
-        }
-      }
-
-      return fallbackEntry;
-    }
-
-    function renderHighlightedText(container, text = "", search = "", scrollToFirst = false) {
-      const source = String(text || "");
-      const locale = site.currentLocale || site.defaultLocale || "uk";
-      const normalizedSource = source.toLocaleLowerCase(locale);
-      const terms = Array.isArray(search)
-        ? search.filter(Boolean)
-        : getUniqueSearchWords(search);
-
-      container.textContent = "";
-
-      if (!terms.length) {
-        container.textContent = source;
-        return;
-      }
-
-      let position = 0;
-      let firstMark = null;
-
-      while (position < source.length) {
-        let nextIndex = -1;
-        let nextTerm = "";
-
-        for (let index = 0; index < terms.length; index += 1) {
-          const term = String(terms[index] || "").toLocaleLowerCase(locale);
-          const termIndex = term ? normalizedSource.indexOf(term, position) : -1;
-          if (termIndex >= 0 && (nextIndex < 0 || termIndex < nextIndex)) {
-            nextIndex = termIndex;
-            nextTerm = term;
-          }
-        }
-
-        if (nextIndex < 0) {
-          container.appendChild(document.createTextNode(source.slice(position)));
-          break;
-        }
-
-        if (nextIndex > position) {
-          container.appendChild(document.createTextNode(source.slice(position, nextIndex)));
-        }
-
-        const mark = document.createElement("mark");
-        mark.textContent = source.slice(nextIndex, nextIndex + nextTerm.length);
-        container.appendChild(mark);
-        if (!firstMark) {
-          firstMark = mark;
-        }
-
-        position = nextIndex + nextTerm.length;
-      }
-
-      if (scrollToFirst) {
-        window.setTimeout(() => {
-          const scrollContainer = container.parentNode;
-          if (firstMark && scrollContainer && typeof scrollContainer.scrollTop === "number") {
-            scrollContainer.scrollTop = Math.max(0, firstMark.offsetTop - scrollContainer.offsetTop - 12);
-          }
-        }, 80);
-      }
-    }
-
-    function renderTextSearch({ href = "", search = "", page = "" } = {}) {
-      if (!textSearch || !textSearchBody) {
-        return;
-      }
-
-      const entry = getDownloadsIndexEntry(href);
-      const pageEntry = findPageSearchEntry(entry, search, page);
-
-      if (!search || !pageEntry || !pageEntry.text) {
-        textSearch.hidden = true;
-        textSearchBody.textContent = "";
-        return;
-      }
-
-      if (textSearchTitle) {
-        textSearchTitle.textContent = `${previewUi.searchTextPage || "Текст PDF, сторінка"} ${pageEntry.page}`;
-      }
-
-      renderHighlightedText(textSearchBody, pageEntry.text, search, true);
-      textSearch.hidden = false;
+    function preparePdfSearch(file, owner, container, openAction, canEmbed, deferSearch) {
+      const english = site.currentLocale === "en";
+      container.insertBefore(pdfSearch, container.querySelector("[data-document-frame]"));
+      pdfSearch.hidden = false;
+      searchContext.open = !canEmbed;
+      searchContext.hidden = true;
+      searchHit.hidden = true;
+      searchControls.hidden = true;
+      pdfSearchInput.value = file.search || "";
+      pdfSearchInput.placeholder = english ? "Find in PDF" : "Пошук у PDF";
+      pdfSearchForm.querySelector("[data-document-pdf-search-label]").textContent = english ? "Find in PDF" : "Пошук у PDF";
+      pdfSearchForm.querySelector("[data-document-pdf-search-submit]").textContent = english ? "Find" : "Знайти";
+      pdfSearchForm.querySelector("[data-document-pdf-search-clear]").textContent = english ? "Clear" : "Очистити";
+      searchPrev.textContent = english ? "Back" : "Назад";
+      searchNext.textContent = english ? "Next" : "Далі";
+      searchPrev.setAttribute("aria-label", english ? "Previous match" : "Попередній збіг");
+      searchNext.setAttribute("aria-label", english ? "Next match" : "Наступний збіг");
+      pdfNativeNote.hidden = !canEmbed;
+      pdfNativeNote.textContent = english
+        ? "To jump to the selected page, choose Open separately. To locate a word in the PDF, use the viewer’s own search."
+        : "Щоб перейти до вибраної сторінки, натисніть «Відкрити окремо». Для переходу до слова скористайтеся пошуком у самому PDF.";
+      lightbox.searchHitState = { href: file.href, owner, openLink: openAction, canEmbed, english, file };
+      if (!deferSearch) return searchPdf(pdfSearchInput.value);
     }
 
     function getStandalonePanelUi() {
@@ -607,21 +881,13 @@
       }
     }
 
-    function closeStandalonePdfPanel({ restoreFocus = true } = {}) {
+    function closeStandalonePdfPanel(restoreFocus = true) {
       standalonePanel.hidden = true;
       document.body.classList.remove("pdf-standalone-open");
       resetStandaloneCopyState();
 
-      if (
-        restoreFocus &&
-        standalonePanel.returnFocus &&
-        typeof standalonePanel.returnFocus.focus === "function"
-      ) {
-        standalonePanel.returnFocus.focus();
-      }
-
       standalonePanel.pdfFile = null;
-      standalonePanel.returnFocus = null;
+      releaseModal(standalonePanel, restoreFocus);
     }
 
     function showStandaloneCopyFallback(href = "") {
@@ -664,6 +930,9 @@
     }
 
     function showStandalonePdfPanel(file = {}, returnFocus = null) {
+      if (document.querySelector("[data-gallery-lightbox]:not([hidden])")) {
+        return false;
+      }
       const href = file.href || "#";
       const label =
         getLocalizedValue(file.label, "") ||
@@ -676,12 +945,11 @@
         absoluteHref,
         label
       };
-      standalonePanel.returnFocus = returnFocus || document.activeElement;
       resetStandaloneCopyState();
 
       if (standaloneTitle) {
-        standaloneTitle.textContent =
-          previewUi.pdfStandaloneTitle || previewUi.pdfOpen || "Відкрити PDF";
+        standaloneTitle.textContent = file.label ? label : previewUi.pdfStandaloneTitle || previewUi.pdfOpen || "Відкрити PDF";
+        standaloneTitle.insertAdjacentHTML("afterbegin", window.SiteDocumentIcons.getMarkup("PDF"));
       }
 
       if (standaloneText) {
@@ -691,10 +959,14 @@
       }
 
       if (standaloneOpen) {
-        standaloneOpen.href = href;
+        standaloneOpen.href = getPdfPreviewHref(href, file.search, file.page);
         standaloneOpen.textContent =
           previewUi.pdfStandaloneOpen || previewUi.pdfOpen || "Відкрити PDF";
       }
+
+      standaloneDownload.hidden = !file.showDownload;
+      standaloneDownload.href = href;
+      standaloneDownload.textContent = previewUi.download || "Завантажити";
 
       if (standaloneShare) {
         standaloneShare.hidden = typeof navigator.share !== "function";
@@ -708,8 +980,7 @@
       }
 
       if (standaloneClose) {
-        standaloneClose.textContent =
-          previewUi.pdfStandaloneClose || previewUi.close || "Закрити";
+        standaloneClose.setAttribute("aria-label", previewUi.pdfStandaloneClose || previewUi.close || "Закрити");
       }
 
       if (standaloneCopyLabel) {
@@ -726,28 +997,23 @@
       }
 
       standalonePanel.hidden = false;
-      document.body.classList.add("pdf-standalone-open");
-
-      if (standaloneOpen) {
-        standaloneOpen.focus();
-      }
+      openModal(standalonePanel, returnFocus, standaloneOpen, closeStandalonePdfPanel);
+      preparePdfSearch({ ...file, href }, standalonePanel, standaloneTitle.parentNode, standaloneOpen, false);
+      return true;
     }
 
-    function showPreview(file = {}) {
+    function showPreview(file = {}, returnFocus = null) {
+      if (document.querySelector("[data-gallery-lightbox]:not([hidden])")) {
+        return false;
+      }
       const href = file.href || "#";
       const label =
         getLocalizedValue(file.label, "") ||
         href ||
         (previewUi.fileFallbackLabel || "Файл");
       const type = getDownloadFileType(file);
-      const search = file.search || "";
-      const page = file.page || "";
-      const snippet = file.snippet || "";
-      const searchHits = buildSearchHits({ href, search, page, snippet });
-      const activeHit = searchHits.length ? searchHits[0] : null;
-      const activeSearch = activeHit ? getHitSearchTerm(activeHit, search) : getFirstSearchTerm(search);
-      const activePage = activeHit && activeHit.page ? activeHit.page : page;
-      const previewHref = type === "PDF" ? getPdfPreviewHref(href, activeSearch, activePage) : href;
+      lightbox.classList.toggle("is-pdf", type === "PDF");
+      const previewHref = type === "PDF" ? getPdfPreviewHref(href, file.search, file.page) : href;
 
       if (title) {
         title.textContent = label;
@@ -755,6 +1021,7 @@
 
       if (filetype) {
         filetype.textContent = type;
+        filetype.insertAdjacentHTML("afterbegin", window.SiteDocumentIcons.getMarkup(type));
       }
 
       if (openLink) {
@@ -765,17 +1032,6 @@
         downloadLink.href = href;
         downloadLink.setAttribute("download", "");
       }
-
-      lightbox.searchHitState = {
-        href,
-        type,
-        search,
-        hits: searchHits,
-        index: 0
-      };
-
-      renderSearchHit(activeHit, 0, searchHits, search);
-      renderTextSearch({ href, search, page: activePage });
 
       const useDirectPdfActions = shouldUseDirectPdfActions(type);
 
@@ -799,74 +1055,216 @@
             "Можна відкрити файл окремо або одразу завантажити його кнопкою вище.";
       }
 
-      if (!useDirectPdfActions && canPreviewDownloadFile(type) && frame) {
-        frame.hidden = false;
-        fallback && fallback.setAttribute("hidden", "");
-        if (type === "PDF") {
-          refreshPdfPreviewFrame(frame, previewHref, false);
-        } else {
-          frame.dataset.currentPreviewHref = previewHref;
-          frame.src = previewHref;
-        }
-      } else {
-        frame && frame.setAttribute("hidden", "");
-
-        if (frame) {
-          frame.src = "about:blank";
-          frame.dataset.currentPreviewHref = "";
-        }
-
-        fallback && fallback.removeAttribute("hidden");
-      }
+      const canEmbed = !useDirectPdfActions && canPreviewDownloadFile(type);
+      replacePreviewFrame(canEmbed && type !== "PDF" ? previewHref : "");
+      releasePdfDocument();
+      releaseModernPdf();
+      fallback.hidden = canEmbed;
 
       lightbox.hidden = false;
-      document.body.classList.add("lightbox-open");
+      openModal(lightbox, returnFocus, closeButton, closeLightbox);
+      if (type === "PDF") {
+        const frame = lightbox.querySelector("[data-document-frame]");
+        const pdfFile = { ...file, href };
+        if (!canEmbed || !startModernPdf(pdfFile, frame, openLink)) {
+          const initialSearch = preparePdfSearch(pdfFile, lightbox, frame.parentNode, openLink, canEmbed);
+          if (canEmbed) loadPdfDocument(href, openLink.href, initialSearch);
+        }
+      } else {
+        pdfSearch.hidden = true;
+        lightbox.searchHitState = null;
+      }
+      return true;
     }
 
-    function activateSearchHit(nextIndex) {
-      const state = lightbox.searchHitState || {};
-      const hits = Array.isArray(state.hits) ? state.hits : [];
-      if (!hits.length) {
-        return;
+    function showPdfPreview(file, returnFocus) {
+      return shouldUseStandalonePdfPanel("PDF")
+        ? showStandalonePdfPanel(file, returnFocus)
+        : showPreview({ ...file, type: "PDF" }, returnFocus);
+    }
+
+    function ensureVideoDialog() {
+      const existing = document.querySelector("[data-video-lightbox]");
+      if (existing) {
+        return existing;
       }
 
-      const index = (nextIndex + hits.length) % hits.length;
-      const hit = hits[index];
-      const previewHref = state.type === "PDF"
-        ? getPdfPreviewHref(state.href, getHitSearchTerm(hit, state.search), hit.page)
-        : state.href;
+      const dialog = document.createElement("div");
+      dialog.className = "gallery-lightbox document-lightbox video-preview";
+      dialog.hidden = true;
+      dialog.setAttribute("data-video-lightbox", "");
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "video-preview-title");
+      dialog.innerHTML = `
+        <div class="lightbox-stage document-lightbox-stage video-preview-stage">
+          <div class="video-preview-toolbar">
+            <div class="video-preview-heading">
+              <h2 id="video-preview-title" data-video-preview-title></h2>
+            </div>
+            <div class="video-preview-actions">
+              <button class="modal-close-button" type="button" data-video-preview-close>${closeIcon}</button>
+              <a class="video-preview-control video-preview-youtube" target="_blank" rel="noopener noreferrer" data-video-preview-external>
+                <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" fill-rule="evenodd" d="M4 0h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm4 4v8l6-4-6-4Z"/>
+                </svg>
+                <span data-video-preview-external-label></span>
+              </a>
+            </div>
+          </div>
+          <div class="video-preview-media" data-video-preview-media></div>
+        </div>
+        <span class="document-lightbox-focus-end" tabindex="0" data-document-focus-end></span>
+      `;
+      const media = dialog.querySelector("[data-video-preview-media]");
+      const heading = dialog.querySelector("[data-video-preview-title]");
+      let headingWidth = 0;
 
-      state.index = index;
-      lightbox.searchHitState = state;
-
-      renderSearchHit(hit, index, hits, state.search);
-      renderTextSearch({ href: state.href, search: state.search, page: hit.page });
-
-      if (openLink) {
-        openLink.href = previewHref;
+      function fitTitle(force = false) {
+        if (dialog.hidden || (!force && headingWidth === heading.clientWidth)) {
+          return;
+        }
+        headingWidth = heading.clientWidth;
+        heading.classList.remove("is-compact");
+        const lineHeight = parseFloat(window.getComputedStyle(heading).lineHeight);
+        heading.classList.toggle("is-compact", heading.offsetHeight > lineHeight * 3 + 1);
       }
 
-      if (frame && !frame.hidden) {
-        if (state.type === "PDF") {
-          refreshPdfPreviewFrame(frame, previewHref, true);
-        } else {
-          frame.dataset.currentPreviewHref = previewHref;
-          frame.src = previewHref;
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(() => fitTitle());
+        observer.observe(heading);
+      } else {
+        window.addEventListener("resize", () => fitTitle());
+      }
+
+      dialog.fitVideoTitle = () => {
+        fitTitle(true);
+        if (document.fonts && document.fonts.status === "loading") {
+          document.fonts.ready.then(() => fitTitle(true));
+        }
+      };
+
+      function close(restoreFocus = true) {
+        if (dialog.hidden) {
+          return;
+        }
+        media.textContent = "";
+        dialog.hidden = true;
+        document.body.classList.remove("lightbox-open");
+        releaseModal(dialog, restoreFocus);
+        const onClose = dialog.onPreviewClose;
+        dialog.onPreviewClose = null;
+        if (onClose) {
+          onClose();
         }
       }
+
+      dialog.closeVideoPreview = close;
+      dialog.querySelector("[data-video-preview-close]").addEventListener("click", () => close());
+      dialog.querySelector("[data-document-focus-end]").addEventListener("focus", () => focusElement(getModalControls()[0]));
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) {
+          close();
+        }
+      });
+      window.addEventListener("hashchange", () => close(false));
+      document.body.appendChild(dialog);
+      return dialog;
+    }
+
+    function showVideoPreview({ id, label, onClose } = {}, returnFocus = null) {
+      if (!window.SiteUtils.isYouTubeVideoId(id) || document.querySelector("[data-gallery-lightbox]:not([hidden])")) {
+        return false;
+      }
+
+      const dialog = ensureVideoDialog();
+      const trigger = returnFocus || modal.trigger || document.activeElement;
+      dialog.closeVideoPreview(false);
+      dialog.onPreviewClose = onClose;
+
+      const locale = String(site.currentLocale || document.documentElement.lang).toLowerCase().split(/[-_]/)[0];
+      const playerLocale = locale === "en" ? "en" : "uk";
+      const isEnglish = playerLocale === "en";
+      const videoTitle = label || "YouTube";
+      const externalLabel = isEnglish ? "Open on YouTube" : "Відкрити на YouTube";
+      const open = dialog.querySelector("[data-video-preview-external]");
+      const close = dialog.querySelector("[data-video-preview-close]");
+      dialog.querySelector("[data-video-preview-title]").textContent = videoTitle;
+      open.href = `https://www.youtube.com/watch?v=${id}`;
+      open.querySelector("[data-video-preview-external-label]").textContent = externalLabel;
+      open.setAttribute("aria-label", externalLabel);
+      open.title = externalLabel;
+      close.setAttribute("aria-label", isEnglish ? "Close" : "Закрити");
+
+      const player = document.createElement("iframe");
+      player.title = `YouTube — ${videoTitle}`;
+      player.setAttribute("allowfullscreen", "");
+      player.setAttribute("allow", "encrypted-media; fullscreen");
+      player.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      player.src = `https://www.youtube.com/embed/${id}?autoplay=0&playsinline=1&controls=1&fs=1&hl=${playerLocale}`;
+      dialog.querySelector("[data-video-preview-media]").appendChild(player);
+      dialog.hidden = false;
+      dialog.fitVideoTitle();
+      dialog.scrollTop = 0;
+      openModal(dialog, trigger, close, dialog.closeVideoPreview);
+      return true;
+    }
+
+    function movePdfSearchHit(direction) {
+      const state = lightbox.searchHitState;
+      if (state && state.owner === lightbox && lightbox.modernPdf && lightbox.modernPdf.viewer) {
+        lightbox.modernPdf.viewer.find(lightbox.modernPdf.query, direction);
+        return;
+      }
+      if (!state || !state.hits.length) {
+        return;
+      }
+      const count = state.hits.length;
+      state.index = (state.index + direction + count) % count;
+      renderPdfSearch(state);
     }
 
     if (lightbox.dataset.bound !== "true") {
-      lightbox.querySelector("[data-document-close]") && lightbox.querySelector("[data-document-close]").addEventListener("click", closeLightbox);
+      closeButton.addEventListener("click", () => closeLightbox());
+      focusEnd.addEventListener("focus", () => focusElement(getModalControls()[0]));
 
-      searchPrev && searchPrev.addEventListener("click", () => {
-        const state = lightbox.searchHitState || {};
-        activateSearchHit((state.index || 0) - 1);
+      pdfSearchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        searchPdf(pdfSearchInput.value);
       });
-
-      searchNext && searchNext.addEventListener("click", () => {
-        const state = lightbox.searchHitState || {};
-        activateSearchHit((state.index || 0) + 1);
+      pdfSearchForm.querySelector("[data-document-pdf-search-clear]").addEventListener("click", () => {
+        pdfSearchInput.value = "";
+        searchPdf("");
+        focusElement(pdfSearchInput);
+      });
+      searchPrev.addEventListener("click", () => movePdfSearchHit(-1));
+      searchNext.addEventListener("click", () => movePdfSearchHit(1));
+      pdfPage.addEventListener("change", () => {
+        const session = lightbox.modernPdf;
+        if (session && session.viewer) session.viewer.page(parseInt(pdfPage.value, 10));
+      });
+      pdfPage.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const session = lightbox.modernPdf;
+          if (session && session.viewer) session.viewer.page(parseInt(pdfPage.value, 10));
+        }
+      });
+      pdfFit.addEventListener("change", () => {
+        const session = lightbox.modernPdf;
+        if (session && session.viewer) session.viewer.scale(pdfFit.value);
+      });
+      readingControls.querySelectorAll("[data-pdf-scale]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const session = lightbox.modernPdf;
+          if (session && session.viewer) session.viewer.scale(button.dataset.pdfScale);
+        });
+      });
+      searchContext.addEventListener("toggle", () => {
+        const state = lightbox.searchHitState;
+        if (searchContext.open && state && state.hits.length) {
+          renderPdfSearch(state);
+        }
       });
 
       lightbox.addEventListener("click", (event) => {
@@ -876,17 +1274,33 @@
       });
 
       document.addEventListener("keydown", (event) => {
-        if (!standalonePanel.hidden && event.key === "Escape") {
-          closeStandalonePdfPanel();
+        if (!modal.active) {
           return;
         }
-
-        if (lightbox.hidden) {
-          return;
-        }
-
         if (event.key === "Escape") {
-          closeLightbox();
+          event.preventDefault();
+          modal.close();
+        } else if (event.key === "Tab") {
+          const controls = getModalControls();
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          const active = document.activeElement;
+          if (first && (!modal.active.contains(active) || (event.shiftKey ? active === first : active === last))) {
+            event.preventDefault();
+            focusElement(event.shiftKey ? last : first);
+          }
+        }
+      });
+
+      document.addEventListener("focusin", (event) => {
+        if (modal.active && !modal.active.contains(event.target)) {
+          focusElement(getModalControls()[0]);
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (modal.active) {
+          modal.close(false);
         }
       });
 
@@ -900,9 +1314,7 @@
         }
       });
 
-      standaloneOpen && standaloneOpen.addEventListener("click", () => {
-        closeStandalonePdfPanel({ restoreFocus: false });
-      });
+      standaloneOpen && standaloneOpen.addEventListener("click", () => closeStandalonePdfPanel());
 
       standaloneShare && standaloneShare.addEventListener("click", () => {
         const file = standalonePanel.pdfFile;
@@ -958,7 +1370,9 @@
     }
 
     lightbox.showPreview = showPreview;
+    lightbox.showPdfPreview = showPdfPreview;
     lightbox.showStandalonePdfPanel = showStandalonePdfPanel;
+    lightbox.showVideoPreview = showVideoPreview;
     return lightbox;
   }
 

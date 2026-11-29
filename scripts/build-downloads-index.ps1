@@ -48,17 +48,25 @@ function Test-IndexItemHasPageSearch {
 }
 
 $CachedIndexByHref = @{}
+$IndexIdsByHref = @{}
+$LastDownloadNumber = 0
 
 function Add-CachedIndexItems {
   param($Index)
 
   foreach ($Item in @($Index.items)) {
-    if (-not $Item.href -or -not (Test-IndexItemHasPageSearch $Item)) {
+    if (-not $Item.href) {
       continue
     }
 
     $Href = [string]$Item.href
-    if (-not $script:CachedIndexByHref.ContainsKey($Href)) {
+    if ($Item.id -and -not $script:IndexIdsByHref.ContainsKey($Href)) {
+      $script:IndexIdsByHref[$Href] = [string]$Item.id
+    }
+    if ($Item.id -match '^download-(\d+)$') {
+      $script:LastDownloadNumber = [Math]::Max($script:LastDownloadNumber, [int]$Matches[1])
+    }
+    if ((Test-IndexItemHasPageSearch $Item) -and -not $script:CachedIndexByHref.ContainsKey($Href)) {
       $script:CachedIndexByHref[$Href] = $Item
     }
   }
@@ -66,6 +74,11 @@ function Add-CachedIndexItems {
 
 Add-CachedIndexItems (Read-JsonPath $IndexPath)
 Add-CachedIndexItems (Read-HeadDownloadsIndex)
+
+function Test-SearchableDownload {
+  param($File)
+  return $File -and $File.enabled -ne $false -and $File.hidden -ne $true -and $File.draft -ne $true -and $File.search -ne $false
+}
 
 function Get-RepoPath {
   param([string]$RelativePath)
@@ -476,11 +489,14 @@ function New-IndexItem {
   param(
     $File,
     [string]$Collection,
-    $Category,
-    [int]$Position
+    $Category
   )
 
   $Href = [string]$File.href
+  if (-not $IndexIdsByHref.ContainsKey($Href)) {
+    $script:LastDownloadNumber += 1
+    $IndexIdsByHref[$Href] = "download-$LastDownloadNumber"
+  }
   $Type = Get-FileType $File
   $FileName = [IO.Path]::GetFileName($Href)
   $LocalPath = Resolve-DownloadPath $Href
@@ -582,7 +598,7 @@ function New-IndexItem {
   ) + $CommonFields)
 
   [ordered]@{
-    id = "download-$Position"
+    id = $IndexIdsByHref[$Href]
     href = $Href
     fileName = $FileName
     collection = $Collection
@@ -633,18 +649,15 @@ function New-IndexItem {
 
 $Manifest = Get-Content -Raw -Encoding UTF8 $DownloadsManifestPath | ConvertFrom-Json
 $Items = New-Object System.Collections.Generic.List[object]
-$Position = 1
 $MonographsUk = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("0JzQvtC90L7Qs9GA0LDRhNGW0Zc="))
 
-foreach ($File in @($Manifest.monographs)) {
-  $Items.Add((New-IndexItem -File $File -Collection "monographs" -Category @{ uk = $MonographsUk; en = "Monographs" } -Position $Position)) | Out-Null
-  $Position += 1
+foreach ($File in @($Manifest.monographs | Where-Object { Test-SearchableDownload $_ })) {
+  $Items.Add((New-IndexItem -File $File -Collection "monographs" -Category @{ uk = $MonographsUk; en = "Monographs" })) | Out-Null
 }
 
 foreach ($Group in @($Manifest.articles)) {
-  foreach ($File in @($Group.files)) {
-    $Items.Add((New-IndexItem -File $File -Collection "articles" -Category $Group.title -Position $Position)) | Out-Null
-    $Position += 1
+  foreach ($File in @($Group.files | Where-Object { Test-SearchableDownload $_ })) {
+    $Items.Add((New-IndexItem -File $File -Collection "articles" -Category $Group.title)) | Out-Null
   }
 }
 

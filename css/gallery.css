@@ -108,28 +108,9 @@
   overflow-wrap: anywhere;
 }
 
-.lightbox-close,
 .lightbox-nav {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.16);
-}
-
-.lightbox-close {
-  position: static;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 1.4rem;
-  border-radius: 999px;
-  background: rgba(176, 78, 65, 0.24);
-  border-color: rgba(226, 140, 124, 0.32);
-  color: #fff3f1;
-}
-
-.lightbox-close:hover:not(:disabled) {
-  background: rgba(178, 78, 65, 0.4);
-  border-color: rgba(226, 140, 124, 0.46);
-  color: #ffffff;
-  transform: translateY(-1px);
 }
 
 .lightbox-nav {

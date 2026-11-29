@@ -112,11 +112,6 @@ html[data-theme="accessible"] .site-brand-link svg * {
   visibility: visible !important;
 }
 
-/* Монохромні іконки файлів та зображення (включаючи Lightbox та Previews) */
-html[data-theme="accessible"] .download-file-icon {
-  color: #000000 !important;
-}
-
 /* Фотографії залишаються кольоровими, без "траурних" рамок */
 html[data-theme="accessible"] :is(.gallery-item img, .about-photo img, .lightbox-figure img, [data-lightbox-image], .video-card-thumb) {
   filter: none !important;
@@ -262,7 +257,7 @@ html[data-theme="accessible"] :is(.lightbox-content, .document-lightbox-modal, .
   color: #000000 !important;
 }
 
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) {
   background-color: #000000 !important; /* Чорне коло */
   color: #ffffff !important;
   border: 2px solid #000000 !important;
@@ -277,20 +272,20 @@ html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close,
   padding: 0 !important;
 }
 
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):is(:hover, :focus-visible) {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):is(:hover, :focus-visible) {
   background-color: #ffffff !important; /* Біле коло при наведенні */
   color: #000000 !important;
   border-color: #000000 !important;
 }
 
 /* Чітка фокусна рамка для навігації клавіатурою в Lightbox */
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):focus-visible {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):focus-visible {
   outline: 3px solid #000000 !important;
   outline-offset: 4px !important;
   box-shadow: 0 0 0 4px #ffffff !important; /* Білий прошарок для видимості на будь-якому фоні */
 }
 
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) svg {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) svg {
   width: 24px !important;
   height: 24px !important;
   fill: #ffffff !important;
@@ -299,12 +294,12 @@ html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close,
   display: block !important;
 }
 
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) svg * {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn) svg * {
   fill: inherit !important;
   stroke: inherit !important;
 }
 
-html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .lightbox-close, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):is(:hover, :focus-visible) svg {
+html[data-theme="accessible"] :is(.lightbox-btn, .lightbox-nav, .document-lightbox-close, .pdf-standalone-close, .gallery-nav-btn):is(:hover, :focus-visible) svg {
   fill: #000000 !important;
   stroke: #000000 !important;
 }
