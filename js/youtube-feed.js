@@ -2,6 +2,11 @@
   const siteUtils = window.SiteUtils;
   const youtubeFeedTimeoutMs = 6000;
   const searchPreviewSuffix = "&preview=1";
+  const youtubePlayIcon = `<svg class="video-card-link-icon" width="50" height="34" viewBox="0 0 50 34"
+    preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <rect width="50" height="34" rx="10" fill="#ff0033"/>
+    <path d="M20.67 9l13 8-13 8Z" fill="#fff"/>
+  </svg>`;
 
   function openSearchPreview(id, href, search = "") {
     const url = new URL(href, window.location.href);
@@ -431,7 +436,7 @@
             const watchAriaLabel = getWatchAriaLabel(title);
             const actionMarkup = `
               <span class="video-card-link-content">
-                <span class="video-card-link-icon is-youtube" aria-hidden="true"></span>
+                ${youtubePlayIcon}
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(watchLabel)}</span>
                   ${viewsText ? `<span class="video-card-link-views">${escapeHtml(viewsText)}</span>` : ""}
@@ -517,7 +522,7 @@
 
             return `
               <a class="button-link video-fallback-link" href="${url}" target="_blank" rel="noopener noreferrer">
-                <span class="video-card-link-icon" aria-hidden="true"></span>
+                ${youtubePlayIcon}
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(title)}</span>
                 </span>

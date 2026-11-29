@@ -519,6 +519,7 @@
     }
 
     const root = document.documentElement;
+    const useStaticHeader = root.classList.contains("no-modern-effects");
     const slot = document.createElement("div");
     slot.className = "site-header-slot";
     slot.style.height = `${header.getBoundingClientRect().height}px`;
@@ -726,7 +727,8 @@
       releaseScroll();
       compactLatched = nextCompact;
       const target = nextCompact ? 1 : 0;
-      if (initial || progress === target) {
+      // Older WebKit uses the two authored layouts without interpolated item boxes.
+      if (useStaticHeader || initial || progress === target) {
         progress = target;
         transition = null;
         return;

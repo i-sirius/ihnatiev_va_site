@@ -121,9 +121,8 @@ html[data-theme="accessible"] :is(.gallery-item img, .about-photo img, .lightbox
 }
 
 /* YouTube Icon Fix (White triangle on Black background) */
-html[data-theme="accessible"] .is-youtube.video-card-link-icon {
-  background: #000000 !important;
-  filter: none !important; /* Важливо! */
+html[data-theme="accessible"] .video-card-link-icon rect {
+  fill: #000000;
 }
 
 /* Навігація: видалення лінзи та скляних акцентів */

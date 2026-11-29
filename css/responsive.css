@@ -1912,6 +1912,25 @@ html[data-theme="accessible"] .site-header.is-compact nav a {
   }
 }
 
+@media (min-width: 901px) and (max-width: 1180px) {
+  html.no-modern-effects .site-header[data-header-enhanced][data-scroll-state-ready] nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    padding-left: 70px !important;
+    padding-right: 112px !important;
+  }
+
+  html.no-modern-effects .site-header[data-header-enhanced][data-scroll-state-ready] nav a {
+    flex: 0 0 auto !important;
+    margin: 2px 3px !important;
+    white-space: nowrap;
+  }
+}
+
 /* Consolidated 0.7.77l candidate: activity details, FAB icon, accessible socials. */
 html[data-theme="accessible"] .accessible-fab > svg,
 html.no-modern-effects[data-theme="accessible"] .accessible-fab > svg {

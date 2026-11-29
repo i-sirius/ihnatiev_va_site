@@ -375,28 +375,12 @@ html[data-theme="dark"] .video-card-doc-link {
 }
 
 .video-card-link-icon {
-  position: relative;
+  display: block;
   flex: 0 0 auto;
   width: 50px;
   width: clamp(34px, 12vw, 50px);
   height: 34px;
   height: clamp(26px, 8.2vw, 34px);
-  border-radius: 10px;
-  background: #ff0033;
-}
-
-.video-card-link-icon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 0;
-  height: 0;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-left: 13px solid #ffffff;
-  /* Center the triangle by its visual weight. */
-  transform: translateX(2px);
 }
 
 .video-card-link-copy {
