@@ -537,7 +537,6 @@ html[lang="en"] .accessible-fab.is-active .accessible-fab-label::before {
   /* Зменшуємо висоту шапки, щоб вона не була порожнім скляним блоком */
   html[data-theme="accessible"] .site-header {
     min-height: auto !important;
-    padding: 14px !important;
     background: #ffffff !important;
   }
 
@@ -555,48 +554,6 @@ html[lang="en"] .accessible-fab.is-active .accessible-fab-label::before {
   }
 
   /* Мобільна симетрія: кружечок-хатинка (повний аналог UA/EN) */
-  html[data-theme="accessible"] .site-brand-link {
-    all: unset !important;
-    position: absolute !important; 
-    top: 14px !important;
-    left: 14px !important;
-    width: 38px !important;
-    height: 38px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    border-radius: 50% !important;
-    cursor: pointer !important;
-    z-index: 2005 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Малюємо хатинку чорною всередині білого кружечка */
-  html[data-theme="accessible"] .site-brand-link::after {
-    content: "" !important;
-    display: block !important;
-    position: static !important;
-    width: 22px !important;
-    height: 22px !important;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000000' d='M3 10.7 12 3l9 7.7V21h-6v-6H9v6H3V10.7Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
-    border: none !important;
-  }
-
-  /* Hover інверсія: чорний круг, біла хатинка */
-  html[data-theme="accessible"] .site-brand-link:is(:hover, :focus-visible, :active) {
-    background: #000000 !important;
-  }
-  html[data-theme="accessible"] .site-brand-link:is(:hover, :focus-visible, :active)::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M3 10.7 12 3l9 7.7V21h-6v-6H9v6H3V10.7Z'/%3E%3C/svg%3E") !important;
-  }
-
-  /* Ховаємо всі інші лого-елементи */
-  html[data-theme="accessible"] :is(.site-brand-logo, .site-brand-logo-icon, .site-brand-link::before) {
-    display: none !important;
-  }
-
   .accessible-fab {
     bottom: calc(var(--mobile-nav-height) + 12px); /* Акуратно фіксуємо над мобільним меню */
   }

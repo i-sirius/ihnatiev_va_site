@@ -46,10 +46,11 @@
           <path d="m9.5 3 .6-1h3.8l.6 2.4 1.7 1 2.4-.7 1.9 3.3-1.8 1.7v2.1l1.8 1.7-1.9 3.3-2.4-.7-1.7 1-.6 2.4h-3.8l-.6-2.4-1.7-1-2.4.7-1.9-3.3 1.8-1.7V9.7L3.5 8l1.9-3.3 2.4.7 1.7-1Z" transform="translate(0 1.3)"/>
           <circle cx="12" cy="12" r="3"/>
         </svg></button>`;
+      const search = dock.querySelector(".header-search");
+      header.insertBefore(search, header.firstChild);
       header.appendChild(dock);
       trigger = dock.querySelector(".settings-trigger");
       if (document.body.dataset.page === "search") {
-        const search = dock.querySelector(".header-search");
         search.setAttribute("aria-current", "page");
         search.addEventListener("click", (event) => {
           const field = document.querySelector("[data-site-search-input]");
@@ -215,6 +216,9 @@
           alt=""
         >
       `;
+      if (document.body.dataset.page === "home") {
+        brand.insertAdjacentHTML("beforeend", '<span class="mobile-brand-text" aria-hidden="true"><strong></strong><span></span></span>');
+      }
       header.appendChild(brand);
     }
 
@@ -223,6 +227,11 @@
         ? site.meta.homeTitle || site.meta.siteTitle
         : "Ігнатьєв Віталій";
     brand.setAttribute("aria-label", brandLabel);
+    const mobileText = brand.querySelector(".mobile-brand-text");
+    if (mobileText) {
+      mobileText.firstElementChild.textContent = site.meta.siteTitle;
+      mobileText.lastElementChild.textContent = site.meta.homeSubtitle;
+    }
     const image = brand.querySelector("[data-site-brand-logo]");
     if (image) {
       image.alt = brandLabel;
@@ -519,7 +528,7 @@
       const nav = header.querySelector("nav");
       const logo = header.querySelector(".site-brand-logo");
       motionItems = Array.from(header.querySelectorAll(
-        ".site-brand-link, .site-brand-logo, .settings-dock, nav, nav a"
+        ".site-brand-link, .site-brand-logo, .mobile-brand-text, .header-search, .settings-dock, nav, nav a"
       )).map((element) => ({ element }));
       const controlGroup = motionItems.find((item) => item.element === controls);
       const navGroup = motionItems.find((item) => item.element === nav);
@@ -547,7 +556,9 @@
         item.controlGroup = item === controlGroup;
         item.control = controls && item.element.parentElement === controls;
         if (item.navLink) item.compactFont = parseFloat(window.getComputedStyle(item.element).fontSize);
-        item.parent = item.control ? controlGroup : item.navLink ? navGroup : item.element === logo ? brandItem : null;
+        item.brandText = item.element.classList.contains("mobile-brand-text");
+        item.logo = item.element === logo;
+        item.parent = item.control ? controlGroup : item.navLink ? navGroup : brand && brand.contains(item.element) && item !== brandItem ? brandItem : null;
       });
       motionItems.forEach((item) => {
         const element = item.element;
@@ -606,7 +617,7 @@
           style.setProperty("--header-item-font-size", `${fontSize.toFixed(3)}px`);
         }
         if (!item.compact.w || !item.expanded.w) {
-          const itemFade = Math.max(0, 1 - progress / 0.2);
+          const itemFade = Math.max(0, 1 - progress / (item.brandText ? fadeEnd : 0.2));
           const shown = item.expanded.w ? itemFade : rows;
           style.setProperty("--header-item-opacity", shown.toFixed(3));
           style.setProperty("--header-item-visibility", shown === 0 ? "hidden" : "visible");
@@ -626,6 +637,10 @@
         const box = group
           ? moveHeaderRow(item.expanded, item.compact, group, progress, columns, rows)
           : interpolateHeaderBox(item.expanded, item.compact, progress);
+        if (item.logo && viewportWidth <= 900) {
+          // Let the name fade before the logo crosses into its space.
+          box.x = item.expanded.x + (item.compact.x - item.expanded.x) * rows;
+        }
         if (item.control) {
           // Keep each control's native content at its authored size as it travels.
           const native = item[layout];
