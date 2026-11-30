@@ -152,6 +152,7 @@
 
     return {
       text,
+      titleBg: item.titleBg || "",
       year: item.year || "",
       type: item.type || "other",
       file: typeof item.file === "string" ? item.file : ""
@@ -219,6 +220,7 @@
     const fileLabel =
       paragraph.fileLabel ||
       (window.SITE && window.SITE.currentLocale === "en" ? "Download file" : "Завантажити файл");
+    const publicationFilter = { bg: "Филтрирай публикациите по", uk: "Фільтрувати публікації за" }[document.documentElement.lang] || "Filter publications by";
     const isEn = window.SITE && window.SITE.currentLocale === "en";
     const copyLabel = 
       (window.SITE && window.SITE.ui && window.SITE.ui.documentPreview && window.SITE.ui.documentPreview.copyCitation) || 
@@ -228,7 +230,8 @@
       (isEn ? "Copy citation" : "Скопіювати цитування");
 
     const typeLabel = getPublicationTypeLabel(item.type, typeLabels);
-    const searchText = [item.text, item.year, item.type, typeLabel].filter(Boolean).join(" ");
+    const displayTitle = document.documentElement.lang === "bg" && item.titleBg;
+    const searchText = [displayTitle, item.text, item.year, item.type, typeLabel].filter(Boolean).join(" ");
     const listItem = document.createElement("li");
     const publicationId = getPublicationItemId(index);
     listItem.id = publicationId;
@@ -261,7 +264,7 @@
       const yearButton = document.createElement("button");
       yearButton.type = "button";
       yearButton.dataset.publicationFilterYear = item.year;
-      yearButton.setAttribute("aria-label", `Filter publications by ${item.year}`);
+      yearButton.setAttribute("aria-label", `${publicationFilter} ${item.year}`);
       yearButton.textContent = item.year;
       meta.appendChild(yearButton);
     }
@@ -270,13 +273,16 @@
       const typeButton = document.createElement("button");
       typeButton.type = "button";
       typeButton.dataset.publicationFilterType = item.type || "";
-      typeButton.setAttribute("aria-label", `Filter publications by ${typeLabel}`);
+      typeButton.setAttribute("aria-label", `${publicationFilter} ${typeLabel}`);
       typeButton.textContent = typeLabel;
       meta.appendChild(typeButton);
     }
 
     const text = createTextElement("span", item.text || "", "about-publication-text");
     listItem.appendChild(meta);
+    if (displayTitle) {
+      text.prepend(createTextElement("strong", displayTitle), document.createElement("br"));
+    }
     listItem.appendChild(text);
 
     if (item.file && isSafeUrl(item.file)) {
@@ -295,7 +301,7 @@
           const lightbox = api.ensure({ getDownloadFileType: (file) => file.type });
           const search = siteUtils.getMaterialSearch ? siteUtils.getMaterialSearch(publicationId) : "";
           if (lightbox.showPdfPreview && lightbox.showPdfPreview({
-            href: fileLink.getAttribute("href"), label: item.text, type: "PDF", search, showDownload: true
+            href: fileLink.getAttribute("href"), label: displayTitle || item.text, type: "PDF", search, showDownload: true
           }, fileLink)) {
             event.preventDefault();
           }
@@ -388,14 +394,15 @@
     }
 
     function createContentDetailsParagraph(paragraph) {
+      const labels = site.currentLocale === "bg" ? (paragraph.bg || {}) : paragraph;
       const summaryText =
-        paragraph.summary ||
+        labels.summary ||
         detailsUi.contentSummary ||
         "Показано скорочену версію. Нижче можна прочитати повний текст.";
       const actionLabel =
-        paragraph.actionLabel || detailsUi.contentAction || "Читати далі...";
+        labels.actionLabel || detailsUi.contentAction || "Читати далі...";
       const closeLabel =
-        paragraph.closeLabel || detailsUi.contentCollapse || "Згорнути";
+        labels.closeLabel || detailsUi.contentCollapse || "Згорнути";
       const details = document.createElement("details");
       details.className = "about-details about-details-content";
 
@@ -721,9 +728,29 @@
     document.documentElement.lang = site.currentLocale || site.defaultLocale || "uk";
     if (pageType === "home") {
       document.title = `${site.meta.homeTitle} — ${site.meta.homeSubtitle}`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute("content", site.meta.siteDescription || "");
     }
+    const activity = site.activities[document.body.dataset.activityId];
+    const descriptions = {
+      home: site.meta.siteDescription,
+      activity: activity && activity.cardDescription,
+      downloads: site.downloads.intro || site.downloads.heading,
+      contact: site.ui.contact.intro,
+      search: site.ui.siteSearch.intro
+    };
+    const titles = {
+      home: document.title,
+      activity: activity && activity.name,
+      downloads: site.downloads.pageTitle,
+      contact: site.contact.pageTitle,
+      search: site.ui.siteSearch.pageTitle
+    };
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((element) => {
+      element.content = descriptions[pageType] || site.meta.siteDescription;
+    });
+    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach((element) => {
+      element.content = titles[pageType] || site.meta.siteTitle;
+    });
+
 
     setText("[data-site-title]", site.meta.siteTitle);
     setText("[data-site-subtitle]", site.meta.homeSubtitle);
@@ -788,7 +815,8 @@
     const footerBuild = [buildVersion, site.meta.buildDate].filter(Boolean).join(".");
     const authorName = site.meta.authorRealName || "Віталій Ігнатьєв";
     const developerName = site.meta.siteDeveloperName || "";
-    const developerText = developerName ? ` · сайт: ${developerName}` : "";
+    const credit = site.currentLocale === "en" ? "website" : "сайт";
+    const developerText = developerName ? ` · ${credit}: ${developerName}` : "";
     const footerOwner = [site.meta.year ? `© ${site.meta.year}` : "", authorName]
       .filter(Boolean)
       .join(" ") + developerText;

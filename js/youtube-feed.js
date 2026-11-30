@@ -2,11 +2,6 @@
   const siteUtils = window.SiteUtils;
   const youtubeFeedTimeoutMs = 6000;
   const searchPreviewSuffix = "&preview=1";
-  const youtubePlayIcon = `<svg class="video-card-link-icon" width="50" height="34" viewBox="0 0 50 34"
-    preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <rect width="50" height="34" rx="10" fill="#ff0033"/>
-    <path d="M20.67 9l13 8-13 8Z" fill="#fff"/>
-  </svg>`;
 
   function openSearchPreview(id, href, search = "") {
     const url = new URL(href, window.location.href);
@@ -103,6 +98,8 @@
       } else if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
         label = "перегляди";
       }
+    } else if (locale === "bg" && numericValue === 1) {
+      label = "гледане";
     } else if (locale === "en" && numericValue === 1) {
       label = "view";
     }
@@ -197,6 +194,7 @@
             return {
               videoId,
               title: {
+                bg: item.titleBg || item.title || item.titleEn || "Видео в YouTube",
                 uk: item.title || item.titleEn || "YouTube video",
                 en: item.titleEn || item.title || "YouTube video"
               },
@@ -250,20 +248,23 @@
     }
 
     function getVideoLocale() {
-      return site.currentLocale === "en" ? "en" : "uk";
+      return site.currentLocale || "uk";
     }
 
     function getVideoErrorText() {
+      if (getVideoLocale() === "bg") return "Видеоклиповете не можаха да се заредят. Показани са резервни връзки.";
       return getVideoLocale() === "en"
         ? "Could not load the latest videos. Fallback links are shown."
         : "Не вдалося завантажити актуальні відео. Показано резервні посилання.";
     }
 
     function getRetryText() {
+      if (getVideoLocale() === "bg") return "Опитай отново";
       return getVideoLocale() === "en" ? "Try again" : "Спробувати ще раз";
     }
 
     function getWatchAriaLabel(title) {
+      if (getVideoLocale() === "bg") return `Гледай видеото: ${title}`;
       return getVideoLocale() === "en" ? `Watch video: ${title}` : `Дивитись відео: ${title}`;
     }
 
@@ -278,6 +279,7 @@
     }
 
     function getSupportDocLabel(doc) {
+      if (getVideoLocale() === "bg") return getLocalizedValue(doc.titleBg || doc.labelBg || doc.title || doc.label || doc.titleEn || doc.labelEn, "Материали");
       const fallbackLabel = getVideoLocale() === "en" ? "Materials" : "Матеріали";
 
       if (getVideoLocale() === "en") {
@@ -348,10 +350,12 @@
         return false;
       }
       const title = card.querySelector("h3");
+      const thumbnail = card.querySelector(".video-card-media img");
       const keepHighlight = card.classList.contains("is-targeted");
       const opened = lightbox.showVideoPreview({
         id,
         label: title && title.textContent,
+        thumbnail: thumbnail && thumbnail.getAttribute("src"),
         onClose: keepHighlight ? () => markTargetVideoCard(card) : null
       }, trigger);
       if (opened && keepHighlight) {
@@ -436,7 +440,7 @@
             const watchAriaLabel = getWatchAriaLabel(title);
             const actionMarkup = `
               <span class="video-card-link-content">
-                ${youtubePlayIcon}
+                ${siteUtils.youtubePlayIcon}
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(watchLabel)}</span>
                   ${viewsText ? `<span class="video-card-link-views">${escapeHtml(viewsText)}</span>` : ""}
@@ -445,8 +449,8 @@
             const supportDocMarkup = supportDocs.map((doc) => {
               const type = getSupportDocType(doc);
               const title = getSupportDocLabel(doc);
-              const previewLabel = locale === "en" ? "Preview video material" : "Переглянути матеріал до відео";
-              const shortLabel = locale === "en" ? "Material" : "Матеріал";
+              const previewLabel = locale === "bg" ? "Преглед на материала към видеото" : locale === "en" ? "Preview video material" : "Переглянути матеріал до відео";
+              const shortLabel = locale === "bg" ? "Материал" : locale === "en" ? "Material" : "Матеріал";
               return `
                 <button class="button-link video-card-doc-link" type="button"
                   data-video-document-preview
@@ -522,7 +526,7 @@
 
             return `
               <a class="button-link video-fallback-link" href="${url}" target="_blank" rel="noopener noreferrer">
-                ${youtubePlayIcon}
+                ${siteUtils.youtubePlayIcon}
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(title)}</span>
                 </span>
@@ -786,10 +790,8 @@
     }
 
     function renderVideoSyncStatus() {
-      const label = getVideoLocale() === "en"
-        ? "as of"
-        : "станом на";
-      const date = new Intl.DateTimeFormat(getVideoLocale() === "en" ? "en-GB" : "uk-UA", {
+      const label = { uk: "станом на", en: "as of", bg: "към" }[getVideoLocale()];
+      const date = new Intl.DateTimeFormat(getVideoLocale() === "en" ? "en-GB" : getVideoLocale(), {
         day: "2-digit",
         month: "2-digit",
         year: "numeric"

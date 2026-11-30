@@ -730,3 +730,208 @@ html[data-theme="accessible"] .site-header.is-compact .site-header-controls.has-
     max-height: 36px !important;
   }
 }
+
+/* Keep the trigger in the header and the popover outside its clipping context. */
+.settings-dock {
+  position: absolute;
+  top: 8px;
+  top: max(8px, env(safe-area-inset-top));
+  right: 12px;
+  right: calc(12px + env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  z-index: 4;
+}
+.settings-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel-bg);
+  color: var(--primary);
+  cursor: pointer;
+}
+.settings-trigger { box-shadow: none; }
+.settings-trigger::before, #site-settings button::before, #site-settings button::after { content: none; }
+.settings-trigger[aria-expanded="true"] {
+  color: var(--button-text);
+  background: var(--button-bg);
+}
+.settings-trigger.has-update::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  border: 2px solid var(--panel-bg);
+  border-radius: 50%;
+}
+#site-settings {
+  position: fixed;
+  z-index: 100;
+  top: var(--settings-top, 58px);
+  right: 12px;
+  right: calc(12px + env(safe-area-inset-right));
+  width: 354px;
+  max-width: calc(100% - 24px);
+  max-width: calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height: calc(100% - var(--settings-top, 58px) - 10px);
+  max-height: calc(100% - var(--settings-top, 58px) - 10px - env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel-bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: left;
+  font: 500 1rem/1.4 var(--font-ui);
+}
+#site-settings[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.no-modern-effects):not([data-theme="accessible"]) #site-settings:not([hidden]) {
+    animation: settings-appear 120ms ease-out;
+  }
+}
+@keyframes settings-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+#site-settings h2 { font: 600 1.4rem/1.25 var(--font-display); margin: 0 0 14px; color: var(--text); }
+#site-settings fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+#site-settings fieldset + fieldset { margin-top: 14px; }
+#site-settings legend { padding: 0; margin: 0 0 5px; color: var(--text); font-weight: 700; }
+.settings-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 3px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 16px;
+}
+#site-settings .settings-options button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: start;
+  line-height: 1.2;
+  margin: 0;
+  padding: 6px 8px;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+}
+#site-settings .settings-options button:hover {
+  background: var(--panel-bg);
+}
+#site-settings .settings-options button[aria-pressed="true"] {
+  color: var(--button-text);
+  background: var(--button-bg);
+}
+html[data-theme="dark"] #site-settings .settings-options button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--bg);
+}
+#site-settings .settings-options svg,
+#site-settings .theme-toggle-track-icon,
+#site-settings .language-toggle-flag {
+  position: static;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-right: 7px;
+}
+#site-settings .language-toggle-flag {
+  height: 14px;
+  border-radius: 4px;
+}
+.language-toggle-flag.is-bg {
+  background: linear-gradient(to bottom, white 0%, white 33.33%, #00966e 33.33%, #00966e 66.67%, #d62612 66.67%);
+}
+#site-settings .theme-toggle-track-icon { display: inline-flex; }
+#site-settings .theme-toggle-track-icon::before { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  #site-settings .settings-options button, .settings-trigger { transition: background-color 150ms ease, color 150ms ease; }
+}
+@media (max-width: 380px) {
+  #site-settings { padding: 12px; }
+  #site-settings .settings-options button {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    font-size: .9rem;
+  }
+  #site-settings .settings-options button > :first-child {
+    flex: none;
+    margin: 0 0 3px;
+  }
+}
+html[data-theme="accessible"] #site-settings .settings-options { border: 1px solid currentColor; }
+
+#site-settings button {
+  box-sizing: border-box;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  transform: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  width: auto;
+  margin: 2px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--panel-bg);
+  cursor: pointer;
+}
+#site-settings button[aria-pressed="true"] {
+  background: var(--button-bg);
+  color: var(--button-text);
+  border-color: var(--button-bg);
+}
+.settings-trigger:focus, #site-settings button:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.settings-trigger:focus:not(:focus-visible), #site-settings button:focus:not(:focus-visible) { outline: none; }
+#site-settings .app-refresh-button {
+  display: inline-flex;
+  height: auto;
+  margin: 0;
+  align-items: center;
+  box-shadow: none;
+}
+#site-settings .app-refresh-button-label {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 0 8px;
+  clip: auto;
+  overflow: visible;
+  white-space: normal;
+}
+#site-settings small, #site-settings [data-settings-status]:not(:empty) { display: block; margin-top: 6px; }
+#site-settings small { color: var(--muted); }
+html[data-theme="accessible"] #site-settings small { color: var(--text); }
+.settings-contact { display: none; }
+@media (max-width: 900px) {
+  .settings-contact {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    color: var(--primary);
+  }
+  .settings-contact:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+}

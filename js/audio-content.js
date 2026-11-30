@@ -11,6 +11,11 @@
       transcript: "Конспект",
       unsupported: "Ваш браузер не підтримує аудіопрогравач."
     },
+    bg: {
+      empty: "В момента няма достъпни аудиозаписи на проповеди.", audioLabelPrefix: "Аудиозапис",
+      fallbackTitle: "Аудиозапис на проповед", text: "Текст", transcript: "Стенограма",
+      unsupported: "Вашият браузър не поддържа възпроизвеждане на аудио."
+    },
     en: {
       empty: "Sermon audio recordings. Materials will be added gradually.",
       audioLabelPrefix: "Audio recording",
@@ -57,7 +62,7 @@
   }
 
   function getLocale() {
-    return document.documentElement.lang === "en" ? "en" : "uk";
+    return document.documentElement.lang || "uk";
   }
 
   function getUiText(key) {
@@ -68,31 +73,17 @@
   }
 
   function getLocalizedField(item, fieldName) {
-    var locale = getLocale();
-    var localizedName = fieldName + "En";
-    var localizedValue;
-    var fallbackValue;
-
-    if (!item || typeof item !== "object") {
-      return "";
-    }
-
-    localizedValue = locale === "en" ? item[localizedName] : "";
-    fallbackValue = item[fieldName];
-
-    if (typeof localizedValue === "string" && localizedValue.trim()) {
-      return localizedValue;
-    }
-
-    return typeof fallbackValue === "string" ? fallbackValue : "";
+    if (!item) return "";
+    var suffix = { en: "En", bg: "Bg" }[getLocale()] || "";
+    var values = [item[fieldName + suffix], item[fieldName], item[fieldName + "En"]];
+    return values.find(function (value) { return typeof value === "string" && value.trim(); }) || "";
   }
 
   function getLocalizedTags(item) {
-    if (getLocale() === "en" && Array.isArray(item.tagsEn) && item.tagsEn.length) {
-      return item.tagsEn;
-    }
-
-    return item.tags;
+    var localized = { bg: item.tagsBg, en: item.tagsEn }[getLocale()];
+    return [localized, item.tags, item.tagsEn].find(function (tags) {
+      return Array.isArray(tags) && tags.length;
+    }) || [];
   }
 
   function normalizeItems(payload) {

@@ -4,7 +4,8 @@
                            "href":  "/files/downloads/Ознайомлення з монографією -Націософія- - Ігнатьєв ВА.pdf",
                            "label":  {
                                          "uk":  "Ознайомитись з монографією “Націософія”",
-                                         "en":  "Introduction to the monograph “Natiosophy”"
+                                         "en":  "Introduction to the monograph “Natiosophy”",
+                                         "bg":  "Откъс от монографията „Нациософия“"
                                      },
                            "type":  "pdf",
                            "textLayer":  true,
@@ -14,15 +15,18 @@
                                             "mode":  "contact",
                                             "label":  {
                                                           "uk":  "Запитати e-книгу",
-                                                          "en":  "Request e-book"
+                                                          "en":  "Request e-book",
+                                                          "bg":  "Заяви електронната книга"
                                                       },
                                             "subject":  {
                                                             "uk":  "Запит електронної книги «Ісихазм у контексті некласичної філософсько-релігійної парадигми»",
-                                                            "en":  "Request of the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”"
+                                                            "en":  "Request of the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”",
+                                                            "bg":  "Заявка за електронната книга „Нациософия“"
                                                         },
                                             "message":  {
                                                             "uk":  "Доброго дня! Хочу замовити електронну версію монографії  Націософія” - Ігнатьєв В.А. Прошу повідомити умови отримання.",
-                                                            "en":  "Hello! I would like to order the e-book “Natiosophy” - V.A. Ihnatiev. Please inform me about the conditions for obtaining it."
+                                                            "en":  "Hello! I would like to order the e-book “Natiosophy” - V.A. Ihnatiev. Please inform me about the conditions for obtaining it.",
+                                                            "bg":  "Здравейте, бих искал да получа електронната версия на монографията „Нациософия“. Моля, изпратете ми условията."
                                                         }
                                         },
                            "keywords":  {
@@ -33,6 +37,10 @@
                                             "en":  [
                                                        "natiosophy",
                                                        "philosophy of culture"
+                                                   ],
+                                            "bg":  [
+                                                       "нациософия",
+                                                       "философия на културата"
                                                    ]
                                         },
                            "topics":  [
@@ -48,11 +56,16 @@
                                            "en":  [
                                                       "natiosophy",
                                                       "націософія"
+                                                  ],
+                                           "bg":  [
+                                                      "нациософия",
+                                                      "natiosophy"
                                                   ]
                                        },
                            "summary":  {
                                            "uk":  "Монографічний матеріал присвячений темі: націософія.",
-                                           "en":  "The monograph material focuses on natiosophy."
+                                           "en":  "The monograph material focuses on natiosophy.",
+                                           "bg":  "Нациософията и философията на културата."
                                        },
                            "bibliography":  {
                                                 "authors":  [
@@ -68,7 +81,8 @@
                            "href":  "/files/downloads/Ісихазм у контексті некласичної філософсько-релігійної парадигми.pdf",
                            "label":  {
                                          "uk":  "Ознайомитись з монографією “Ісихазм у контексті некласичної філософсько-релігійної парадигми”",
-                                         "en":  "Introduction to the monograph “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”"
+                                         "en":  "Introduction to the monograph “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”",
+                                         "bg":  "Откъс от монографията „Исихазмът в контекста на некласическата философско-религиозна парадигма“"
                                      },
                            "type":  "pdf",
                            "textLayer":  true,
@@ -78,15 +92,18 @@
                                             "mode":  "contact",
                                             "label":  {
                                                           "uk":  "Запитати книгу",
-                                                          "en":  "Request book"
+                                                          "en":  "Request book",
+                                                          "bg":  "Заяви книгата"
                                                       },
                                             "subject":  {
                                                             "uk":  "Запит книги «Ісихазм у контексті некласичної філософсько-релігійної парадигми»",
-                                                            "en":  "Request of the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”"
+                                                            "en":  "Request of the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”",
+                                                            "bg":  "Заявка за книгата „Исихазмът в контекста на некласическата философско-религиозна парадигма“"
                                                         },
                                             "message":  {
                                                             "uk":  "Доброго дня! Хочу замовити книгу «Ісихазм у контексті некласичної філософсько-релігійної парадигми». Прошу повідомити умови отримання.",
-                                                            "en":  "Hello! I would like to order the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”. Please inform me about the conditions for obtaining it."
+                                                            "en":  "Hello! I would like to order the book “Hesychasm in the Context of the Non-Classical Philosophical-Religious Paradigm”. Please inform me about the conditions for obtaining it.",
+                                                            "bg":  "Здравейте, бих искал да получа книгата „Исихазмът в контекста на некласическата философско-религиозна парадигма“. Моля, изпратете ми условията."
                                                         }
                                         },
                            "keywords":  {
@@ -101,19 +118,25 @@
                                                        "philosophy of religion",
                                                        "theology",
                                                        "non-classical philosophy"
+                                                   ],
+                                            "bg":  [
+                                                       "исихазъм",
+                                                       "философия на религията",
+                                                       "богословие",
+                                                       "некласическа философия"
                                                    ]
                                         },
                            "topics":  [
-                                           "hesychasm",
-                                           "philosophy",
-                                           "religious-studies",
-                                           "theology",
-                                           "orthodox-tradition",
-                                           "anthropology",
-                                           "metaphysics",
-                                           "ontology",
-                                           "monographs"
-                                       ],
+                                          "hesychasm",
+                                          "philosophy",
+                                          "religious-studies",
+                                          "theology",
+                                          "orthodox-tradition",
+                                          "anthropology",
+                                          "metaphysics",
+                                          "ontology",
+                                          "monographs"
+                                      ],
                            "aliases":  {
                                            "uk":  [
                                                       "ісихазм",
@@ -124,11 +147,17 @@
                                                       "hesychasm",
                                                       "hesychast tradition",
                                                       "ісихазм"
+                                                  ],
+                                           "bg":  [
+                                                      "исихазъм",
+                                                      "hesychasm",
+                                                      "hesychast tradition"
                                                   ]
                                        },
                            "summary":  {
                                            "uk":  "Монографічний матеріал присвячений темі: ісихазм.",
-                                           "en":  "The monograph material focuses on hesychasm."
+                                           "en":  "The monograph material focuses on hesychasm.",
+                                           "bg":  "Монографията разглежда исихазма в контекста на некласическата философия на религията."
                                        },
                            "bibliography":  {
                                                 "authors":  [
@@ -145,14 +174,16 @@
                      {
                          "title":  {
                                        "uk":  "SCOPUS",
-                                       "en":  "SCOPUS"
+                                       "en":  "SCOPUS",
+                                       "bg":  "Scopus"
                                    },
                          "files":  [
                                        {
                                            "href":  "/files/downloads/SOURCES OF PAMFIL YURKEVYCH’S PHILOSOPHICAL .pdf",
                                            "label":  {
                                                          "uk":  "1. Sources of Pamfil Yurkevich’s Philosophical and Religious Concept of the Heart",
-                                                         "en":  "1. Sources of Pamfil Yurkevich’s Philosophical and Religious Concept of the Heart"
+                                                         "en":  "1. Sources of Pamfil Yurkevich’s Philosophical and Religious Concept of the Heart",
+                                                         "bg":  "1. Източници на философско-религиозната концепция за сърцето на Памфил Юркевич"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -168,6 +199,11 @@
                                                                        "Pamfil Yurkevych",
                                                                        "philosophy of the heart",
                                                                        "philosophy of religion"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "Памфил Юркевич",
+                                                                       "философия на сърцето",
+                                                                       "философия на религията"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -184,11 +220,16 @@
                                                            "en":  [
                                                                       "Yurkevych",
                                                                       "Юркевич"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "Памфил Юркевич",
+                                                                      "Yurkevych"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: Памфіл Юркевич.",
-                                                           "en":  "The material focuses on Pamfil Yurkevych."
+                                                           "en":  "The material focuses on Pamfil Yurkevych.",
+                                                           "bg":  "За философията на сърцето у Памфил Юркевич."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -204,7 +245,8 @@
                                            "href":  "/files/downloads/Improving the quality of education based on the system of continuing education.pdf",
                                            "label":  {
                                                          "uk":  "2. Improving the Quality of Education Based on the System of Continuing Education",
-                                                         "en":  "2. Improving the Quality of Education Based on the System of Continuing Education"
+                                                         "en":  "2. Improving the Quality of Education Based on the System of Continuing Education",
+                                                         "bg":  "2. Подобряване на качеството на образованието чрез системата за продължаващо обучение"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -218,6 +260,10 @@
                                                             "en":  [
                                                                        "continuing education",
                                                                        "quality of education"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "продължаващо обучение",
+                                                                       "качество на образованието"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -232,11 +278,16 @@
                                                            "en":  [
                                                                       "education",
                                                                       "освіта"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "продължаващо обучение",
+                                                                      "education"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: безперервна освіта.",
-                                                           "en":  "The material focuses on continuing education."
+                                                           "en":  "The material focuses on continuing education.",
+                                                           "bg":  "За ролята на продължаващото обучение в образованието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -252,7 +303,8 @@
                                            "href":  "/files/downloads/Improving the quality of tourist services.pdf",
                                            "label":  {
                                                          "uk":  "3. Improving the Quality of Tourist Services",
-                                                         "en":  "3. Improving the Quality of Tourist Services"
+                                                         "en":  "3. Improving the Quality of Tourist Services",
+                                                         "bg":  "3. Подобряване на качеството на туристическите услуги"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -266,6 +318,10 @@
                                                             "en":  [
                                                                        "tourist services",
                                                                        "service quality"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "туристически услуги",
+                                                                       "качество на услугите"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -277,11 +333,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "туристичні послуги"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "туристически услуги"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: туристичні послуги.",
-                                                           "en":  "The material focuses on tourist services."
+                                                           "en":  "The material focuses on tourist services.",
+                                                           "bg":  "За качеството на услугите в туризма."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -298,14 +358,16 @@
                      {
                          "title":  {
                                        "uk":  "WEB OF SCIENCE",
-                                       "en":  "WEB OF SCIENCE"
+                                       "en":  "WEB OF SCIENCE",
+                                       "bg":  "Web of Science"
                                    },
                          "files":  [
                                        {
                                            "href":  "/files/downloads/PHILOSOPHICAL UNDERSTANDING.pdf",
                                            "label":  {
                                                          "uk":  "1. Philosophical Understanding",
-                                                         "en":  "1. Philosophical Understanding"
+                                                         "en":  "1. Philosophical Understanding",
+                                                         "bg":  "1. Философско осмисляне"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -317,6 +379,9 @@
                                                                    ],
                                                             "en":  [
                                                                        "philosophical understanding"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "философско разбиране"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -332,11 +397,16 @@
                                                            "en":  [
                                                                       "philosophy",
                                                                       "філософія"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "философско разбиране",
+                                                                      "philosophy"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: філософське розуміння.",
-                                                           "en":  "The material focuses on philosophical understanding."
+                                                           "en":  "The material focuses on philosophical understanding.",
+                                                           "bg":  "За философското разбиране."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -352,7 +422,8 @@
                                            "href":  "/files/downloads/PHILOSOPHICAL_CONCEPTS_AND_POSTULATES_IN.pdf",
                                            "label":  {
                                                          "uk":  "2. Philosophical Concepts and Postulates in the Modern World: Challenges, Reflection and Their Practical Application",
-                                                         "en":  "2. Philosophical Concepts and Postulates in the Modern World: Challenges, Reflection and Their Practical Application"
+                                                         "en":  "2. Philosophical Concepts and Postulates in the Modern World: Challenges, Reflection and Their Practical Application",
+                                                         "bg":  "2. Философски концепции и постулати в съвременния свят: предизвикателства, осмисляне и практическо приложение"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -368,6 +439,11 @@
                                                                        "philosophical concepts",
                                                                        "postulates",
                                                                        "practical philosophy"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "философски концепции",
+                                                                       "постулати",
+                                                                       "практическа философия"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -382,11 +458,16 @@
                                                            "en":  [
                                                                       "philosophy",
                                                                       "філософія"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "философски концепции",
+                                                                      "philosophy"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: філософські концепції.",
-                                                           "en":  "The material focuses on philosophical concepts."
+                                                           "en":  "The material focuses on philosophical concepts.",
+                                                           "bg":  "За философските концепции и тяхното приложение."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -402,7 +483,8 @@
                                            "href":  "/files/downloads/POSTMODERN PICTURE OF REALITY OF SCIENTIFIC.pdf",
                                            "label":  {
                                                          "uk":  "3. Postmodern Picture of Reality of Scientific Knowledge: Evolution by Epistemological Diversity",
-                                                         "en":  "3. Postmodern Picture of Reality of Scientific Knowledge: Evolution by Epistemological Diversity"
+                                                         "en":  "3. Postmodern Picture of Reality of Scientific Knowledge: Evolution by Epistemological Diversity",
+                                                         "bg":  "3. Постмодерната картина на реалността в научното познание: развитие чрез епистемологично многообразие"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -418,6 +500,11 @@
                                                                        "postmodernism",
                                                                        "scientific knowledge",
                                                                        "epistemology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "постмодерност",
+                                                                       "научно познание",
+                                                                       "епистемология"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -430,11 +517,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "епістемологія"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "постмодерност"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: постмодерн.",
-                                                           "en":  "The material focuses on postmodernism."
+                                                           "en":  "The material focuses on postmodernism.",
+                                                           "bg":  "За постмодерната представа за научното познание."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -450,7 +541,8 @@
                                            "href":  "/files/downloads/THE USE OF S. KHORUZHYI\u0027S IDEAS.pdf",
                                            "label":  {
                                                          "uk":  "4. The Use of S. Khoruzhyi\u0027s Ideas",
-                                                         "en":  "4. The Use of S. Khoruzhyi\u0027s Ideas"
+                                                         "en":  "4. The Use of S. Khoruzhyi\u0027s Ideas",
+                                                         "bg":  "4. Приложение на идеите на Сергей Хоружий"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -466,15 +558,20 @@
                                                                        "Sergey Khoruzhyi",
                                                                        "hesychasm",
                                                                        "synergetic anthropology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "Сергей Хоружий",
+                                                                       "исихазъм",
+                                                                       "синергийна антропология"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "hesychasm",
-                                                           "philosophy",
-                                                           "religious-studies",
-                                                           "anthropology",
-                                                           "articles"
-                                                       ],
+                                                          "hesychasm",
+                                                          "philosophy",
+                                                          "religious-studies",
+                                                          "anthropology",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "ісихазм",
@@ -485,11 +582,16 @@
                                                                       "hesychasm",
                                                                       "ісихазм",
                                                                       "Хоружий"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "Сергей Хоружий",
+                                                                      "hesychasm"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: Сергій Хоружий.",
-                                                           "en":  "The material focuses on Sergey Khoruzhyi."
+                                                           "en":  "The material focuses on Sergey Khoruzhyi.",
+                                                           "bg":  "За идеите на Сергей Хоружий и синергийното разбиране за човека."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -505,7 +607,8 @@
                                            "href":  "/files/downloads/Religious Secular Reality of Individual Consciousness In The Context of COVID-19.pdf",
                                            "label":  {
                                                          "uk":  "5. Religious Secular Reality of Individual Consciousness in the Context of COVID-19",
-                                                         "en":  "5. Religious Secular Reality of Individual Consciousness in the Context of COVID-19"
+                                                         "en":  "5. Religious Secular Reality of Individual Consciousness in the Context of COVID-19",
+                                                         "bg":  "5. Религиозно-светската реалност на индивидуалното съзнание в контекста на COVID-19"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -523,13 +626,19 @@
                                                                        "consciousness",
                                                                        "COVID-19",
                                                                        "religion"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "секуларност",
+                                                                       "съзнание",
+                                                                       "COVID-19",
+                                                                       "религия"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "religious-studies",
-                                                           "secularity",
-                                                           "articles"
-                                                       ],
+                                                          "religious-studies",
+                                                          "secularity",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "секулярність",
@@ -538,11 +647,16 @@
                                                            "en":  [
                                                                       "secularity",
                                                                       "секулярність"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "секуларност",
+                                                                      "secularity"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: секулярність.",
-                                                           "en":  "The material focuses on secularity."
+                                                           "en":  "The material focuses on secularity.",
+                                                           "bg":  "За светския и религиозния опит на съзнанието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -558,7 +672,8 @@
                                            "href":  "/files/downloads/Study on the philosophical aspects of social justice equality in modern society.pdf",
                                            "label":  {
                                                          "uk":  "6. Study on the Philosophical Aspects of Social Justice Equality in Modern Society",
-                                                         "en":  "6. Study on the Philosophical Aspects of Social Justice Equality in Modern Society"
+                                                         "en":  "6. Study on the Philosophical Aspects of Social Justice Equality in Modern Society",
+                                                         "bg":  "6. Философски аспекти на социалната справедливост и равенството в съвременното общество"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -574,25 +689,34 @@
                                                                        "social justice",
                                                                        "equality",
                                                                        "social philosophy"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "социална справедливост",
+                                                                       "равенство",
+                                                                       "социална философия"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "philosophy",
-                                                           "metaphysics",
-                                                           "social-philosophy",
-                                                           "articles"
-                                                       ],
+                                                          "philosophy",
+                                                          "metaphysics",
+                                                          "social-philosophy",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "social justice"
                                                                   ],
                                                            "en":  [
                                                                       "соціальна справедливість"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "социална справедливост"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: соціальна справедливість.",
-                                                           "en":  "The material focuses on social justice."
+                                                           "en":  "The material focuses on social justice.",
+                                                           "bg":  "За социалната справедливост и равенството."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -609,14 +733,16 @@
                      {
                          "title":  {
                                        "uk":  "ФАХОВІ СТАТТІ",
-                                       "en":  "PEER-REVIEWED ARTICLES"
+                                       "en":  "PEER-REVIEWED ARTICLES",
+                                       "bg":  "Рецензирани статии"
                                    },
                          "files":  [
                                        {
                                            "href":  "/files/downloads/NON-CLASSICAL EPISTEMOLOGY OF V. LEKTORSKY.pdf",
                                            "label":  {
                                                          "uk":  "1. Non-Classical Epistemology of V. Lektorsky",
-                                                         "en":  "1. Non-Classical Epistemology of V. Lektorsky"
+                                                         "en":  "1. Non-Classical Epistemology of V. Lektorsky",
+                                                         "bg":  "1. Некласическата епистемология на В. Лекторски"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -630,6 +756,10 @@
                                                             "en":  [
                                                                        "non-classical epistemology",
                                                                        "V. Lektorsky"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "некласическа епистемология",
+                                                                       "В. Лекторски"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -645,11 +775,15 @@
                                                            "en":  [
                                                                       "епістемологія",
                                                                       "Лекторський"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "некласическа епистемология"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: некласична епістемологія.",
-                                                           "en":  "The material focuses on non-classical epistemology."
+                                                           "en":  "The material focuses on non-classical epistemology.",
+                                                           "bg":  "За некласическата теория на познанието на В. Лекторски."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -665,7 +799,8 @@
                                            "href":  "/files/downloads/ЕКЗИСТЕНЦІЙНА ЗУСТРІЧ.pdf",
                                            "label":  {
                                                          "uk":  "2. Екзистенційна зустріч",
-                                                         "en":  "2. Existential Encounter"
+                                                         "en":  "2. Existential Encounter",
+                                                         "bg":  "2. Екзистенциална среща"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -679,6 +814,10 @@
                                                             "en":  [
                                                                        "existential encounter",
                                                                        "existentialism"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "екзистенциална среща",
+                                                                       "екзистенциализъм"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -692,11 +831,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "екзистенційна зустріч"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "екзистенциална среща"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: екзистенційна зустріч.",
-                                                           "en":  "The material focuses on existential encounter."
+                                                           "en":  "The material focuses on existential encounter.",
+                                                           "bg":  "За екзистенциалната среща."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -712,7 +855,8 @@
                                            "href":  "/files/downloads/ЕСТЕЗИС АПОФАЗИСУ.pdf",
                                            "label":  {
                                                          "uk":  "3. Естезис апофазису",
-                                                         "en":  "3. Esthesis of Apophasis"
+                                                         "en":  "3. Esthesis of Apophasis",
+                                                         "bg":  "3. Айстезис на апофазата"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -728,6 +872,11 @@
                                                                        "apophasis",
                                                                        "esthesis",
                                                                        "theology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "апофаза",
+                                                                       "айстезис",
+                                                                       "богословие"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -744,11 +893,15 @@
                                                            "en":  [
                                                                       "апофазис",
                                                                       "богослов’я"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "апофаза"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: апофазис.",
-                                                           "en":  "The material focuses on apophasis."
+                                                           "en":  "The material focuses on apophasis.",
+                                                           "bg":  "За апофазата и сетивното възприятие."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -764,7 +917,8 @@
                                            "href":  "/files/downloads/ЕСТЕТИЧНЕ СПОГЛЯДАННЯ.pdf",
                                            "label":  {
                                                          "uk":  "4. Естетичне споглядання",
-                                                         "en":  "4. Aesthetic Contemplation"
+                                                         "en":  "4. Aesthetic Contemplation",
+                                                         "bg":  "4. Естетическо съзерцание"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -778,6 +932,10 @@
                                                             "en":  [
                                                                        "aesthetic contemplation",
                                                                        "aesthetics"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "естетическо съзерцание",
+                                                                       "естетика"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -790,11 +948,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "естетика"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "естетическо съзерцание"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: естетичне споглядання.",
-                                                           "en":  "The material focuses on aesthetic contemplation."
+                                                           "en":  "The material focuses on aesthetic contemplation.",
+                                                           "bg":  "За естетическото съзерцание."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -810,7 +972,8 @@
                                            "href":  "/files/downloads/5. НЕКЛАСИЧНА МЕТАФІЗИКА.pdf",
                                            "label":  {
                                                          "uk":  "5. Некласична метафізика",
-                                                         "en":  "5. Non-Classical Metaphysics"
+                                                         "en":  "5. Non-Classical Metaphysics",
+                                                         "bg":  "5. Некласическа метафизика"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -824,6 +987,10 @@
                                                             "en":  [
                                                                        "non-classical metaphysics",
                                                                        "metaphysics"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "некласическа метафизика",
+                                                                       "метафизика"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -836,11 +1003,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "метафізика"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "некласическа метафизика"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: некласична метафізика.",
-                                                           "en":  "The material focuses on non-classical metaphysics."
+                                                           "en":  "The material focuses on non-classical metaphysics.",
+                                                           "bg":  "За некласическата метафизика."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -856,7 +1027,8 @@
                                            "href":  "/files/downloads/Ісихастська традиція .pdf",
                                            "label":  {
                                                          "uk":  "6. Ісихастська традиція",
-                                                         "en":  "6. Hesychast Tradition"
+                                                         "en":  "6. Hesychast Tradition",
+                                                         "bg":  "6. Исихастката традиция"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -872,15 +1044,20 @@
                                                                        "hesychast tradition",
                                                                        "hesychasm",
                                                                        "orthodox tradition"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "исихастка традиция",
+                                                                       "исихазъм",
+                                                                       "православна традиция"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "hesychasm",
-                                                           "religious-studies",
-                                                           "theology",
-                                                           "orthodox-tradition",
-                                                           "articles"
-                                                       ],
+                                                          "hesychasm",
+                                                          "religious-studies",
+                                                          "theology",
+                                                          "orthodox-tradition",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "ісихазм",
@@ -891,11 +1068,17 @@
                                                                       "hesychasm",
                                                                       "hesychast tradition",
                                                                       "ісихазм"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "исихастка традиция",
+                                                                      "hesychasm",
+                                                                      "hesychast tradition"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: ісихастська традиція.",
-                                                           "en":  "The material focuses on hesychast tradition."
+                                                           "en":  "The material focuses on hesychast tradition.",
+                                                           "bg":  "За исихастката традиция в православието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -911,7 +1094,8 @@
                                            "href":  "/files/downloads/НЕКЛАСИЧНА_ФІЛОСОФСЬКА_АНТРОПОЛОГІЯ.pdf",
                                            "label":  {
                                                          "uk":  "7. Некласична філософська антропологія",
-                                                         "en":  "7. Non-Classical Philosophical Anthropology"
+                                                         "en":  "7. Non-Classical Philosophical Anthropology",
+                                                         "bg":  "7. Некласическа философска антропология"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -925,24 +1109,32 @@
                                                             "en":  [
                                                                        "philosophical anthropology",
                                                                        "non-classical anthropology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "философска антропология",
+                                                                       "некласическа антропология"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "philosophy",
-                                                           "anthropology",
-                                                           "articles"
-                                                       ],
+                                                          "philosophy",
+                                                          "anthropology",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "anthropology"
                                                                   ],
                                                            "en":  [
                                                                       "антропологія"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "философска антропология"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: філософська антропологія.",
-                                                           "en":  "The material focuses on philosophical anthropology."
+                                                           "en":  "The material focuses on philosophical anthropology.",
+                                                           "bg":  "За некласическите подходи във философската антропология."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -958,7 +1150,8 @@
                                            "href":  "/files/downloads/Православна політична теологія.pdf",
                                            "label":  {
                                                          "uk":  "8. Православна політична теологія",
-                                                         "en":  "8. Orthodox Political Theology"
+                                                         "en":  "8. Orthodox Political Theology",
+                                                         "bg":  "8. Православно политическо богословие"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -974,15 +1167,20 @@
                                                                        "orthodox political theology",
                                                                        "theology",
                                                                        "orthodoxy"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "православно политическо богословие",
+                                                                       "богословие",
+                                                                       "православие"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "theology",
-                                                           "religious-studies",
-                                                           "philosophy",
-                                                           "orthodox-tradition",
-                                                           "articles"
-                                                       ],
+                                                          "theology",
+                                                          "religious-studies",
+                                                          "philosophy",
+                                                          "orthodox-tradition",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "богослов’я",
@@ -991,11 +1189,16 @@
                                                            "en":  [
                                                                       "theology",
                                                                       "богослов’я"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "православно политическо богословие",
+                                                                      "theology"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: православна політична теологія.",
-                                                           "en":  "The material focuses on orthodox political theology."
+                                                           "en":  "The material focuses on orthodox political theology.",
+                                                           "bg":  "За политическото богословие в православието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1011,7 +1214,8 @@
                                            "href":  "/files/downloads/Рашизм як форма етнофілетизму.pdf",
                                            "label":  {
                                                          "uk":  "9. Рашизм як форма етнофілетизму",
-                                                         "en":  "9. Rashism as a Form of Ethnophyletism"
+                                                         "en":  "9. Rashism as a Form of Ethnophyletism",
+                                                         "bg":  "9. Рашизмът като форма на етнофилетизъм"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1027,25 +1231,34 @@
                                                                        "rashism",
                                                                        "ethnophyletism",
                                                                        "religious ideology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "рашизъм",
+                                                                       "етнофилетизъм",
+                                                                       "религиозна идеология"
                                                                    ]
                                                         },
                                            "topics":  [
                                                           "religious-studies",
-                                                           "philosophy",
-                                                           "anthropology",
-                                                           "articles"
-                                                       ],
+                                                          "philosophy",
+                                                          "anthropology",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "rashism"
                                                                   ],
                                                            "en":  [
                                                                       "рашизм"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "рашизъм"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: рашизм.",
-                                                           "en":  "The material focuses on rashism."
+                                                           "en":  "The material focuses on rashism.",
+                                                           "bg":  "За рашизма и етнофилетизма като религиозна идеология."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1061,7 +1274,8 @@
                                            "href":  "/files/downloads/РЕЛІГІЙНІ СИМУЛЯКРИ .pdf",
                                            "label":  {
                                                          "uk":  "10. Релігійні симулякри",
-                                                         "en":  "10. Religious Simulacra"
+                                                         "en":  "10. Religious Simulacra",
+                                                         "bg":  "10. Религиозни симулакри"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1075,6 +1289,10 @@
                                                             "en":  [
                                                                        "religious simulacra",
                                                                        "religious consciousness"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "религиозни симулакри",
+                                                                       "религиозно съзнание"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -1088,11 +1306,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "симулякри"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "религиозни симулакри"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: релігійні симулякри.",
-                                                           "en":  "The material focuses on religious simulacra."
+                                                           "en":  "The material focuses on religious simulacra.",
+                                                           "bg":  "За симулакрите в религиозното съзнание."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1108,7 +1330,8 @@
                                            "href":  "/files/downloads/Філософська антропологія.pdf",
                                            "label":  {
                                                          "uk":  "11. Філософська антропологія",
-                                                         "en":  "11. Philosophical Anthropology"
+                                                         "en":  "11. Philosophical Anthropology",
+                                                         "bg":  "11. Философска антропология"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1122,6 +1345,10 @@
                                                             "en":  [
                                                                        "philosophical anthropology",
                                                                        "human person"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "философска антропология",
+                                                                       "човек"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -1134,11 +1361,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "антропологія"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "философска антропология"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: філософська антропологія.",
-                                                           "en":  "The material focuses on philosophical anthropology."
+                                                           "en":  "The material focuses on philosophical anthropology.",
+                                                           "bg":  "За човека във философската антропология."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1154,7 +1385,8 @@
                                            "href":  "/files/downloads/12. «ПРИНЦИП ДОПОЛНИТЕЛЬНОСТИ».pdf",
                                            "label":  {
                                                          "uk":  "12. «Принцип дополнительности»",
-                                                         "en":  "12. Principle of Complementarity"
+                                                         "en":  "12. Principle of Complementarity",
+                                                         "bg":  "12. „Принцип на допълнителността“"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1168,6 +1400,10 @@
                                                             "en":  [
                                                                        "principle of complementarity",
                                                                        "epistemology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "принцип на допълнителността",
+                                                                       "епистемология"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -1180,11 +1416,15 @@
                                                                   ],
                                                            "en":  [
                                                                       "принцип додатковості"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "принцип на допълнителността"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: принцип додатковості.",
-                                                           "en":  "The material focuses on principle of complementarity."
+                                                           "en":  "The material focuses on principle of complementarity.",
+                                                           "bg":  "За принципа на допълнителността в теорията на познанието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1200,7 +1440,8 @@
                                            "href":  "/files/downloads/13. ВЗАЄМОВІДНОСИНИ_ФІЛОСОФІЇ_І_ТЕОЛОГІЇ.pdf",
                                            "label":  {
                                                          "uk":  "13. Взаємовідносини філософії і теології",
-                                                         "en":  "13. Interrelations of Philosophy and Theology"
+                                                         "en":  "13. Interrelations of Philosophy and Theology",
+                                                         "bg":  "13. Взаимоотношения между философията и богословието"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1216,6 +1457,11 @@
                                                                        "philosophy and theology",
                                                                        "theology",
                                                                        "philosophy of religion"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "философия и богословие",
+                                                                       "богословие",
+                                                                       "философия на религията"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -1232,11 +1478,16 @@
                                                            "en":  [
                                                                       "theology",
                                                                       "богослов’я"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "философия и богословие",
+                                                                      "theology"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: філософія і теологія.",
-                                                           "en":  "The material focuses on philosophy and theology."
+                                                           "en":  "The material focuses on philosophy and theology.",
+                                                           "bg":  "За връзката между философията и богословието."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1252,7 +1503,8 @@
                                            "href":  "/files/downloads/14. ЕНЕРГІЙНИЙ ДИСКУРС НЕКЛАСНОЇ ОНТОЛОГІЇ.pdf",
                                            "label":  {
                                                          "uk":  "14. Енергійний дискурс некласної онтології",
-                                                         "en":  "14. Energetic Discourse of Non-Classical Ontology"
+                                                         "en":  "14. Energetic Discourse of Non-Classical Ontology",
+                                                         "bg":  "14. Дискурсът за енергията в некласическата онтология"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1268,15 +1520,20 @@
                                                                        "energetic discourse",
                                                                        "ontology",
                                                                        "theology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "дискурс за енергията",
+                                                                       "онтология",
+                                                                       "богословие"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "philosophy",
-                                                           "theology",
-                                                           "metaphysics",
-                                                           "ontology",
-                                                           "articles"
-                                                       ],
+                                                          "philosophy",
+                                                          "theology",
+                                                          "metaphysics",
+                                                          "ontology",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "ontology",
@@ -1285,11 +1542,15 @@
                                                            "en":  [
                                                                       "онтологія",
                                                                       "богослов’я"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "дискурс за енергията"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: енергійний дискурс.",
-                                                           "en":  "The material focuses on energetic discourse."
+                                                           "en":  "The material focuses on energetic discourse.",
+                                                           "bg":  "За понятието за енергия в онтологията."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1305,7 +1566,8 @@
                                            "href":  "/files/downloads/15. ІСИХАЗМ - СУПЕРЕЧНІСТЬ НАРАТИВІВ У РЕЛІГІЙНО-ФІЛОСОФСЬКОМУ ДИСКУРСІ .pdf",
                                            "label":  {
                                                          "uk":  "15. Ісихазм - суперечність наративів у релігійно-філософському дискурсі",
-                                                         "en":  "15. Hesychasm: Contradiction of Narratives in Religious-Philosophical Discourse"
+                                                         "en":  "15. Hesychasm: Contradiction of Narratives in Religious-Philosophical Discourse",
+                                                         "bg":  "15. Исихазмът и противоречието между наративите в религиозно-философския дискурс"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1321,6 +1583,11 @@
                                                                        "hesychasm",
                                                                        "religious-philosophical discourse",
                                                                        "narratives"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "исихазъм",
+                                                                       "религиозно-философски дискурс",
+                                                                       "наративи"
                                                                    ]
                                                         },
                                            "topics":  [
@@ -1340,11 +1607,17 @@
                                                                       "hesychasm",
                                                                       "hesychast tradition",
                                                                       "ісихазм"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "исихазъм",
+                                                                      "hesychasm",
+                                                                      "hesychast tradition"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: ісихазм.",
-                                                           "en":  "The material focuses on hesychasm."
+                                                           "en":  "The material focuses on hesychasm.",
+                                                           "bg":  "За исихазма в религиозно-философските наративи."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [
@@ -1360,7 +1633,8 @@
                                            "href":  "/files/downloads/16. МЕТАФІЗИКА ПРАВОСЛАВНОГО ЕКЗИСТЕНЦІАЛІЗМУ.pdf",
                                            "label":  {
                                                          "uk":  "16. Метафізика православного екзистенціалізму",
-                                                         "en":  "16. Metaphysics of Orthodox Existentialism"
+                                                         "en":  "16. Metaphysics of Orthodox Existentialism",
+                                                         "bg":  "16. Метафизика на православния екзистенциализъм"
                                                      },
                                            "type":  "pdf",
                                            "textLayer":  true,
@@ -1376,16 +1650,21 @@
                                                                        "orthodox existentialism",
                                                                        "metaphysics",
                                                                        "theology"
+                                                                   ],
+                                                            "bg":  [
+                                                                       "православен екзистенциализъм",
+                                                                       "метафизика",
+                                                                       "богословие"
                                                                    ]
                                                         },
                                            "topics":  [
-                                                           "philosophy",
-                                                           "theology",
-                                                           "religious-studies",
-                                                           "orthodox-tradition",
-                                                           "metaphysics",
-                                                           "articles"
-                                                       ],
+                                                          "philosophy",
+                                                          "theology",
+                                                          "religious-studies",
+                                                          "orthodox-tradition",
+                                                          "metaphysics",
+                                                          "articles"
+                                                      ],
                                            "aliases":  {
                                                            "uk":  [
                                                                       "богослов’я",
@@ -1394,11 +1673,16 @@
                                                            "en":  [
                                                                       "theology",
                                                                       "богослов’я"
+                                                                  ],
+                                                           "bg":  [
+                                                                      "православен екзистенциализъм",
+                                                                      "theology"
                                                                   ]
                                                        },
                                            "summary":  {
                                                            "uk":  "Матеріал присвячений темі: православний екзистенціалізм.",
-                                                           "en":  "The material focuses on orthodox existentialism."
+                                                           "en":  "The material focuses on orthodox existentialism.",
+                                                           "bg":  "За метафизиката на православния екзистенциализъм."
                                                        },
                                            "bibliography":  {
                                                                 "authors":  [

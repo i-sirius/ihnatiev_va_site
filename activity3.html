@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="I V A" />
+  <script src="js/preferences.js"></script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -21,19 +22,6 @@
 
       if (forceLegacy || !supportsModernEffects) {
         root.className += (root.className ? " " : "") + "legacy-browser no-modern-effects";
-      }
-
-      try {
-        var savedTheme = localStorage.getItem("site-theme");
-        var savedLocale = localStorage.getItem("site-locale");
-        if (savedTheme) {
-          root.setAttribute("data-theme", savedTheme);
-        }
-        if (savedLocale) {
-          root.lang = savedLocale;
-        }
-      } catch (error) {
-        // Ignore storage access issues before the app boots.
       }
     }());
   </script>
@@ -85,6 +73,7 @@
           <span class="activity-collapsible-title audio-test-title" id="church-sermons-audio-title">
             <span class="audio-locale-text audio-locale-uk">Проповіді</span>
             <span class="audio-locale-text audio-locale-en" lang="en">Sermons</span>
+            <span class="audio-locale-text audio-locale-bg" lang="bg">Проповеди</span>
           </span>
         </span>
         <span class="activity-collapsible-toggle audio-test-toggle" aria-hidden="true"></span>
@@ -97,6 +86,7 @@
           <span class="audio-locale-text audio-locale-en" lang="en">
             Sermon audio recordings. Materials will be added gradually.
           </span>
+            <span class="audio-locale-text audio-locale-bg" lang="bg">Аудиозаписи на проповеди. Тук постепенно се добавят нови материали.</span>
         </p>
         <div class="audio-list" data-audio-list>
           <p class="audio-empty" data-audio-empty>
@@ -106,6 +96,7 @@
             <span class="audio-locale-text audio-locale-en" lang="en">
               Sermon audio recordings. Materials will be added gradually.
             </span>
+            <span class="audio-locale-text audio-locale-bg" lang="bg">В момента няма достъпни аудиозаписи.</span>
           </p>
         </div>
       </div>

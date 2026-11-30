@@ -61,14 +61,8 @@
       const site = window.SITE || {};
       const locale = site.currentLocale || site.defaultLocale || "uk";
       const defaultLocale = site.defaultLocale || "uk";
-      const stringValue = Object.values(value).find((item) => typeof item === "string");
-      const localizedValue =
-        value[locale] != null
-          ? value[locale]
-          : value[defaultLocale] != null
-            ? value[defaultLocale]
-            : stringValue;
-      return typeof localizedValue === "string" ? localizedValue : fallback;
+      return [value[locale], value[defaultLocale], value.en].concat(Object.values(value))
+        .find((item) => typeof item === "string" && item.trim()) || fallback;
     }
 
     return fallback;
@@ -261,6 +255,11 @@
     resolveMaterialTarget,
     scrollToMaterial,
     setSafeUrlAttribute,
-    setText
+    setText,
+    youtubePlayIcon: `<svg class="video-card-link-icon" width="50" height="34" viewBox="0 0 50 34"
+      preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <rect width="50" height="34" rx="10" fill="#ff0033"/>
+      <path d="M20.67 9l13 8-13 8Z" fill="#fff"/>
+    </svg>`
   };
 })();

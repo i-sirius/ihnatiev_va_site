@@ -114,6 +114,9 @@ body[data-page="activity"] .activity-collapsible-section[open] .activity-collaps
   content: "Згорнути";
 }
 
+html[lang="bg"] body[data-page="activity"] .activity-collapsible-toggle::before { content: "Разгъни"; }
+html[lang="bg"] body[data-page="activity"] .activity-collapsible-section[open] .activity-collapsible-toggle::before { content: "Свий"; }
+
 html[lang="en"] body[data-page="activity"] .activity-collapsible-toggle::before {
   content: "Expand";
 }

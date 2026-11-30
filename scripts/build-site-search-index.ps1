@@ -1,4 +1,4 @@
-param([switch]$Check)
+﻿param([switch]$Check)
 
 $ErrorActionPreference = "Stop"
 
@@ -291,6 +291,7 @@ function Get-NormalizedObject {
   [ordered]@{
     uk = Normalize-SearchText (Get-LocalizedValue $SearchText "uk" "")
     en = Normalize-SearchText (Get-LocalizedValue $SearchText "en" "")
+    bg = Normalize-SearchText (Get-LocalizedValue $SearchText "bg" "")
   }
 }
 
@@ -348,10 +349,23 @@ function Add-Record {
     [string]$PageUrl = "",
     [string]$ExternalUrl = "",
     [string]$DocumentType = "",
+    [string]$BgTitle,
+    [string]$BgSection,
+    [string]$BgDescription,
+    [string[]]$BgKeywords = @(),
+    [string]$BgContent,
     [int]$RankBoost = 0
   )
 
   $RecordKeywords = if ($Keywords) { $Keywords } else { [ordered]@{ uk = @(); en = @() } }
+  if ($BgTitle) {
+    $Title.bg = $BgTitle
+    $Section.bg = $BgSection
+    if ($Description -and $BgDescription) { $Description.bg = $BgDescription }
+    $RecordKeywords.bg = @($BgKeywords | Where-Object { $_ } | Select-Object -Unique)
+    $SearchText.bg = Join-SearchParts @($BgTitle, $BgSection, $BgDescription, ($BgKeywords -join " "), $BgContent) 1500
+    $Lang += "bg"
+  }
   $RecordTags = Join-UniqueList (@($Tags) + @($Topics) + @(Get-StringList $RecordKeywords))
   $TitleEnText = if ($TitleEn) { $TitleEn } else { Get-LocalizedValue $Title "en" "" }
   $DescriptionEnText = if ($DescriptionEn) { $DescriptionEn } else { Get-LocalizedValue $Description "en" "" }
@@ -450,6 +464,11 @@ $HomeKeywordEn = Get-StringList $HomeKeywordSet.en
 $HomeSearchUk = Join-SearchParts @($HomeUk.aboutHeading, (Get-LocalizedValue $HomeUk.aboutParagraphs "uk" ""), ($HomeSocialLabelsUk -join " "), ($HomeKeywordUk -join " "))
 $HomeSearchEn = Join-SearchParts @($HomeEn.aboutHeading, (Get-LocalizedValue $HomeEn.aboutParagraphs "en" ""), ($HomeSocialLabelsEn -join " "), ($HomeKeywordEn -join " "))
 $HomeRecord = @{
+  BgTitle = "Начало"
+  BgSection = "Страница"
+  BgDescription = $HomeContent.bg.aboutHeading
+  BgKeywords = $HomeKeywordSet.bg
+  BgContent = ($HomeContent.bg.aboutParagraphs -join " ")
   Items = $Items
   Id = "page-home"
   Type = "page"
@@ -476,6 +495,11 @@ foreach ($Id in @("1", "2", "3")) {
   $ActivitySearchUk = Join-SearchParts @($Uk.name, $Uk.cardDescription, (Get-LocalizedValue $Uk.heroImage "uk" ""), ($KeywordUk -join " "))
   $ActivitySearchEn = Join-SearchParts @($En.name, $En.cardDescription, (Get-LocalizedValue $En.heroImage "en" ""), ($KeywordEn -join " "))
   $ActivityRecord = @{
+    BgTitle = $Activities.bg.$Id.name
+    BgSection = "Страница"
+    BgDescription = $Activities.bg.$Id.cardDescription
+    BgKeywords = $KeywordSet.bg
+    BgContent = $Activities.bg.$Id.heroImage.alt
     Items = $Items
     Id = "page-activity$Id"
     Type = "page"
@@ -501,6 +525,11 @@ $DownloadsKeywordEn = Get-StringList $DownloadsKeywordSet.en
 $DownloadsPageSearchUk = Join-SearchParts @($PagesUk.downloads.pageTitle, $PagesUk.downloads.heading, $PagesUk.downloads.intro)
 $DownloadsPageSearchEn = Join-SearchParts @($PagesEn.downloads.pageTitle, $PagesEn.downloads.heading, $PagesEn.downloads.intro)
 $DownloadsPageRecord = @{
+  BgTitle = $Pages.bg.downloads.pageTitle
+  BgSection = "Страница"
+  BgDescription = $Pages.bg.downloads.heading
+  BgKeywords = $DownloadsKeywordSet.bg
+  BgContent = $Pages.bg.downloads.intro
   Items = $Items
   Id = "page-downloads"
   Type = "page"
@@ -523,6 +552,10 @@ $ContactKeywordEn = Get-StringList $ContactKeywordSet.en
 $ContactPageSearchUk = Join-SearchParts @($PagesUk.contact.pageTitle, $PagesUk.contact.heading, $PagesUk.contact.intro)
 $ContactPageSearchEn = Join-SearchParts @($PagesEn.contact.pageTitle, $PagesEn.contact.heading, $PagesEn.contact.intro)
 $ContactPageRecord = @{
+  BgTitle = $Pages.bg.contact.pageTitle
+  BgSection = "Страница"
+  BgDescription = $Pages.bg.contact.intro
+  BgKeywords = $ContactKeywordSet.bg
   Items = $Items
   Id = "page-contact"
   Type = "page"
@@ -545,6 +578,10 @@ $MenuKeywordEn = Get-StringList $MenuKeywordSet.en
 $MenuSearchUk = Join-SearchParts @($UkLabelMenu, $UkLabelNavigation, $UkLabelHome, $UkLabelResearchActivity, $UkLabelEducationalActivity, $UkLabelSpiritualActivity, $UkLabelDownloads, $UkLabelSearch, $UkLabelContacts)
 $MenuSearchEn = Join-SearchParts @("Menu", "Navigation", "Home", "Research Activity", "Educational Activity", "Priestly Ministry", "Downloads", "Search", "Contacts")
 $MenuRecord = @{
+  BgTitle = "Меню"
+  BgSection = "Навигация"
+  BgDescription = $SearchContent.menu.description.bg
+  BgKeywords = $MenuKeywordSet.bg
   Items = $Items
   Id = "page-menu"
   Type = "page"
@@ -573,6 +610,10 @@ foreach ($SectionDefinition in $SectionDefinitions) {
   $SectionSearchUk = Join-SearchParts @($SectionTitleUk, $SectionDescriptionUk, ($SectionKeywordUk -join " "))
   $SectionSearchEn = Join-SearchParts @($SectionTitleEn, $SectionDescriptionEn, ($SectionKeywordEn -join " "))
   $SectionRecord = @{
+    BgTitle = $SectionDefinition.title.bg
+    BgSection = $SectionDefinition.section.bg
+    BgDescription = $SectionDefinition.description.bg
+    BgKeywords = $SectionDefinition.keywords.bg
     Items = $Items
     Id = $SectionDefinition.id
     Type = "section"
@@ -602,6 +643,11 @@ foreach ($Publication in @($Publications.items)) {
   $PublicationFileType = [IO.Path]::GetExtension($PublicationHref).TrimStart('.').ToLowerInvariant()
   $PublicationSearch = Join-SearchParts @($Text, [string]$Publication.year, [string]$Publication.type) 1100
   $PublicationRecord = @{
+    BgTitle = $Publication.titleBg
+    BgSection = $Publications.bg.summary
+    BgDescription = ([string]$Publication.year)
+    BgKeywords = @("публикации", $Publications.bg.typeLabels.($Publication.type))
+    BgContent = $PublicationSearch
     Items = $Items
     Id = "publication-$PublicationIndex"
     Type = "publication"
@@ -631,6 +677,10 @@ foreach ($File in @($EducationFiles.files)) {
     $FileTags += $UkLabelPdfCyr
   }
   $EducationRecord = @{
+    BgTitle = $File.label.bg
+    BgSection = "Преподавателска дейност"
+    BgDescription = $null
+    BgKeywords = @("учебни материали", $FileType)
     Items = $Items
     Id = "document-education-$(ConvertTo-QueryValue ([IO.Path]::GetFileName($Href)))"
     Type = "document"
@@ -678,6 +728,11 @@ foreach ($Video in @($VideoContent.items)) {
   $VideoSearchUk = Join-SearchParts @($VideoTitleUk, $VideoDescriptionUk, ($VideoTagsUk -join " "), ($SupportDocTitlesUk -join " "), $UkLabelVideo, $UkLabelReports, $UkLabelDocuments) 1500
   $VideoSearchEn = Join-SearchParts @($VideoTitleEn, $VideoDescriptionEn, ($VideoTagsEn -join " "), ($SupportDocTitlesEn -join " "), "Video", "Reports", "Materials") 1500
   $VideoRecord = @{
+    BgTitle = $Video.titleBg
+    BgSection = "Видео"
+    BgDescription = $Video.descriptionBg
+    BgKeywords = $Video.tagsBg
+    BgContent = (($SupportDocs | ForEach-Object { $_.titleBg }) -join " ")
     Items = $Items
     Id = "video-$VideoId"
     Type = "video"
@@ -710,6 +765,11 @@ foreach ($Video in @($VideoContent.items)) {
     $DocumentSearchUk = Join-SearchParts @($DocumentTitleUk, $DocumentDescriptionUk, $VideoTitleUk, ($DocumentTagsUk -join " "), $DocumentUrl, $UkLabelVideoDocuments, $UkLabelDocuments, "PDF") 1500
     $DocumentSearchEn = Join-SearchParts @($DocumentTitleEn, $DocumentDescriptionEn, $VideoTitleEn, ($DocumentTagsEn -join " "), $DocumentUrl, "Video support documents", "Materials", "PDF") 1500
     $DocumentRecord = @{
+      BgTitle = $Document.titleBg
+      BgSection = "Материали към видеото"
+      BgDescription = $Document.descriptionBg
+      BgKeywords = $Document.tagsBg
+      BgContent = $Video.titleBg
       Items = $Items
       Id = "document-$DocumentId"
       Type = "document"
@@ -769,6 +829,10 @@ foreach ($AudioItem in @($AudioContent.items)) {
     -En (@($TagsEn) + $AudioAliasEn)
   $AudioTopics = @("audio", "sermons") + $TagsUk + $TagsEn
   $AudioRecord = @{
+    BgTitle = $AudioItem.titleBg
+    BgSection = "Проповеди"
+    BgDescription = $AudioItem.descriptionBg
+    BgKeywords = (@($AudioItem.tagsBg) + @($AudioKeywordSet.bg))
     Items = $Items
     Id = "audio-$AudioId"
     Type = "audio"
@@ -850,6 +914,11 @@ function Add-DownloadRecord {
   $DownloadUrl = New-DownloadsItemUrl $IndexId $TitleUk
 
   $DownloadRecord = @{
+    BgTitle = (Get-LocalizedValue $File.label "bg" $TitleUk)
+    BgSection = "Изтегляния"
+    BgDescription = $File.summary.bg
+    BgKeywords = $File.keywords.bg
+    BgContent = (Join-SearchParts @($IndexItem.category.bg, ($File.aliases.bg -join " "), $SnippetUk))
     Items = $Items
     Id = "downloads-$IndexId"
     Type = "download"

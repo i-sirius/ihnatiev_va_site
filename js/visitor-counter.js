@@ -3,7 +3,7 @@
   let visitorCounterPromise = null;
 
   function formatVisitorCounter(value, site = window.SITE || {}) {
-    const locale = site.currentLocale === "en" ? "en-US" : "uk-UA";
+    const locale = site.currentLocale || "uk";
     return new Intl.NumberFormat(locale).format(value);
   }
 

@@ -27,7 +27,7 @@ window.sitePdfViewer = import(asset("build/pdf.min.mjs")).then(async (core) => {
     }
     const findController = new FindController({ eventBus, linkService, updateMatchesCountOnProgress: false });
     const container = host.firstElementChild;
-    const l10n = new GenericL10n(language === "uk" ? "uk" : "en-us");
+    const l10n = new GenericL10n(language === "en" ? "en-us" : language);
     const viewer = new PDFViewer({
       container,
       eventBus,

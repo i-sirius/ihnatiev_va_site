@@ -4,8 +4,8 @@ const SITE = {
     ownerName: "Sirius",
     authorRealName: "Віталій Ігнатьєв",
     siteDeveloperName: "Sirius",
-    buildVersion: "0.7.85a",
-    buildDate: "291126",
+    buildVersion: "0.7.85b",
+    buildDate: "301126",
     year: "2026",
     homeTitle: "Ігнатьєв Віталій",
     homeSubtitle: "філософ, викладач, священнослужитель",
@@ -400,14 +400,16 @@ const SITE = {
     {
       title: {
         uk: "Філософія Ісихазму",
-        en: "Philosophy of Hesychasm"
+        en: "Philosophy of Hesychasm",
+        bg: "Философия на исихазма"
       },
       url: "https://youtube.com/playlist?list=PLJiTnA91mVyQTsyn7L64mxggDWd4H63gH&si=PLaUlRCYsZ0n6Mfo"
     },
     {
       title: {
         uk: "Канал Віталія Ігнатьєва",
-        en: "Vitalii Ihnatiev YouTube channel"
+        en: "Vitalii Ihnatiev YouTube channel",
+        bg: "Канал на Виталий Игнатиев"
       },
       url: "https://www.youtube.com/channel/UC2VL7PQ9FWDonb6O56dTUng"
     }
@@ -423,6 +425,8 @@ const SITE_EN = {
     siteTitle: "Vitalii Ihnatiev",
     homeTitle: "Vitalii Ihnatiev",
     homeSubtitle: "philosopher, lecturer, priest",
+    siteDescription: "Personal website of Vitalii Ihnatiev, covering his research, teaching and priestly ministry.",
+    authorRealName: "Vitalii Ihnatiev",
     headerLinks: [
       {
         id: "youtube",
@@ -800,9 +804,403 @@ const SITE_EN = {
   }
 };
 
+const bgSocialLinks = SITE_BASE.meta.headerLinks.map((link) => ({
+  ...link, label: link.id === "googlescholar" ? "Google Наука" : link.label
+}));
+
+const SITE_BG = {
+  "meta": {
+    "authorRealName": "Виталий Игнатиев",
+    "headerLinks": bgSocialLinks,
+    "siteDescription": "Личен сайт на Виталий Игнатиев за научната, преподавателската и духовната му дейност.",
+    "homeTitle": "Виталий Игнатиев",
+    "siteTitle": "Виталий Игнатиев",
+    "homeSubtitle": "философ, преподавател, свещеник"
+  },
+  "menu": {
+    "home": "Начало",
+    "downloads": "Изтегляния",
+    "search": "Търсене",
+    "contact": "Контакти",
+    "mobile": {
+      "home": "Начало",
+      "activity1": "Наука",
+      "activity2": "Обучение",
+      "activity3": "Църква",
+      "downloads": "Файлове",
+      "search": "Търсене",
+      "contact": "Контакти"
+    }
+  },
+  "home": {
+    "aboutHeading": "За мен",
+    "activitiesHeading": "Моята дейност",
+    "aboutImage": {
+      "alt": "Снимка на Виталий Игнатиев",
+      "src": "/files/media/about-me-photo-2026-09.jpg"
+    },
+    "aboutParagraphs": [
+      "Завършва Философския факултет на Киевския държавен университет „Тарас Шевченко“ с квалификация специалист по философия — философ и преподавател по философски дисциплини.",
+      "През 2010 г. в Института за висше образование към Академията на педагогическите науки на Украйна защитава кандидатска дисертация на тема „Нациософията в дискурса на философските парадигми“.",
+      "През 2013 г. получава научното звание доцент в катедрата по обществено-политически науки, глобалистика и социални комуникации.",
+      "През 2025 г. завършва докторантура в Ривненския държавен хуманитарен университет по специалност 031 „Религиознание“.",
+      "В резултат на изследването му излиза монографията „Исихазмът в контекста на некласическата философско-религиозна парадигма“."
+    ]
+  },
+  "activities": {
+    "1": {
+      "name": "Научна дейност",
+      "heroImage": {
+        "alt": "Научна дейност на Виталий Игнатиев",
+        "src": "/files/media/activity1/hero-2026-09.jpg"
+      },
+      "cardDescription": "Изследвания по некласическа философия и философия на религията",
+      "pageDescription": [
+        "Виталий Аркадиевич Игнатиев учи във Философския факултет на Киевския национален университет „Тарас Шевченко“ през 1988–1994 г. по специалността за философи и преподаватели по философски дисциплини.",
+        "През 2010 г. в Института за висше образование към Академията на педагогическите науки на Украйна защитава кандидатска дисертация на тема „Нациософията в дискурса на философските парадигми“.",
+        "През 2025 г. завършва докторантура в Ривненския държавен хуманитарен университет по специалност 031 „Религиознание“. В резултат на изследването му излиза монографията „Исихазмът в контекста на некласическата философско-религиозна парадигма“.",
+        "Научни интереси: некласическа философия и философия на религията.",
+        {
+          "type": "details",
+          "variant": "publications",
+          "summary": "Научни публикации (85 заглавия)",
+          "description": "В. А. Игнатиев, кандидат на философските науки",
+          "items": SITE_BASE.activities[1].pageDescription[4].items
+        }
+      ]
+    },
+    "2": {
+      "name": "Преподавателска дейност",
+      "heroImage": {
+        "alt": "Преподавателска дейност на Виталий Игнатиев",
+        "src": "/files/media/activity2/hero.jpg"
+      },
+      "cardDescription": "Преподаване на философия в Донецкия национален медицински университет в Кропивницки",
+      "pageDescription": [
+        "<strong>Образование:</strong><br>• 1988–1994 г. — Философски факултет на Киевския национален университет „Тарас Шевченко“. Квалификация: философ, преподавател по философски дисциплини.<br>• През май 2010 г. защитава дисертация на тема „Нациософията в дискурса на философските парадигми“ в Института за висше образование към Академията на педагогическите науки на Украйна. След публичната защита с решение на президиума на Висшата атестационна комисия на Украйна от 6 декември 2010 г. (протокол № 13 06/6) му е присъдена научната степен кандидат на философските науки по специалността „Социална философия и философия на историята“ (диплома № 061829). На 14 декември 2010 г. получава международно удостоверение за степента Candidate of Sciences, съпоставима с Doctor of Philosophy (PhD).<br>• На 28 март 2013 г. с решение на атестационната колегия (протокол № 3/02-Д) получава научното звание доцент в катедрата по обществено-политически науки, глобалистика и социални комуникации. Диплома 12ДЦ № 034615.",
+        {
+          "type": "content-details",
+          "summary": "Показана е съкратена версия. Пълният текст е достъпен по-долу.",
+          "actionLabel": "Прочети още",
+          "closeLabel": "Свий",
+          "paragraphs": [
+            "<strong>Професионален опит:</strong><br>• През 1985 г. е актьор в Кировоградския областен музикално-драматичен театър „М. Кропивницки“, а през 1987–2005 г. — в Кировоградския областен куклен театър.<br>• От 1989 г. учи във Философския факултет на Киевския национален университет „Тарас Шевченко“. През 1994 г. получава квалификация специалист — философ и преподавател по философски дисциплини (диплома от 20 юни 1994 г., ЛЕ № 005573).<br>• 2005–2011 г. — преподавател в катедрата по социално-икономически дисциплини в Кировоградския юридически институт на Харковския национален университет на вътрешните работи.<br>• 2011–2013 г. — доцент в катедрата по социално-икономически дисциплини в Кировоградския институт за развитие на човека към Отворения международен университет за развитие на човека „Украйна“.<br>• 2013 г. — доцент в катедрата по право в Кировоградския институт за държавно и общинско управление към Класическия частен университет.<br>• 2014–2017 г. — ръководител на катедрата по хуманитарни и икономически дисциплини в същия институт.<br>• От 2017 г. — доцент в катедра № 2 по философия, социални и хуманитарни дисциплини, чужди езици, украински и латински език в Донецкия национален медицински университет.<br>• От 2018 г. — доцент в катедра № 2 по езикови и хуманитарни дисциплини в същия университет.<br>• От октомври 2019 г. изпълнява длъжността ръководител на тази катедра, а от 25 ноември 2021 г. е неин ръководител.<br>• От октомври 2022 г. — доцент в катедра № 1 по езикови и хуманитарни дисциплини в университета.<br>• 2023–2025 г. — докторант в Ривненския държавен хуманитарен университет по специалност 031 „Религиознание“.",
+            "<strong>Преподаване и изследвания:</strong><br>• Преподава философия, логика, религиознание, социология, етика и естетика, културология и политология.<br>• Изследва въпроси на некласическата философия и философията на религията.",
+            "<strong>Допълнителни сведения:</strong><br>• Монографията „Нациософия: социално-философски анализ“ излиза през 2010, 2011 и 2017 г.<br>• През 2025 г. е публикувана монографията „Исихазмът в контекста на некласическата философско-религиозна парадигма“."
+          ]
+        }
+      ]
+    },
+    "3": {
+      "name": "Свещеническо служение",
+      "heroImage": {
+        "alt": "Свещеническо служение на Виталий Игнатиев",
+        "src": "/files/media/activity3/hero.jpg"
+      },
+      "cardDescription": "Свещеник, протойерей в храма „Покров Богородичен“ в Кропивницки",
+      "pageDescription": [
+        "Свещеник, протойерей в храма „Покров Богородичен“ в Кропивницки.",
+        "<strong>Ръкоположение:</strong><br>На 4 август 2015 г. в катедралния храм „Рождество Богородично“ в Кировоград е ръкоположен за дякон от Кировоградския и Новомиргородски архиепископ Йоасаф.<br>На 5 август 2015 г. в същия храм архиепископ Йоасаф го ръкополага за презвитер.",
+        "<strong>Служение:</strong><br>От 5 август 2015 г. е предстоятел на храма „Св. равноапостолни Кирил и Методий“ при Кировоградския институт за държавно и общинско управление към Класическия частен университет.<br>От 17 юли 2017 г. до 2022 г. служи в катедралния храм „Преображение Господне“ в Кропивницки.<br>От 17 юни 2022 г. служи в храма „Покров Богородичен“ в Кропивницки.",
+        "<strong>Отличия:</strong><br>2016 г. — златен нагръден кръст за Пасха.<br>2018 г. — възведен в сан протойерей.<br>2019 г. — нагръден кръст с украса."
+      ],
+      "links": [
+        {
+          "id": "church",
+          "label": "Профил на orthodox-kr.org.ua",
+          "href": "http://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
+        }
+      ]
+    }
+  },
+  "downloads": {
+    "pageTitle": "Изтегляния",
+    "heading": "Материали за изтегляне",
+    "intro": "Монографии, статии и учебни материали."
+  },
+  "contact": {
+    "pageTitle": "Контакти",
+    "heading": "Контакти",
+    "intro": "Ще се радвам да отговоря на въпросите ви. Моля, попълнете формуляра.",
+    "socials": {
+      "items": bgSocialLinks,
+      "title": "Моите социални мрежи"
+    },
+    "fields": {
+      "name": "Име",
+      "email": "Имейл",
+      "phone": "Телефон",
+      "subject": "Тема",
+      "message": "Съобщение",
+      "submit": "Изпрати"
+    },
+    "formSubject": "Ново съобщение от сайта"
+  },
+  "ui": {
+    "buttons": {
+      "open": "Отвори"
+    },
+    "activitySections": {
+      "videos": "Видео",
+      "photos": "Снимки",
+      "files": "Файлове"
+    },
+    "details": {
+      "summary": "Подробности",
+      "expand": "Разгъни",
+      "collapse": "Свий",
+      "contentSummary": "Показана е съкратена версия. Пълният текст е достъпен по-долу.",
+      "contentAction": "Прочети още",
+      "contentCollapse": "Свий"
+    },
+    "gallery": {
+      "close": "Затвори",
+      "open": "Отвори снимката",
+      "previous": "Предишна снимка",
+      "next": "Следваща снимка",
+      "empty": "В момента няма достъпни снимки."
+    },
+    "documentPreview": {
+      "open": "Отвори отделно",
+      "download": "Изтегли",
+      "close": "Затвори",
+      "frameTitle": "Преглед на документа",
+      "unavailableTitle": "Този файлов формат не поддържа преглед в сайта.",
+      "unavailableText": "Отворете файла отделно или го изтеглете с бутона по-горе.",
+      "legacyOpen": "Отвори файла",
+      "legacyNote": "В този браузър можете да отворите файла отделно или да го изтеглите.",
+      "pdfOpen": "Отвори PDF",
+      "pdfFallbackText": "Прегледът на PDF в този браузър е ограничен. Отворете файла отделно.",
+      "pdfStandaloneTitle": "Отваряне на PDF",
+      "pdfStandaloneText": "PDF файлът ще се отвори на отделна страница. Използвайте жеста за връщане назад или затворете документа, за да се върнете в приложението.",
+      "pdfStandaloneOpen": "Отвори PDF",
+      "pdfStandaloneShare": "Сподели",
+      "pdfStandaloneCopy": "Копирай връзката",
+      "pdfStandaloneClose": "Затвори",
+      "pdfStandaloneCopied": "Връзката е копирана",
+      "copyCitation": "Копирай",
+      "copyCitationAria": "Копирай библиографското описание",
+      "previewAria": "Преглед",
+      "downloadAria": "Изтегли",
+      "fileFallbackLabel": "Файл",
+      "purchase": "Заяви електронната книга",
+      "purchaseAria": "Заяви",
+      "purchaseTitle": "Заяви електронната книга"
+    },
+    "downloads": {
+      "empty": "В момента няма достъпни файлове.",
+      "searchPlaceholder": "Търсене във файловете…",
+      "searchEmpty": "Няма резултати",
+      "searchSectionEmpty": "Няма намерени файлове.",
+      "searchClear": "Изчисти търсенето",
+      "searchClearButton": "Изчисти",
+      "textLayerBadge": "Текстов слой",
+      "scanBadge": "Сканиран",
+      "mixedBadge": "Смесен",
+      "pagesBadge": "стр.",
+      "monographsTitle": "Монографии",
+      "articlesTitle": "Статии",
+      "subgroupFallback": "Раздел",
+      "topicFiltersLabel": "Филтриране по тема",
+      "topicFiltersShortLabel": "Теми",
+      "moreTopics": "Още теми",
+      "lessTopics": "По-малко",
+      "topicFilters": [
+        {
+          "topic": "all",
+          "label": "Всички"
+        },
+        {
+          "topic": "hesychasm",
+          "label": "Исихазъм"
+        },
+        {
+          "topic": "natiosophy",
+          "label": "Нациософия"
+        },
+        {
+          "topic": "philosophy",
+          "label": "Философия"
+        },
+        {
+          "topic": "theology",
+          "label": "Богословие"
+        },
+        {
+          "topic": "religious-studies",
+          "label": "Религиознание"
+        },
+        {
+          "topic": "orthodox-tradition",
+          "label": "Православна традиция"
+        },
+        {
+          "topic": "anthropology",
+          "label": "Антропология"
+        },
+        {
+          "topic": "metaphysics",
+          "label": "Метафизика"
+        },
+        {
+          "topic": "ontology",
+          "label": "Онтология"
+        },
+        {
+          "topic": "epistemology",
+          "label": "Епистемология"
+        },
+        {
+          "topic": "social-philosophy",
+          "label": "Социална философия"
+        },
+        {
+          "topic": "secularity",
+          "label": "Секуларност"
+        },
+        {
+          "topic": "education",
+          "label": "Образование"
+        },
+        {
+          "topic": "monographs",
+          "label": "Монографии"
+        },
+        {
+          "topic": "articles",
+          "label": "Статии"
+        }
+      ]
+    },
+    "siteSearch": {
+      "pageTitle": "Търсене",
+      "heading": "Търсене в сайта",
+      "intro": "Търсете в страниците, публикациите и материалите за изтегляне.",
+      "placeholder": "Търсене в сайта…",
+      "searchClear": "Изчисти търсенето",
+      "searchClearButton": "Изчисти",
+      "sections": {
+        "Сторінка": "Страница",
+        "Навігація": "Навигация",
+        "Головна": "Начало",
+        "Наукова діяльність": "Научна дейност",
+        "Освітня діяльність": "Преподавателска дейност",
+        "Духовна діяльність": "Духовна дейност",
+        "Завантаження": "Изтегляния",
+        "Контакти": "Контакти",
+        "Відео": "Видео",
+        "Матеріали до відео": "Материали към видеото",
+        "Проповіді": "Проповеди"
+      },
+      "emptySpecific": "Въведете по-конкретна заявка.",
+      "emptyInitial": "Въведете поне два знака за търсене.",
+      "emptyResults": "Няма резултати.",
+      "unavailable": "Индексът за търсене временно е недостъпен.",
+      "open": "Отвори",
+      "videoMaterials": "Материали към видеото",
+      "downloadCategories": {
+        "Монографії": "Монографии",
+        "SCOPUS": "Scopus",
+        "WEB OF SCIENCE": "Web of Science",
+        "ФАХОВІ СТАТТІ": "Рецензирани статии"
+      },
+      "types": {
+        "page": "Страница",
+        "activity": "Дейност",
+        "section": "Раздел",
+        "publication": "Публикация",
+        "download": "Файл",
+        "audio": "Аудио",
+        "video": "Видео",
+        "document": "Материал"
+      },
+      "actionLabels": {
+        "go": "Към страницата",
+        "watch": "Гледай",
+        "listen": "Слушай",
+        "openFile": "Отвори файла",
+        "openMaterial": "Отвори материала",
+        "goToList": "Към списъка"
+      }
+    },
+    "video": {
+      "watch": "ГЛЕДАЙ",
+      "playlist": "Плейлист на канала",
+      "fallbackTitle": "Видео от YouTube",
+      "updating": "Проверяваме за нови видеоклипове. Това обикновено отнема до 10 секунди.",
+      "fallbackText": "Автоматичното обновяване в момента е недостъпно. Можете да отворите канала и плейлиста от връзките по-долу.",
+      "cachedText": "Показани са запазените видеоклипове. Проверяваме за нови.",
+      "cachedFallbackText": "Показани са запазените видеоклипове. Автоматичното обновяване в момента е недостъпно.",
+      "openChannel": "Отвори канала",
+      "views": "гледания"
+    },
+    "header": {
+      "socialsLabel": "Социални мрежи",
+      "homePage": "Начална страница",
+      "backToTop": "В началото на страницата"
+    },
+    "contact": {
+      "socialsComingSoon": "очаквайте скоро",
+      "phone": "Телефон",
+      "subject": "Тема",
+      "intro": "Ще се радвам да отговоря на въпросите ви. Моля, попълнете формуляра.",
+      "formSubject": "Ново съобщение от сайта",
+      "required": "Задължително поле",
+      "emailOrPhoneRequired": "Въведете имейл или телефон",
+      "phoneOrEmailRequired": "Въведете телефон или имейл",
+      "emailProvided": "Въведен е имейл",
+      "phoneProvided": "Въведен е телефон",
+      "completed": "Попълнено",
+      "messageEnough": "Дължината е достатъчна",
+      "messageRequired": "Въведете поне 25 знака",
+      "messageRemainingPrefix": "Добавете поне още ",
+      "messageRemainingSuffix": " знака",
+      "emailOptionalBecausePhone": "Полето е по избор, защото е посочен телефон",
+      "phoneOptionalBecauseEmail": "Полето е по избор, защото е посочен имейл",
+      "invalidEmail": "Въведете валиден имейл адрес",
+      "invalidPhone": "Въведете валиден телефонен номер",
+      "provideEmailOrPhone": "Посочете имейл или телефон",
+      "limitExhausted": "Достигнат е лимитът за дължина",
+      "limitRemainingPrefix": "Остават ",
+      "limitRemainingSuffix": " знака"
+    },
+    "footer": {
+      "viewsLabel": "Посещения:",
+      "loading": "обновяване…",
+      "unavailable": "броячът е недостъпен"
+    },
+    "theme": {
+      "toggle": "Смени темата",
+      "nextDark": "Тъмна тема",
+      "nextLight": "Светла тема",
+      "enableDark": "Включи тъмната тема",
+      "enableLight": "Включи светлата тема"
+    },
+    "accessibility": {
+      "label": "Достъпност",
+      "simplified": "Опростена версия",
+      "regular": "Стандартна версия"
+    },
+    "language": {
+      "label": "Език",
+      "toggle": "Смени езика",
+      "options": {
+        "uk": "UA",
+        "en": "EN",
+        "bg": "BG"
+      },
+      "names": {
+        "uk": "Украински",
+        "en": "Английски",
+        "bg": "Български"
+      }
+    }
+  }
+};
+
 const SITE_RUNTIME = {
   defaultLocale: "uk",
-  supportedLocales: ["uk", "en"],
+  supportedLocales: ["uk", "en", "bg"],
   storageKeys: {
     locale: "site-locale",
     counterSession: "site-visit-counted",
@@ -816,7 +1214,8 @@ const SITE_RUNTIME = {
   },
   locales: {
     uk: SITE_BASE,
-    en: SITE_EN
+    en: SITE_EN,
+    bg: SITE_BG
   }
 };
 
@@ -832,7 +1231,7 @@ function cloneSiteData(value) {
     : JSON.parse(JSON.stringify(value));
 }
 
-function mergeSiteLocale(base, override) {
+function mergeSiteLocale(base, override, skipEmptyTranslations = false) {
   if (Array.isArray(override)) {
     return override.slice();
   }
@@ -845,6 +1244,8 @@ function mergeSiteLocale(base, override) {
 
   Object.entries(override).forEach(([key, value]) => {
     const baseValue = base[key];
+    if (skipEmptyTranslations && (value == null || (typeof value === "string" && !value.trim()) ||
+        (Array.isArray(value) && !value.length))) return;
 
     if (Array.isArray(value)) {
       result[key] = value.slice();
@@ -852,7 +1253,7 @@ function mergeSiteLocale(base, override) {
     }
 
     if (isPlainObject(baseValue) && isPlainObject(value)) {
-      result[key] = mergeSiteLocale(baseValue, value);
+      result[key] = mergeSiteLocale(baseValue, value, skipEmptyTranslations);
       return;
     }
 
@@ -864,27 +1265,6 @@ function mergeSiteLocale(base, override) {
 
 function resolveSiteLocale(locale) {
   return SITE_RUNTIME.supportedLocales.includes(locale) ? locale : SITE_RUNTIME.defaultLocale;
-}
-
-function getStoredSiteLocale() {
-  try {
-    return localStorage.getItem(SITE_RUNTIME.storageKeys.locale);
-  } catch {
-    return null;
-  }
-}
-
-function setStoredSiteLocale(locale) {
-  const resolvedLocale = resolveSiteLocale(locale);
-
-  try {
-    localStorage.setItem(SITE_RUNTIME.storageKeys.locale, resolvedLocale);
-  } catch {
-    // Ignore storage write failures and keep the locale in memory.
-  }
-
-  document.documentElement.lang = resolvedLocale;
-  return resolvedLocale;
 }
 
 function syncSiteRuntimeProperties() {
@@ -929,8 +1309,10 @@ function replaceSiteContent(nextContent) {
   });
 }
 
-function applySiteLocale(locale) {
-  const resolvedLocale = setStoredSiteLocale(locale);
+function applySiteLocale(locale, remember = true) {
+  const resolvedLocale = resolveSiteLocale(locale);
+  if (remember) window.SitePreferences.setLanguage(resolvedLocale);
+  document.documentElement.lang = resolvedLocale;
   const baseContent = cloneSiteData(SITE_BASE);
   const localeOverrides = SITE_RUNTIME.locales[resolvedLocale] || {};
   const localizedContent = mergeSiteLocale(baseContent, localeOverrides);
@@ -942,6 +1324,6 @@ function applySiteLocale(locale) {
 }
 
 syncSiteRuntimeProperties();
-applySiteLocale(getStoredSiteLocale() || document.documentElement.lang || SITE_RUNTIME.defaultLocale);
+applySiteLocale(window.SitePreferences.locale(), false);
 
 window.SITE = SITE;

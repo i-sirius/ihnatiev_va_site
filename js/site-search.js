@@ -26,10 +26,10 @@
       return value.map((item) => getLocalizedValue(item, locale, "")).filter(Boolean).join(" ");
     }
     if (typeof value === "object") {
-      if (value[locale] != null) {
+      if (value[locale] != null && value[locale] !== "") {
         return getLocalizedValue(value[locale], locale, fallback);
       }
-      if (value.uk != null) {
+      if (value.uk != null && value.uk !== "") {
         return getLocalizedValue(value.uk, locale, fallback);
       }
       if (value.en != null) {
@@ -576,7 +576,8 @@
     }
 
     const type = getResultTypeLabel(record.type, locale, ui);
-    const section = !["publication", "download"].includes(record.type) && record.section && record.section[locale];
+    const section = !["publication", "download"].includes(record.type) && record.section &&
+      (record.section[locale] || (ui.sections || {})[record.section.uk] || getLocalizedValue(record.section, locale));
     const category = record.type === "download" && record.category;
     const publicCategory = typeof category === "string"
       ? (ui.downloadCategories || {})[category]
@@ -718,7 +719,7 @@
       return null;
     }
     const link = document.createElement("a");
-    const actionLabel = locale === "en" ? "Preview PDF" : "Переглянути PDF";
+    const actionLabel = locale === "bg" ? "Преглед на PDF" : locale === "en" ? "Preview PDF" : "Переглянути PDF";
     const label = getLocalizedValue(record.title, locale, record.titleEn || "PDF");
     link.href = href;
     link.className = "site-search-result-link";
@@ -838,7 +839,7 @@
     }
 
     const site = window.SITE || {};
-    const ui = site.ui && site.ui.siteSearch ? site.ui.siteSearch : {};
+    let ui = site.ui && site.ui.siteSearch ? site.ui.siteSearch : {};
     const input = document.querySelector("[data-site-search-input]");
     const results = document.querySelector("[data-site-search-results]");
     const status = document.querySelector("[data-site-search-status]");
@@ -862,6 +863,8 @@
     }
 
     function applyChrome() {
+      ui = site.ui && site.ui.siteSearch ? site.ui.siteSearch : {};
+      clearLabel.textContent = ui.searchClearButton || "Очистити";
       const locale = getLocale(site);
       const title = ui.pageTitle || "Пошук";
       document.title = `${title} | ${site.meta && site.meta.siteTitle ? site.meta.siteTitle : "Віталій Ігнатьєв"}`;

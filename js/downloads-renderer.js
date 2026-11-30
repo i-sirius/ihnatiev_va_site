@@ -51,9 +51,9 @@
         const locale = getRendererLocale();
         const defaultLocale = getRendererDefaultLocale();
         const localizedValue =
-          value[locale] != null
+          value[locale] != null && value[locale] !== ""
             ? value[locale]
-            : value[defaultLocale] != null
+            : value[defaultLocale] != null && value[defaultLocale] !== ""
               ? value[defaultLocale]
               : externalGetLocalizedValue(value, fallback);
         return typeof localizedValue === "string" ? localizedValue : fallback;

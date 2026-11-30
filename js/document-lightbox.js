@@ -3,6 +3,10 @@
   let pdfTextIndex;
   let pdfViewerModule;
 
+  function readerText(uk, en, bg) {
+    return { uk, en, bg }[document.documentElement.lang] || uk;
+  }
+
   function getModernPdfUrl(href) {
     try {
       const url = new URL(href, location.href);
@@ -516,21 +520,20 @@
         return false;
       }
 
-      const en = site.currentLocale === "en";
       const session = { query: file.search || "", viewer: null };
       lightbox.modernPdf = session;
       preparePdfSearch(file, lightbox, frame.parentNode, openLink, true, true);
-      fallbackTitle.textContent = en ? "Loading PDF…" : "Завантаження PDF…";
+      fallbackTitle.textContent = readerText("Завантаження PDF…", "Loading PDF…", "Зареждане на PDF…");
       fallbackText.textContent = "";
       fallback.hidden = false;
-      pdfReader.firstElementChild.setAttribute("aria-label", en ? "PDF document" : "Документ PDF");
-      pdfPage.setAttribute("aria-label", en ? "Page number" : "Номер сторінки");
-      pdfFit.setAttribute("aria-label", en ? "Page zoom" : "Масштаб сторінки");
-      pdfFit.options[0].textContent = en ? "Whole page" : "Ціла сторінка";
-      pdfFit.options[1].textContent = en ? "Fit width" : "За шириною";
-      pdfFit.options[2].textContent = en ? "Custom zoom" : "Власний масштаб";
-      readingControls.querySelector('[data-pdf-scale="out"]').setAttribute("aria-label", en ? "Zoom out" : "Зменшити масштаб");
-      readingControls.querySelector('[data-pdf-scale="in"]').setAttribute("aria-label", en ? "Zoom in" : "Збільшити масштаб");
+      pdfReader.firstElementChild.setAttribute("aria-label", readerText("Документ PDF", "PDF document", "PDF документ"));
+      pdfPage.setAttribute("aria-label", readerText("Номер сторінки", "Page number", "Номер на страницата"));
+      pdfFit.setAttribute("aria-label", readerText("Масштаб сторінки", "Page zoom", "Мащаб на страницата"));
+      pdfFit.options[0].textContent = readerText("Ціла сторінка", "Whole page", "Цяла страница");
+      pdfFit.options[1].textContent = readerText("За шириною", "Fit width", "По ширина");
+      pdfFit.options[2].textContent = readerText("Власний масштаб", "Custom zoom", "Друг мащаб");
+      readingControls.querySelector('[data-pdf-scale="out"]').setAttribute("aria-label", readerText("Зменшити масштаб", "Zoom out", "Намали"));
+      readingControls.querySelector('[data-pdf-scale="in"]').setAttribute("aria-label", readerText("Збільшити масштаб", "Zoom in", "Увеличи"));
       searchPdf(session.query);
 
       loadPdfViewer().then((open) => {
@@ -539,18 +542,18 @@
         session.viewer = open({
           url,
           host: pdfReader,
-          language: en ? "en" : "uk",
+          language: site.currentLocale,
           page: parseInt(file.page, 10),
           onPage(page, count, fit) {
             if (lightbox.modernPdf !== session) return;
             pdfPage.value = page;
             pdfPage.max = count;
-            pdfPages.textContent = (en ? "of " : "із ") + count;
+            pdfPages.textContent = (readerText("із ", "of ", "от ")) + count;
             pdfFit.value = fit;
             readingControls.hidden = false;
           },
           onFind(result) {
-            if (lightbox.modernPdf === session) showModernMatches(session, openLink, file.href, en, result);
+            if (lightbox.modernPdf === session) showModernMatches(session, openLink, file.href, result);
           },
           onRendered() {
             if (lightbox.modernPdf === session) fallback.hidden = true;
@@ -564,7 +567,7 @@
         const nativeFile = { ...file, search: session.query };
         if (error && (error.name === "InvalidPDFException" || error.name === "ResponseException")) {
           pdfSearch.hidden = true;
-          showPdfLoadError(en);
+          showPdfLoadError();
           return;
         }
         const canEmbedNative = !isIOSPdfEnvironment() && navigator.pdfViewerEnabled !== false;
@@ -572,38 +575,35 @@
         if (canEmbedNative) {
           loadPdfDocument(file.href, openLink.href, initialSearch);
         } else {
-          fallbackTitle.textContent = en ? "Open the PDF in your browser." : "Відкрийте PDF у браузері.";
+          fallbackTitle.textContent = readerText("Відкрийте PDF у браузері.", "Open the PDF in your browser.", "Отворете PDF файла в браузъра.");
         }
       });
       return true;
     }
 
-    function showPdfLoadError(english) {
-      fallbackTitle.textContent = english ? "Could not load the PDF." : "Не вдалося завантажити PDF.";
-      fallbackText.textContent = english
-        ? "The file is unavailable or the response was not a PDF. Try opening it separately or downloading it."
-        : "Файл недоступний або сервер повернув інший формат. Спробуйте відкрити його окремо чи завантажити.";
+    function showPdfLoadError() {
+      fallbackTitle.textContent = readerText("Не вдалося завантажити PDF.", "Could not load the PDF.", "PDF файлът не можа да се зареди.");
+      fallbackText.textContent = readerText("Файл недоступний або сервер повернув інший формат. Спробуйте відкрити його окремо чи завантажити.", "The file is unavailable or the response was not a PDF. Try opening it separately or downloading it.", "Файлът е недостъпен или не е в PDF формат. Отворете го отделно или го изтеглете.");
       fallback.hidden = false;
     }
 
-    function showModernMatches(session, openLink, href, english, result) {
+    function showModernMatches(session, openLink, href, result) {
       searchControls.hidden = !result.total;
       searchPrev.disabled = result.total <= 1;
       searchNext.disabled = result.total <= 1;
-      searchCount.textContent = result.current + (english ? " of " : " із ") + result.total;
+      searchCount.textContent = result.current + (readerText(" із ", " of ", " от ")) + result.total;
       pdfSearchStatus.hidden = !!result.total || !session.query;
       pdfSearchStatus.textContent = result.hasText
-        ? (english ? "Matches: 0" : "Збігів: 0")
-        : (english ? "Searchable PDF text is unavailable." : "Доступний для пошуку текст PDF відсутній.");
+        ? (readerText("Збігів: 0", "Matches: 0", "Съвпадения: 0"))
+        : (readerText("Доступний для пошуку текст PDF відсутній.", "Searchable PDF text is unavailable.", "Документът няма достъпен текст за търсене."));
       openLink.href = getPdfPreviewHref(href, session.query, result.page);
     }
 
     function loadPdfDocument(href, previewHref, initialSearch) {
-      const english = site.currentLocale === "en";
       const controller = window.AbortController ? new AbortController() : null;
       const documentState = { controller, previewHref, objectUrl: "" };
       lightbox.pdfDocument = documentState;
-      fallbackTitle.textContent = english ? "Loading PDF…" : "Завантаження PDF…";
+      fallbackTitle.textContent = readerText("Завантаження PDF…", "Loading PDF…", "Зареждане на PDF…");
       fallbackText.textContent = "";
       fallback.hidden = false;
 
@@ -643,7 +643,7 @@
         if (lightbox.pdfDocument !== documentState) {
           return;
         }
-        showPdfLoadError(english);
+        showPdfLoadError();
       });
     }
 
@@ -728,7 +728,6 @@
     }
 
     function renderPdfSearch(state) {
-      const en = state.english;
       const hit = state.hits[state.index];
       const search = state.search;
       searchHit.hidden = !hit;
@@ -737,39 +736,38 @@
       pdfSearchStatus.hidden = !search;
       pdfSearchStatus.classList.toggle("is-quiet", !!hit && state.coverage === "complete" && state.canEmbed);
       if (state.loading) {
-        pdfSearchStatus.textContent = en ? "Searching PDF…" : "Пошук у PDF…";
+        pdfSearchStatus.textContent = readerText("Пошук у PDF…", "Searching PDF…", "Търсене в PDF…");
         return;
       }
 
       const messages = [];
       if (search && state.coverage === "unavailable") {
-        messages.push(en ? "Searchable PDF text is unavailable." : "Доступний для пошуку текст PDF відсутній.");
+        messages.push(readerText("Доступний для пошуку текст PDF відсутній.", "Searchable PDF text is unavailable.", "Документът няма достъпен текст за търсене."));
       } else if (search) {
-        messages.push((en ? "Matches: " : "Збігів: ") + state.hits.length);
+        messages.push((readerText("Збігів: ", "Matches: ", "Съвпадения: ")) + state.hits.length);
         if (state.coverage === "partial") {
-          messages.push(en ? "Only available text was searched." : "Пошук охоплює доступну частину тексту.");
+          messages.push(readerText("Пошук охоплює доступну частину тексту.", "Only available text was searched.", "Търсенето обхвана само достъпния текст."));
         }
       }
       if (search && !state.canEmbed) {
-        messages.push(en ? "Your PDF viewer may open the file without highlighting." :
-          "Зовнішній переглядач може відкрити файл без підсвічування.");
+        messages.push(readerText("Зовнішній переглядач може відкрити файл без підсвічування.", "Your PDF viewer may open the file without highlighting.", "Външният четец може да отвори файла без открояване на текста."));
       }
       pdfSearchStatus.textContent = messages.join(" ");
 
       if (hit) {
-        searchPage.textContent = (en ? "page " : "сторінка ") + hit.page;
+        searchPage.textContent = (readerText("сторінка ", "page ", "страница ")) + hit.page;
         const snippetStart = Math.max(0, hit.range.start - 72);
         const snippetEnd = Math.min(hit.text.length, hit.range.end + 96);
         const snippetRange = { start: hit.range.start - snippetStart, end: hit.range.end - snippetStart };
         renderPdfHighlights(searchSnippet, hit.text.slice(snippetStart, snippetEnd), [snippetRange], snippetRange);
-        searchPrev.textContent = en ? "Back" : "Назад";
-        searchNext.textContent = en ? "Next" : "Далі";
-        searchPrev.setAttribute("aria-label", en ? "Previous match" : "Попередній збіг");
-        searchNext.setAttribute("aria-label", en ? "Next match" : "Наступний збіг");
-        searchCount.textContent = (state.index + 1) + (en ? " of " : " із ") + state.hits.length;
+        searchPrev.textContent = readerText("Назад", "Back", "Назад");
+        searchNext.textContent = readerText("Далі", "Next", "Напред");
+        searchPrev.setAttribute("aria-label", readerText("Попередній збіг", "Previous match", "Предишно съвпадение"));
+        searchNext.setAttribute("aria-label", readerText("Наступний збіг", "Next match", "Следващо съвпадение"));
+        searchCount.textContent = (state.index + 1) + (readerText(" із ", " of ", " от ")) + state.hits.length;
         searchPrev.disabled = state.hits.length === 1;
         searchNext.disabled = state.hits.length === 1;
-        textSearchTitle.textContent = (en ? "PDF text, page " : "Текст PDF, сторінка ") + hit.page;
+        textSearchTitle.textContent = (readerText("Текст PDF, сторінка ", "PDF text, page ", "Текст от PDF, страница ")) + hit.page;
         const mark = renderPdfHighlights(textSearchBody, hit.text, hit.matches, hit.range);
         window.requestAnimationFrame(() => {
           if (mark && mark.isConnected) {
@@ -799,7 +797,7 @@
         searchControls.hidden = true;
         pdfSearchStatus.classList.remove("is-quiet");
         pdfSearchStatus.hidden = !search;
-        pdfSearchStatus.textContent = state.english ? "Searching PDF…" : "Пошук у PDF…";
+        pdfSearchStatus.textContent = readerText("Пошук у PDF…", "Searching PDF…", "Търсене в PDF…");
         state.openLink.href = getPdfPreviewHref(state.href, search, state.file.page);
         if (session.viewer) session.viewer.find(search);
         return;
@@ -831,7 +829,6 @@
     }
 
     function preparePdfSearch(file, owner, container, openAction, canEmbed, deferSearch) {
-      const english = site.currentLocale === "en";
       container.insertBefore(pdfSearch, container.querySelector("[data-document-frame]"));
       pdfSearch.hidden = false;
       searchContext.open = !canEmbed;
@@ -839,19 +836,17 @@
       searchHit.hidden = true;
       searchControls.hidden = true;
       pdfSearchInput.value = file.search || "";
-      pdfSearchInput.placeholder = english ? "Find in PDF" : "Пошук у PDF";
-      pdfSearchForm.querySelector("[data-document-pdf-search-label]").textContent = english ? "Find in PDF" : "Пошук у PDF";
-      pdfSearchForm.querySelector("[data-document-pdf-search-submit]").textContent = english ? "Find" : "Знайти";
-      pdfSearchForm.querySelector("[data-document-pdf-search-clear]").textContent = english ? "Clear" : "Очистити";
-      searchPrev.textContent = english ? "Back" : "Назад";
-      searchNext.textContent = english ? "Next" : "Далі";
-      searchPrev.setAttribute("aria-label", english ? "Previous match" : "Попередній збіг");
-      searchNext.setAttribute("aria-label", english ? "Next match" : "Наступний збіг");
+      pdfSearchInput.placeholder = readerText("Пошук у PDF", "Find in PDF", "Търсене в PDF");
+      pdfSearchForm.querySelector("[data-document-pdf-search-label]").textContent = readerText("Пошук у PDF", "Find in PDF", "Търсене в PDF");
+      pdfSearchForm.querySelector("[data-document-pdf-search-submit]").textContent = readerText("Знайти", "Find", "Намери");
+      pdfSearchForm.querySelector("[data-document-pdf-search-clear]").textContent = readerText("Очистити", "Clear", "Изчисти");
+      searchPrev.textContent = readerText("Назад", "Back", "Назад");
+      searchNext.textContent = readerText("Далі", "Next", "Напред");
+      searchPrev.setAttribute("aria-label", readerText("Попередній збіг", "Previous match", "Предишно съвпадение"));
+      searchNext.setAttribute("aria-label", readerText("Наступний збіг", "Next match", "Следващо съвпадение"));
       pdfNativeNote.hidden = !canEmbed;
-      pdfNativeNote.textContent = english
-        ? "To jump to the selected page, choose Open separately. To locate a word in the PDF, use the viewer’s own search."
-        : "Щоб перейти до вибраної сторінки, натисніть «Відкрити окремо». Для переходу до слова скористайтеся пошуком у самому PDF.";
-      lightbox.searchHitState = { href: file.href, owner, openLink: openAction, canEmbed, english, file };
+      pdfNativeNote.textContent = readerText("Щоб перейти до вибраної сторінки, натисніть «Відкрити окремо». Для переходу до слова скористайтеся пошуком у самому PDF.", "To jump to the selected page, choose Open separately. To locate a word in the PDF, use the viewer’s own search.", "За да отидете на избраната страница, изберете „Отвори отделно“. За да намерите дума, използвайте търсенето в самия PDF четец.");
+      lightbox.searchHitState = { href: file.href, owner, openLink: openAction, canEmbed, file };
       if (!deferSearch) return searchPdf(pdfSearchInput.value);
     }
 
@@ -1172,7 +1167,27 @@
       return dialog;
     }
 
-    function showVideoPreview({ id, label, onClose } = {}, returnFocus = null) {
+    function createVideoPoster(href, thumbnail, label) {
+      const poster = document.createElement("a");
+      poster.className = "video-preview-poster";
+      poster.href = href;
+      poster.target = "_blank";
+      poster.rel = "noopener noreferrer";
+      poster.setAttribute("aria-label", label);
+      poster.innerHTML = window.SiteUtils.youtubePlayIcon;
+
+      if (window.SiteUtils.isSafeUrl(thumbnail)) {
+        const cover = document.createElement("img");
+        cover.alt = "";
+        cover.addEventListener("error", () => cover.remove());
+        cover.src = thumbnail;
+        poster.insertBefore(cover, poster.firstChild);
+      }
+
+      return poster;
+    }
+
+    function showVideoPreview({ id, label, thumbnail, onClose } = {}, returnFocus = null) {
       if (!window.SiteUtils.isYouTubeVideoId(id) || document.querySelector("[data-gallery-lightbox]:not([hidden])")) {
         return false;
       }
@@ -1183,10 +1198,9 @@
       dialog.onPreviewClose = onClose;
 
       const locale = String(site.currentLocale || document.documentElement.lang).toLowerCase().split(/[-_]/)[0];
-      const playerLocale = locale === "en" ? "en" : "uk";
-      const isEnglish = playerLocale === "en";
+      const playerLocale = ["en", "bg"].includes(locale) ? locale : "uk";
       const videoTitle = label || "YouTube";
-      const externalLabel = isEnglish ? "Open on YouTube" : "Відкрити на YouTube";
+      const externalLabel = readerText("Відкрити на YouTube", "Open on YouTube", "Отвори в YouTube");
       const open = dialog.querySelector("[data-video-preview-external]");
       const close = dialog.querySelector("[data-video-preview-close]");
       dialog.querySelector("[data-video-preview-title]").textContent = videoTitle;
@@ -1194,15 +1208,20 @@
       open.querySelector("[data-video-preview-external-label]").textContent = externalLabel;
       open.setAttribute("aria-label", externalLabel);
       open.title = externalLabel;
-      close.setAttribute("aria-label", isEnglish ? "Close" : "Закрити");
+      close.setAttribute("aria-label", readerText("Закрити", "Close", "Затвори"));
 
-      const player = document.createElement("iframe");
-      player.title = `YouTube — ${videoTitle}`;
-      player.setAttribute("allowfullscreen", "");
-      player.setAttribute("allow", "encrypted-media; fullscreen");
-      player.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-      player.src = `https://www.youtube.com/embed/${id}?autoplay=0&playsinline=1&controls=1&fs=1&hl=${playerLocale}`;
-      dialog.querySelector("[data-video-preview-media]").appendChild(player);
+      const media = dialog.querySelector("[data-video-preview-media]");
+      if (document.documentElement.classList.contains("no-modern-effects")) {
+        media.appendChild(createVideoPoster(open.href, thumbnail, `${externalLabel} — ${videoTitle}`));
+      } else {
+        const player = document.createElement("iframe");
+        player.title = `YouTube — ${videoTitle}`;
+        player.setAttribute("allowfullscreen", "");
+        player.setAttribute("allow", "encrypted-media; fullscreen");
+        player.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+        player.src = `https://www.youtube.com/embed/${id}?autoplay=0&playsinline=1&controls=1&fs=1&hl=${playerLocale}`;
+        media.appendChild(player);
+      }
       dialog.hidden = false;
       dialog.fitVideoTitle();
       dialog.scrollTop = 0;

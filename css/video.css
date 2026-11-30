@@ -528,6 +528,7 @@ html[data-theme="dark"] .video-card-doc-link {
 }
 
 html:not([lang="en"]) .youtube-privacy [lang="en"],
-html[lang="en"] .youtube-privacy [lang="uk"] {
+html:not([lang="bg"]) .youtube-privacy [lang="bg"],
+html:not([lang="uk"]) .youtube-privacy [lang="uk"] {
   display: none;
 }

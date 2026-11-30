@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $DownloadsManifestPath = Join-Path $Root "files/downloads/files.json"
@@ -502,8 +502,10 @@ function New-IndexItem {
   $LocalPath = Resolve-DownloadPath $Href
   $TitleUk = Get-LocalizedText $File.label "uk"
   $TitleEn = Get-LocalizedText $File.label "en" "uk"
+  $TitleBg = Get-LocalizedText $File.label "bg" "uk"
   $CategoryUk = Get-LocalizedText $Category "uk"
   $CategoryEn = Get-LocalizedText $Category "en" "uk"
+  $CategoryBg = Get-LocalizedText $Category "bg" "uk"
   $ExtractedText = ""
   $ExtractedTextSource = "metadata"
   $PageSearch = @()
@@ -547,10 +549,13 @@ function New-IndexItem {
   )
   $ManualSearchUk = Get-LocalizedText $File.searchText "uk"
   $ManualSearchEn = Get-LocalizedText $File.searchText "en" "uk"
+  $ManualSearchBg = Get-LocalizedText $File.searchText "bg" "uk"
   $SummaryUk = Get-LocalizedText $File.summary "uk"
   $SummaryEn = Get-LocalizedText $File.summary "en" "uk"
+  $SummaryBg = Get-LocalizedText $File.summary "bg" "uk"
   $ManualKeywordsUk = Get-LocalizedStringArray $File.keywords "uk"
   $ManualKeywordsEn = Get-LocalizedStringArray $File.keywords "en"
+  $ManualKeywordsBg = Get-LocalizedStringArray $File.keywords "bg"
   $KeywordsUk = if ($ManualKeywordsUk.Count) {
     $ManualKeywordsUk
   } else {
@@ -564,6 +569,7 @@ function New-IndexItem {
   $Topics = Get-StringArray $File.topics
   $AliasesUk = Get-LocalizedStringArray $File.aliases "uk"
   $AliasesEn = Get-LocalizedStringArray $File.aliases "en"
+  $AliasesBg = Get-LocalizedStringArray $File.aliases "bg"
   $Bibliography = $File.bibliography
   $BibliographyAuthors = Get-StringArray $(if ($Bibliography) { $Bibliography.authors } else { @() })
   $BibliographyPages = Get-BibliographyValue $Bibliography "pages" $(if ($File.pages) { [string]$File.pages } else { "" })
@@ -582,6 +588,7 @@ function New-IndexItem {
     $BibliographyPages,
     $(Get-BibliographyValue $Bibliography "language")
   ) + $CommonFields)
+  $SearchBg = Join-SearchParts (@($TitleBg, $CategoryBg, $SummaryBg, $ManualSearchBg, $ManualKeywordsBg, $AliasesBg) + $CommonFields)
   $SearchEn = Join-SearchParts (@(
     $TitleEn,
     $CategoryEn,
@@ -605,10 +612,12 @@ function New-IndexItem {
     category = [ordered]@{
       uk = $CategoryUk
       en = $CategoryEn
+      bg = $CategoryBg
     }
     title = [ordered]@{
       uk = $TitleUk
       en = $TitleEn
+      bg = $TitleBg
     }
     type = $Type
     pages = if ($File.pages) { [int]$File.pages } else { $null }
@@ -617,15 +626,18 @@ function New-IndexItem {
     keywords = [ordered]@{
       uk = $KeywordsUk
       en = $KeywordsEn
+      bg = $ManualKeywordsBg
     }
     topics = $Topics
     aliases = [ordered]@{
       uk = $AliasesUk
       en = $AliasesEn
+      bg = $AliasesBg
     }
     summary = [ordered]@{
       uk = $SummaryUk
       en = $SummaryEn
+      bg = $SummaryBg
     }
     bibliography = [ordered]@{
       authors = $BibliographyAuthors
@@ -637,6 +649,7 @@ function New-IndexItem {
     searchText = [ordered]@{
       uk = $SearchUk.Trim()
       en = $SearchEn.Trim()
+      bg = $SearchBg.Trim()
     }
     extractedText = [ordered]@{
       available = [bool]$ExtractedText
@@ -652,7 +665,7 @@ $Items = New-Object System.Collections.Generic.List[object]
 $MonographsUk = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("0JzQvtC90L7Qs9GA0LDRhNGW0Zc="))
 
 foreach ($File in @($Manifest.monographs | Where-Object { Test-SearchableDownload $_ })) {
-  $Items.Add((New-IndexItem -File $File -Collection "monographs" -Category @{ uk = $MonographsUk; en = "Monographs" })) | Out-Null
+  $Items.Add((New-IndexItem -File $File -Collection "monographs" -Category @{ uk = $MonographsUk; en = "Monographs"; bg = "Монографии" })) | Out-Null
 }
 
 foreach ($Group in @($Manifest.articles)) {

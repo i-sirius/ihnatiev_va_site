@@ -1,4 +1,4 @@
-﻿﻿document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
   const pageType = document.body.dataset.page;
   const activityId = document.body.dataset.activityId;
   const legacyDebugEnabled = /(?:^|[?&])debug=legacy(?:[=&]|$)/.test(window.location.search);
@@ -29,26 +29,14 @@
     window.SiteLegacyDebugLog = logLegacyStep;
   }
 
-  function syncAccessibleFabTitle() {
-    const fab = document.querySelector('.accessible-fab');
-    if (!fab || !SITE.ui || !SITE.ui.accessibility) return;
-
-    const isAccessible = document.documentElement.getAttribute('data-theme') === 'accessible';
-    const labelText = isAccessible 
-      ? SITE.ui.accessibility.regular 
-      : SITE.ui.accessibility.simplified;
-    fab.title = labelText;
-    fab.setAttribute('aria-label', labelText);
-  }
-  window.syncAccessibleFabTitle = syncAccessibleFabTitle;
-
   function applyFooterContent() {
     const footer = document.querySelector('[data-footer]');
     if (!footer || !SITE.meta) return;
     const year = SITE.meta.year || '2026';
     const authorName = SITE.meta.authorRealName || 'Віталій Ігнатьєв';
     const developerName = SITE.meta.siteDeveloperName || "";
-    const developerText = developerName ? ` · сайт: ${developerName}` : "";
+    const credit = SITE.currentLocale === "en" ? "website" : "сайт";
+    const developerText = developerName ? ` · ${credit}: ${developerName}` : "";
     const owner = document.createTextNode(`© ${year} ${authorName}${developerText}`);
     const lineBreak = document.createElement("br");
     const build = document.createElement("span");
@@ -586,16 +574,16 @@
     }
   }
 
-  function initLanguageToggle() {
+  function initSettings() {
     if (window.SiteHeaderUi) {
-      window.SiteHeaderUi.initLanguageToggle({
+      window.SiteHeaderUi.initSettings({
         site: SITE,
-        getLocalizedValue,
-        escapeHtml,
+        applyThemeAssets,
         onLocaleChange: (nextLocale) => {
+          if (nextLocale === SITE.currentLocale) return;
           const detailsState = captureActivityDetailsState();
 
-          applySiteLocale(nextLocale);
+          applySiteLocale(nextLocale, false);
           applyAllContent({ activityDetailsState: detailsState });
         }
       });
@@ -705,12 +693,8 @@
         getSocialIconMarkup
       });
     }
-    initLanguageToggle();
+    initSettings();
     if (window.SiteHeaderUi) {
-      window.SiteHeaderUi.initThemeToggle({ site: SITE, applyThemeAssets });
-      window.SiteHeaderUi.initAccessibleThemeToggle({ site: SITE, applyAccessibleTheme: window.SiteHeaderUi.applyAccessibleTheme });
-      window.SiteHeaderUi.applyAccessibleTheme();
-      syncAccessibleFabTitle();
       window.SiteHeaderUi.initScrollState({
         site: SITE,
         pageType

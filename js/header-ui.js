@@ -1,28 +1,5 @@
 (() => {
-  const preferenceFallback = new Map();
-
-  function readPreference(key) {
-    if (preferenceFallback.has(key)) {
-      return preferenceFallback.get(key);
-    }
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  }
-
-  function writePreference(key, value) {
-    const storedValue = String(value);
-    try {
-      localStorage.setItem(key, storedValue);
-      preferenceFallback.delete(key);
-    } catch {
-      // Keep controls usable for this page when browser storage is blocked/full.
-      preferenceFallback.set(key, storedValue);
-    }
-  }
-
+  const preferences = window.SitePreferences;
   const siteUtils = window.SiteUtils || {};
   const isSafeUrl = siteUtils.isSafeUrl || ((value) => {
     const raw = String(value || "").trim();
@@ -41,192 +18,143 @@
     return String(value || fallback).replace(/[^a-z0-9_-]/gi, "") || fallback;
   }
 
-  function ensureHeaderControls() {
+  const settingsText = {
+    uk: { system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
+      dark: "Темна", accessible: "Підвищена доступність", application: "Застосунок", version: "Версія" },
+    bg: { system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
+    en: { system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
+      dark: "Dark", accessible: "High contrast", application: "Application", version: "Version" }
+  };
+
+  function systemOption(group) {
+    return '<button type="button" data-' + group + '-option="system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-5 0h10"/></svg><span data-settings-text="system"></span></button>';
+  }
+
+  function initSettings({ site, onLocaleChange, applyThemeAssets }) {
     const header = document.querySelector(".site-header");
-    if (!header) {
-      return null;
-    }
+    if (!header) return;
 
-    let controls = header.querySelector(".site-header-controls");
-    if (!controls) {
-      controls = document.createElement("div");
-      controls.className = "site-header-controls";
-      header.appendChild(controls);
-    }
+    let panel = document.getElementById("site-settings");
+    let trigger = header.querySelector(".settings-trigger");
+    if (!panel) {
+      const dock = document.createElement("div");
+      dock.className = "settings-dock";
+      dock.innerHTML = `<button type="button" class="settings-trigger" aria-expanded="false" aria-controls="site-settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="m9.5 3 .6-1h3.8l.6 2.4 1.7 1 2.4-.7 1.9 3.3-1.8 1.7v2.1l1.8 1.7-1.9 3.3-2.4-.7-1.7 1-.6 2.4h-3.8l-.6-2.4-1.7-1-2.4.7-1.9-3.3 1.8-1.7V9.7L3.5 8l1.9-3.3 2.4.7 1.7-1Z" transform="translate(0 1.3)"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg></button>`;
+      header.appendChild(dock);
+      trigger = dock.firstElementChild;
+      panel = document.createElement("section");
+      panel.id = "site-settings";
+      panel.hidden = true;
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-labelledby", "site-settings-title");
+      panel.innerHTML = `
+        <h2 id="site-settings-title" data-settings-text="settings"></h2>
+        <fieldset><legend data-settings-text="language"></legend>
+          <div class="settings-options">
+            ${systemOption("language")}
+            <button type="button" lang="uk" data-language-option="uk"><span class="language-toggle-flag is-uk" aria-hidden="true"></span>Українська</button>
+            <button type="button" lang="en" data-language-option="en"><span class="language-toggle-flag is-en" aria-hidden="true"></span>English</button>
+            <button type="button" lang="bg" data-language-option="bg"><span class="language-toggle-flag is-bg" aria-hidden="true"></span>Български</button>
+          </div>
+        </fieldset>
+        <fieldset><legend data-settings-text="appearance"></legend>
+          <div class="settings-options">
+            ${systemOption("theme")}
+            <button type="button" data-theme-option="light"><span aria-hidden="true" class="theme-toggle-track-icon is-sun"></span><span data-settings-text="light"></span></button>
+            <button type="button" data-theme-option="dark"><span aria-hidden="true" class="theme-toggle-track-icon is-moon"></span><span data-settings-text="dark"></span></button>
+            <button type="button" data-theme-option="accessible"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 4a8 8 0 0 0 0 16V4Z"/></svg><span data-settings-text="accessible"></span></button>
+          </div>
+        </fieldset>
+        <fieldset><legend data-settings-text="application"></legend>
+          <div data-settings-app></div><span id="settings-update-status" data-settings-status role="status"></span>
+          <small><span data-settings-text="version"></span> <span data-settings-version></span></small>
+        </fieldset>
+        <a class="settings-contact" href="contact.html"></a>`;
+      document.body.appendChild(panel);
 
-    return controls;
-  }
-
-  function initLanguageToggle({
-    site = window.SITE || {},
-    getLocalizedValue = (value, fallback = "") => value || fallback,
-    escapeHtml = (value) => String(value),
-    onLocaleChange = () => {}
-  } = {}) {
-    const controls = ensureHeaderControls();
-    if (!controls) {
-      return;
-    }
-
-    let toggle = controls.querySelector("[data-language-toggle]");
-    if (!toggle) {
-      toggle = document.createElement("div");
-      toggle.className = "language-toggle";
-      toggle.setAttribute("data-language-toggle", "");
-      toggle.innerHTML = `
-        <span class="language-toggle-label" data-language-toggle-label></span>
-        <div class="language-toggle-options" role="group" data-language-toggle-options></div>
-      `;
-      controls.appendChild(toggle);
-    }
-
-    const label = toggle.querySelector("[data-language-toggle-label]");
-    const optionsWrap = toggle.querySelector("[data-language-toggle-options]");
-    const languageUi = site.ui && site.ui.language ? site.ui.language : {};
-
-    if (label) {
-      const currentLocaleCode =
-        site.currentLocale === "uk"
-          ? "УКР"
-          : site.currentLocale === "en"
-            ? "EN"
-            : site.currentLocale
-              ? site.currentLocale.toUpperCase()
-              : "";
-      label.textContent = `${languageUi.label || "Мова"}: ${currentLocaleCode || ""}`;
-    }
-
-    if (optionsWrap) {
-      optionsWrap.setAttribute("aria-label", languageUi.toggle || "Перемкнути мову");
-      const supportedLocales = Array.isArray(site.supportedLocales)
-        ? site.supportedLocales
-        : [site.defaultLocale || "uk"];
-
-      optionsWrap.innerHTML = supportedLocales
-        .map((locale) => {
-          const optionLabel =
-            getLocalizedValue(languageUi.options && languageUi.options[locale], locale.toUpperCase()) ||
-            locale.toUpperCase();
-          const localeName =
-            getLocalizedValue(languageUi.names && languageUi.names[locale], locale.toUpperCase()) ||
-            locale.toUpperCase();
-          const localeFlagClass = locale === "uk" ? "is-uk" : locale === "en" ? "is-en" : "";
-          const isActive = locale === site.currentLocale;
-
-          return `
-            <button
-              class="language-toggle-option${isActive ? " is-active" : ""}"
-              type="button"
-              data-language-option="${locale}"
-              aria-pressed="${isActive ? "true" : "false"}"
-              aria-label="${escapeHtml(localeName)}"
-              title="${escapeHtml(localeName)}"
-            >
-              ${
-                localeFlagClass
-                  ? `<span class="language-toggle-flag ${localeFlagClass}" aria-hidden="true"></span><span class="language-toggle-code is-flag-fallback">${escapeHtml(
-                      locale.toUpperCase()
-                    )}</span>`
-                  : `<span class="language-toggle-code">${escapeHtml(optionLabel)}</span>`
-              }
-            </button>
-          `;
-        })
-        .join("");
-    }
-
-    if (toggle.dataset.bound === "true") {
-      return;
-    }
-
-    toggle.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-language-option]");
-      if (!button) {
-        return;
+      function position() {
+        if (panel.hidden) return;
+        const bottom = trigger.getBoundingClientRect().bottom + 6;
+        panel.style.setProperty("--settings-top", Math.ceil(bottom) + "px");
       }
-
-      const nextLocale = button.getAttribute("data-language-option") || site.defaultLocale || "uk";
-      if (nextLocale === site.currentLocale) {
-        return;
+      function close(restoreFocus) {
+        if (panel.hidden) return;
+        panel.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus) trigger.focus({ preventScroll: true });
       }
+      trigger.addEventListener("click", () => {
+        if (!panel.hidden) return close(true);
+        panel.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+        position();
+        panel.querySelector('[data-language-option][aria-pressed="true"]').focus({ preventScroll: true });
+      });
+      panel.addEventListener("click", (event) => {
+        const language = event.target.closest("[data-language-option]");
+        if (language) {
+          preferences.setLanguage(language.dataset.languageOption);
+          onLocaleChange(preferences.locale());
+          syncSelection();
+        }
+        const option = event.target.closest("[data-theme-option]");
+        if (option) {
+          applyThemeAssets(preferences.setTheme(option.dataset.themeOption));
+          syncSelection();
+          position();
+        }
+      });
+      function outside(event) {
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) close(false);
+      }
+      document.addEventListener("click", outside);
+      document.addEventListener("focusin", outside);
+      document.addEventListener("keydown", (event) => {
+        if (panel.hidden) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close(true);
+        } else if (event.key === "Tab") {
+          const controls = Array.from(panel.querySelectorAll("button:not(:disabled), a[href]"))
+            .filter((element) => element.getClientRects().length);
+          const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
+          if (document.activeElement === edge) {
+            event.preventDefault();
+            close(true);
+          }
+        }
+      });
+      window.addEventListener("languagechange", () => {
+        if (preferences.languageMode() === "system") onLocaleChange(preferences.locale());
+      });
+      window.addEventListener("site-theme-change", () => applyThemeAssets(document.documentElement.dataset.theme));
+      window.addEventListener("scroll", position, { passive: true });
+      window.addEventListener("resize", position);
+      window.addEventListener("pagehide", () => close(false));
+      window.addEventListener("hashchange", () => close(false));
+    }
 
-      onLocaleChange(nextLocale);
+    function syncSelection() {
+      const theme = preferences.themeMode();
+      panel.querySelectorAll("[data-language-option]").forEach((button) =>
+        button.setAttribute("aria-pressed", String(button.dataset.languageOption === preferences.languageMode())));
+      panel.querySelectorAll("[data-theme-option]").forEach((button) =>
+        button.setAttribute("aria-pressed", String(button.dataset.themeOption === theme)));
+    }
+    applyAccessibleTheme();
+    const labels = settingsText[site.currentLocale] || settingsText.uk;
+    trigger.setAttribute("aria-label", labels.settings);
+    trigger.title = labels.settings;
+    panel.querySelectorAll("[data-settings-text]").forEach((element) => {
+      element.textContent = labels[element.dataset.settingsText];
     });
-
-    toggle.dataset.bound = "true";
-  }
-
-  function initThemeToggle({
-    site = window.SITE || {},
-    applyThemeAssets = () => {}
-  } = {}) {
-    const controls = ensureHeaderControls();
-    if (!controls) {
-      return;
-    }
-
-    const savedTheme = readPreference("site-theme");
-    const theme = savedTheme || document.documentElement.getAttribute("data-theme") || "light";
-    document.documentElement.setAttribute("data-theme", theme);
-
-    let toggle = controls.querySelector(".theme-toggle");
-    if (!toggle) {
-      toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "theme-toggle";
-      toggle.innerHTML = `
-        <span class="theme-toggle-label" data-theme-toggle-label></span>
-        <span class="theme-toggle-track">
-          <span class="theme-toggle-track-icon is-sun" aria-hidden="true"></span>
-          <span class="theme-toggle-thumb"></span>
-          <span class="theme-toggle-track-icon is-moon" aria-hidden="true"></span>
-        </span>
-      `;
-      controls.appendChild(toggle);
-    }
-
-    const toggleLabel = toggle.querySelector("[data-theme-toggle-label]");
-
-    function updateThemeToggleLabel(currentTheme) {
-      const themeUi = site.ui && site.ui.theme ? site.ui.theme : {};
-      const nextTheme = currentTheme === "dark" ? "light" : "dark";
-      const currentThemeIcon = currentTheme === "dark" ? "🌙" : "☀️";
-      const currentThemeText =
-        currentTheme === "dark"
-          ? themeUi.nextDark || "Темна тема"
-          : themeUi.nextLight || "Світла тема";
-      toggleLabel.innerHTML = `
-        <span class="theme-toggle-icon" aria-hidden="true">${currentThemeIcon}</span>
-        <span class="theme-toggle-text">${currentThemeText}</span>
-      `;
-      toggle.setAttribute(
-        "aria-label",
-        nextTheme === "dark"
-          ? themeUi.enableDark || "Увімкнути темну тему"
-          : themeUi.enableLight || "Увімкнути світлу тему"
-      );
-      toggle.title = themeUi.toggle || "Перемкнути тему";
-    }
-
-    toggle.classList.toggle("is-dark", theme === "dark");
-    updateThemeToggleLabel(theme);
-
-    if (toggle.dataset.bound === "true") {
-      return;
-    }
-
-    toggle.addEventListener("click", () => {
-      const currentTheme = readPreference("site-theme") || "light";
-      const nextTheme = currentTheme === "dark" ? "light" : "dark";
-      
-      writePreference("site-theme", nextTheme);
-      toggle.classList.toggle("is-dark", nextTheme === "dark");
-      updateThemeToggleLabel(nextTheme);
-      applyAccessibleTheme(); // Викликаємо загальний аплікатор замість прямого setAttribute
-      applyThemeAssets(nextTheme);
-    });
-
-    toggle.dataset.bound = "true";
+    panel.querySelector("[data-settings-version]").textContent = site.meta.buildVersion + "." + site.meta.buildDate;
+    panel.querySelector(".settings-contact").textContent = site.menu.contact;
+    syncSelection();
   }
 
   function applyThemeAssets({ theme = "light", themeAssets = {} } = {}) {
@@ -558,7 +486,6 @@
     let visibleHeight = 0;
     const socialBar = header.querySelector(".site-header-socials");
     const fadingRows = [header.querySelector("h1"), socialBar].filter(Boolean);
-    let activeLanguage;
 
     function updateStickyHeadings() {
       stickyHeadings = Array.from(document.querySelectorAll(".about-details[open] > summary"));
@@ -572,13 +499,11 @@
       header.classList.remove("is-compact");
       measureHomeTitleLayout(header);
 
-      const controls = header.querySelector(".site-header-controls");
-      activeLanguage = header.querySelector(".language-toggle-option.is-active");
+      const controls = header.querySelector(".settings-dock");
       const nav = header.querySelector("nav");
       const logo = header.querySelector(".site-brand-logo");
       motionItems = Array.from(header.querySelectorAll(
-        ".site-brand-link, .site-brand-logo, .site-header-controls, .site-header-controls .language-toggle, " +
-        ".site-header-controls .theme-toggle, .site-header-controls [data-app-refresh], nav, nav a"
+        ".site-brand-link, .site-brand-logo, .settings-dock, nav, nav a"
       )).map((element) => ({ element }));
       const controlGroup = motionItems.find((item) => item.element === controls);
       const navGroup = motionItems.find((item) => item.element === nav);
@@ -654,10 +579,6 @@
       header.setAttribute("data-header-moving", layout);
       header.style.setProperty("--header-moving-height", offset);
       header.style.setProperty("--header-moving-padding-top", `${Math.min(expandedPaddingTop, Math.max(0, visibleHeight - headerBorderHeight))}px`);
-      if (activeLanguage) {
-        activeLanguage.style.setProperty("--header-title-opacity", opacity);
-        activeLanguage.style.setProperty("--header-item-visibility", fade < 0.1 ? "hidden" : "visible");
-      }
       header.classList.toggle("is-header-content-hidden", socialFade === 0);
 
       const columns = Math.min(progress / fadeEnd, 1);
@@ -951,71 +872,17 @@
     }, true);
   }
 
-  function initAccessibleThemeToggle({ site = window.SITE || {}, applyAccessibleTheme = () => {} } = {}) {
-    let toggle = document.querySelector("[data-accessible-theme-toggle]");
-    if (!toggle) {
-      toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "accessible-fab";
-      toggle.setAttribute("data-accessible-theme-toggle", "");
-      toggle.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/>
-          <path d="M12 4a8 8 0 0 0 0 16V4Z"/>
-        </svg>
-        <span class="accessible-fab-label"></span>
-      `;
-      document.body.appendChild(toggle);
-    }
-
-    const labelSpan = toggle.querySelector(".accessible-fab-label");
-    const update = (state) => {
-      const themeUi = site.ui && site.ui.accessibility ? site.ui.accessibility : {};
-      if (labelSpan) {
-        labelSpan.textContent = state 
-          ? themeUi.regular || "ЗВИЧАЙНА ВЕРСІЯ" 
-          : themeUi.simplified || "СПРОЩЕНА ВЕРСІЯ";
-      }
-      if (typeof window.syncAccessibleFabTitle === "function") {
-        window.syncAccessibleFabTitle();
-      } else {
-        toggle.title = labelSpan.textContent;
-      }
-      toggle.classList.toggle("is-active", state);
-    };
-
-    toggle.onclick = (e) => {
-      e.preventDefault();
-      const next = readPreference("site-accessible") !== "true";
-      writePreference("site-accessible", next);
-      applyAccessibleTheme(next);
-      update(next);
-    };
-
-    update(readPreference("site-accessible") === "true");
-  }
-
-  function applyAccessibleTheme(state = null) {
-    const active = state !== null ? state : readPreference("site-accessible") === "true";
-    const baseTheme = readPreference("site-theme") || "light";
-    
-    if (active) {
-      document.documentElement.setAttribute("data-theme", "accessible");
-    } else {
-      document.documentElement.setAttribute("data-theme", baseTheme);
-    }
+  function applyAccessibleTheme() {
+    return preferences.applyTheme();
   }
 
   window.SiteHeaderUi = {
-    initAccessibleThemeToggle,
+    initSettings,
     applyAccessibleTheme,
     applyThemeAssets,
-    ensureControls: ensureHeaderControls,
     initBrand: initHeaderBrand,
-    initLanguageToggle,
     initScrollState: initHeaderScrollState,
     initSocials: initHeaderSocials,
-    initThemeToggle,
     syncHomeTitleLayout
   };
 })();

@@ -73,6 +73,31 @@ collections:
                 hint: "One paragraph per item. HTML is not needed here."
                 field: { label: "Paragraph", name: paragraph, widget: text }
               - { label: "Activities block heading", name: activitiesHeading, widget: string }
+          - label: "Български"
+            name: bg
+            widget: object
+            fields:
+              - { label: "About block heading", name: aboutHeading, widget: string }
+              - label: "Author photo"
+                name: aboutImage
+                widget: object
+                fields:
+                  - label: "Image"
+                    name: src
+                    widget: image
+                    choose_url: false
+                    media_folder: /files/media/uploads
+                    public_folder: /files/media/uploads
+                    hint: "Choose or upload a photo. Select the same file as in the Ukrainian section to use one photo for both languages."
+                  - { label: "Accessible description", name: alt, widget: string }
+              - label: "About paragraphs"
+                name: aboutParagraphs
+                widget: list
+                collapsed: true
+                summary: "{{fields.paragraph}}"
+                hint: "One paragraph per item. HTML is not needed here."
+                field: { label: "Paragraph", name: paragraph, widget: text }
+              - { label: "Activities block heading", name: activitiesHeading, widget: string }
 
   - name: activities_content
     label: "Розділи діяльності"
@@ -143,6 +168,64 @@ collections:
                       - { label: "Alt-текст", name: alt, widget: string, hint: "Опис зображення для доступності, без HTML." }
           - label: "English"
             name: en
+            widget: object
+            fields:
+              - label: "Research Activity"
+                name: "1"
+                widget: object
+                fields:
+                  - { label: "Name", name: name, widget: string }
+                  - { label: "Short card description", name: cardDescription, widget: text, hint: "Short text for the home page card." }
+                  - label: "Головне фото / Main photo"
+                    name: heroImage
+                    widget: object
+                    fields:
+                      - label: "Зображення / Image"
+                        name: src
+                        widget: image
+                        choose_url: false
+                        media_folder: /files/media/uploads
+                        public_folder: /files/media/uploads
+                        hint: "Оберіть або завантажте фото. Для однакового фото обома мовами оберіть цей самий файл у блоках Українська та English."
+                      - { label: "Alt text", name: alt, widget: string, hint: "Accessible image description, no HTML." }
+              - label: "Educational Activity"
+                name: "2"
+                widget: object
+                fields:
+                  - { label: "Name", name: name, widget: string }
+                  - { label: "Short card description", name: cardDescription, widget: text, hint: "Short text for the home page card." }
+                  - label: "Головне фото / Main photo"
+                    name: heroImage
+                    widget: object
+                    fields:
+                      - label: "Зображення / Image"
+                        name: src
+                        widget: image
+                        choose_url: false
+                        media_folder: /files/media/uploads
+                        public_folder: /files/media/uploads
+                        hint: "Оберіть або завантажте фото. Для однакового фото обома мовами оберіть цей самий файл у блоках Українська та English."
+                      - { label: "Alt text", name: alt, widget: string, hint: "Accessible image description, no HTML." }
+              - label: "Priestly Ministry"
+                name: "3"
+                widget: object
+                fields:
+                  - { label: "Name", name: name, widget: string }
+                  - { label: "Short card description", name: cardDescription, widget: text, hint: "Short text for the home page card." }
+                  - label: "Головне фото / Main photo"
+                    name: heroImage
+                    widget: object
+                    fields:
+                      - label: "Зображення / Image"
+                        name: src
+                        widget: image
+                        choose_url: false
+                        media_folder: /files/media/uploads
+                        public_folder: /files/media/uploads
+                        hint: "Оберіть або завантажте фото. Для однакового фото обома мовами оберіть цей самий файл у блоках Українська та English."
+                      - { label: "Alt text", name: alt, widget: string, hint: "Accessible image description, no HTML." }
+          - label: "Български"
+            name: bg
             widget: object
             fields:
               - label: "Research Activity"
@@ -277,6 +360,40 @@ collections:
                       - { label: "Message", name: message, widget: string }
                       - { label: "Submit", name: submit, widget: string }
                   - { label: "Formspree email subject", name: formSubject, widget: string, hint: "Used as the hidden email subject for the contact form." }
+          - label: "Български"
+            name: bg
+            widget: object
+            fields:
+              - label: "Downloads"
+                name: downloads
+                widget: object
+                fields:
+                  - { label: "Title", name: pageTitle, widget: string }
+                  - { label: "Heading", name: heading, widget: string }
+                  - { label: "Intro", name: intro, widget: text, required: false, hint: "Can be left empty." }
+              - label: "Contacts"
+                name: contact
+                widget: object
+                fields:
+                  - { label: "Title", name: pageTitle, widget: string }
+                  - { label: "Heading", name: heading, widget: string }
+                  - { label: "Intro", name: intro, widget: text }
+                  - label: "Social links"
+                    name: socials
+                    widget: object
+                    fields:
+                      - { label: "Heading", name: title, widget: string, hint: "This is only the block heading. URLs are edited in Profile links." }
+                  - label: "Form fields"
+                    name: fields
+                    widget: object
+                    fields:
+                      - { label: "Name", name: name, widget: string }
+                      - { label: "Email", name: email, widget: string }
+                      - { label: "Phone", name: phone, widget: string }
+                      - { label: "Subject", name: subject, widget: string }
+                      - { label: "Message", name: message, widget: string }
+                      - { label: "Submit", name: submit, widget: string }
+                  - { label: "Formspree email subject", name: formSubject, widget: string, hint: "Used as the hidden email subject for the contact form." }
 
   - name: publications_content
     label: "Наукові праці"
@@ -335,6 +452,30 @@ collections:
                   - { label: "Monograph", name: monograph, widget: string }
                   - { label: "Teaching materials", name: teaching, widget: string }
                   - { label: "Other", name: other, widget: string }
+          - label: "Български"
+            name: bg
+            widget: object
+            fields:
+              - { label: "List heading", name: summary, widget: string }
+              - { label: "List description", name: description, widget: string }
+              - { label: "Search label", name: searchLabel, widget: string }
+              - { label: "Search placeholder", name: searchPlaceholder, widget: string }
+              - { label: "Year label", name: yearLabel, widget: string }
+              - { label: "Type label", name: typeLabel, widget: string }
+              - { label: "All years", name: allYearsLabel, widget: string }
+              - { label: "All types", name: allTypesLabel, widget: string }
+              - { label: "File button", name: fileLabel, widget: string, hint: "Button text for an attached publication file." }
+              - { label: "Empty result", name: emptyLabel, widget: string }
+              - label: "Type labels"
+                name: typeLabels
+                widget: object
+                fields:
+                  - { label: "Article", name: article, widget: string }
+                  - { label: "Conference", name: conference, widget: string }
+                  - { label: "Monograph", name: monograph, widget: string }
+                  - { label: "Teaching materials", name: teaching, widget: string }
+                  - { label: "Other", name: other, widget: string }
+
           - label: "Публікації"
             name: items
             widget: list
@@ -342,6 +483,7 @@ collections:
             summary: "{{fields.year}} · {{fields.type}} · {{fields.text}}"
             fields:
               - { label: "Текст", name: text, widget: text, hint: "Повний бібліографічний опис одним текстовим полем." }
+              - { label: "Болгарська назва для показу", name: titleBg, widget: string, required: false }
               - label: "Рік"
                 name: year
                 widget: string
@@ -402,6 +544,7 @@ collections:
                 fields:
                   - { label: "Українською", name: uk, widget: string }
                   - { label: "English", name: en, widget: string }
+                  - { label: "Български", name: bg, widget: string }
               - label: "URL"
                 name: href
                 widget: string
@@ -441,8 +584,10 @@ collections:
               - { label: "Категорія", name: category, widget: hidden, default: sermons }
               - { label: "Назва", name: title, widget: string }
               - { label: "Назва (EN)", name: titleEn, widget: string }
+              - { label: "Назва (BG)", name: titleBg, widget: string }
               - { label: "Опис", name: description, widget: text }
               - { label: "Опис (EN)", name: descriptionEn, widget: text }
+              - { label: "Опис (BG)", name: descriptionBg, widget: text }
               - { label: "Дата", name: date, widget: string, required: false, hint: "Можна залишити порожнім або вказати дату у зручному форматі." }
               - label: "Аудіофайл"
                 name: src
@@ -462,6 +607,11 @@ collections:
                 name: tagsEn
                 widget: list
                 field: { label: "Tag", name: tag, widget: string }
+              - label: "Теги (BG)"
+                name: tagsBg
+                widget: list
+                required: false
+                field: { label: "Тег", name: tag, widget: string }
 
   - name: gallery_activity1
     label: "Галерея: Наукова активність"
@@ -487,6 +637,8 @@ collections:
                 choose_url: false
                 hint: "Оберіть або завантажте фото з медіатеки. Вставлення URL вимкнено, щоб зберігати локальний файл у репозиторії."
               - { label: "Опис для доступності", name: alt, widget: string, required: false }
+              - { label: "Опис для доступності (BG)", name: altBg, widget: string, required: false }
+              - { label: "Опис для доступності (EN)", name: altEn, widget: string, required: false }
 
   - name: gallery_activity2
     label: "Галерея: Освітня діяльність"
@@ -512,6 +664,8 @@ collections:
                 choose_url: false
                 hint: "Оберіть або завантажте фото з медіатеки. Вставлення URL вимкнено, щоб зберігати локальний файл у репозиторії."
               - { label: "Опис для доступності", name: alt, widget: string, required: false }
+              - { label: "Опис для доступності (BG)", name: altBg, widget: string, required: false }
+              - { label: "Опис для доступності (EN)", name: altEn, widget: string, required: false }
 
   - name: gallery_activity3
     label: "Галерея: Священнослужіння"
@@ -537,6 +691,8 @@ collections:
                 choose_url: false
                 hint: "Оберіть або завантажте фото з медіатеки. Вставлення URL вимкнено, щоб зберігати локальний файл у репозиторії."
               - { label: "Опис для доступності", name: alt, widget: string, required: false }
+              - { label: "Опис для доступності (BG)", name: altBg, widget: string, required: false }
+              - { label: "Опис для доступності (EN)", name: altEn, widget: string, required: false }
 
   - name: activity2_files
     label: "Файли: Освітня діяльність"
@@ -567,6 +723,7 @@ collections:
                 fields:
                   - { label: "Українською", name: uk, widget: string }
                   - { label: "English", name: en, widget: string, required: false }
+                  - { label: "Български", name: bg, widget: string, required: false }
 
   - name: downloads
     label: "Завантаження"
@@ -598,6 +755,135 @@ collections:
                 fields:
                   - { label: "Українською", name: uk, widget: string }
                   - { label: "English", name: en, widget: string, required: false }
+                  - { label: "Български", name: bg, widget: string, required: false }
+              - label: Формат
+                name: type
+                widget: string
+                required: false
+              - label: Текстовий шар
+                name: textLayer
+                widget: boolean
+                required: false
+              - label: Вміст
+                name: contentKind
+                widget: string
+                required: false
+              - label: Сторінок
+                name: pages
+                widget: number
+                required: false
+              - label: Ідентифікатори тем
+                name: topics
+                widget: list
+                required: false
+                field:
+                  label: Значення
+                  name: value
+                  widget: string
+              - label: Анотація
+                name: summary
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: string
+                    required: false
+                  - label: English
+                    name: en
+                    widget: string
+                    required: false
+                  - label: Български
+                    name: bg
+                    widget: string
+                    required: false
+              - label: Варіанти пошуку
+                name: aliases
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: English
+                    name: en
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: Български
+                    name: bg
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+              - label: Ключові слова
+                name: keywords
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: English
+                    name: en
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: Български
+                    name: bg
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+              - label: Бібліографічні дані
+                name: bibliography
+                widget: object
+                required: false
+                fields:
+                  - label: Автори
+                    name: authors
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: Рік
+                    name: year
+                    widget: string
+                    required: false
+                  - label: Видання
+                    name: publication
+                    widget: string
+                    required: false
+                  - label: Сторінки
+                    name: pages
+                    widget: string
+                    required: false
+                  - label: Мова
+                    name: language
+                    widget: string
+                    required: false
               - label: "Кнопка запиту книги"
                 name: purchase
                 widget: object
@@ -617,6 +903,7 @@ collections:
                     fields:
                       - { label: "Українською", name: uk, widget: string, required: false }
                       - { label: "English", name: en, widget: string, required: false }
+                      - { label: "Български", name: bg, widget: string, required: false }
                   - label: "Тема листа"
                     name: subject
                     widget: object
@@ -624,6 +911,7 @@ collections:
                     fields:
                       - { label: "Українською", name: uk, widget: string, required: false }
                       - { label: "English", name: en, widget: string, required: false }
+                      - { label: "Български", name: bg, widget: string, required: false }
                   - label: "Текст листа"
                     name: message
                     widget: object
@@ -631,6 +919,7 @@ collections:
                     fields:
                       - { label: "Українською", name: uk, widget: text, required: false }
                       - { label: "English", name: en, widget: text, required: false }
+                      - { label: "Български", name: bg, widget: text, required: false }
 
           - label: "Статті"
             name: articles
@@ -644,6 +933,7 @@ collections:
                 fields:
                   - { label: "Українською", name: uk, widget: string }
                   - { label: "English", name: en, widget: string, required: false }
+                  - { label: "Български", name: bg, widget: string, required: false }
               - label: "Файли"
                 name: files
                 widget: list
@@ -662,3 +952,492 @@ collections:
                     fields:
                       - { label: "Українською", name: uk, widget: string }
                       - { label: "English", name: en, widget: string, required: false }
+                      - { label: "Български", name: bg, widget: string, required: false }
+                  - label: Формат
+                    name: type
+                    widget: string
+                    required: false
+                  - label: Текстовий шар
+                    name: textLayer
+                    widget: boolean
+                    required: false
+                  - label: Вміст
+                    name: contentKind
+                    widget: string
+                    required: false
+                  - label: Сторінок
+                    name: pages
+                    widget: number
+                    required: false
+                  - label: Ідентифікатори тем
+                    name: topics
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: Анотація
+                    name: summary
+                    widget: object
+                    required: false
+                    fields:
+                      - label: Українська
+                        name: uk
+                        widget: string
+                        required: false
+                      - label: English
+                        name: en
+                        widget: string
+                        required: false
+                      - label: Български
+                        name: bg
+                        widget: string
+                        required: false
+                  - label: Варіанти пошуку
+                    name: aliases
+                    widget: object
+                    required: false
+                    fields:
+                      - label: Українська
+                        name: uk
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                      - label: English
+                        name: en
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                      - label: Български
+                        name: bg
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                  - label: Ключові слова
+                    name: keywords
+                    widget: object
+                    required: false
+                    fields:
+                      - label: Українська
+                        name: uk
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                      - label: English
+                        name: en
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                      - label: Български
+                        name: bg
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                  - label: Бібліографічні дані
+                    name: bibliography
+                    widget: object
+                    required: false
+                    fields:
+                      - label: Автори
+                        name: authors
+                        widget: list
+                        required: false
+                        field:
+                          label: Значення
+                          name: value
+                          widget: string
+                      - label: Рік
+                        name: year
+                        widget: string
+                        required: false
+                      - label: Видання
+                        name: publication
+                        widget: string
+                        required: false
+                      - label: Сторінки
+                        name: pages
+                        widget: string
+                        required: false
+                      - label: Мова
+                        name: language
+                        widget: string
+                        required: false
+
+  - name: video_catalogue
+    label: Відеоматеріали
+    files:
+      - name: video_catalogue
+        label: Відеоматеріали
+        file: files/content/video-index.json
+        format: json
+        fields:
+          - label: Відео
+            name: items
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - label: YouTube ID
+                name: id
+                widget: string
+                required: false
+              - label: Показувати
+                name: enabled
+                widget: boolean
+                required: false
+              - label: YouTube URL
+                name: url
+                widget: string
+                required: false
+              - label: Сторінка сайту
+                name: pageUrl
+                widget: string
+                required: false
+              - label: Розділ
+                name: section
+                widget: string
+                required: false
+              - label: Категорія
+                name: category
+                widget: string
+                required: false
+              - label: Дата
+                name: date
+                widget: string
+                required: false
+              - label: Дата публікації
+                name: publishedAt
+                widget: string
+                required: false
+              - label: Перегляди
+                name: viewCount
+                widget: number
+                required: false
+              - label: Дата отримання статистики
+                name: viewCountUpdatedAt
+                widget: string
+                required: false
+              - &a1
+                label: Назва (UA)
+                name: title
+                widget: string
+                required: false
+              - &a2
+                label: Опис (UA)
+                name: description
+                widget: text
+                required: false
+              - &a3
+                label: Теги (UA)
+                name: tags
+                widget: list
+                required: false
+                field:
+                  label: Значення
+                  name: value
+                  widget: string
+              - &a4
+                label: Назва (EN)
+                name: titleEn
+                widget: string
+                required: false
+              - &a5
+                label: Опис (EN)
+                name: descriptionEn
+                widget: text
+                required: false
+              - &a6
+                label: Теги (EN)
+                name: tagsEn
+                widget: list
+                required: false
+                field:
+                  label: Значення
+                  name: value
+                  widget: string
+              - &a7
+                label: Назва (BG)
+                name: titleBg
+                widget: string
+                required: false
+              - &a8
+                label: Опис (BG)
+                name: descriptionBg
+                widget: text
+                required: false
+              - &a9
+                label: Теги (BG)
+                name: tagsBg
+                widget: list
+                required: false
+                field:
+                  label: Значення
+                  name: value
+                  widget: string
+              - label: Матеріали до відео
+                name: supportDocuments
+                widget: list
+                required: false
+                summary: "{{fields.title}}"
+                fields:
+                  - label: ID матеріалу
+                    name: id
+                    widget: string
+                    required: false
+                  - label: Показувати
+                    name: enabled
+                    widget: boolean
+                    required: false
+                  - label: URL документа
+                    name: url
+                    widget: string
+                    required: false
+                  - label: Формат
+                    name: type
+                    widget: string
+                    required: false
+                  - label: Мова документа
+                    name: language
+                    widget: string
+                    required: false
+                  - *a1
+                  - *a2
+                  - *a3
+                  - *a4
+                  - *a5
+                  - *a6
+                  - *a7
+                  - *a8
+                  - *a9
+
+  - name: search_metadata
+    label: Метадані пошуку
+    files:
+      - name: search_metadata
+        label: Метадані пошуку
+        file: files/content/search-sections.json
+        format: json
+        fields:
+          - label: Ключові слова сторінок
+            name: pageKeywords
+            widget: object
+            required: false
+            fields:
+              - label: home
+                name: home
+                widget: object
+                required: false
+                fields: &a1
+                  - label: Ідентифікатори тем
+                    name: topics
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: UK
+                    name: uk
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: EN
+                    name: en
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: BG
+                    name: bg
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+              - label: activity1
+                name: activity1
+                widget: object
+                required: false
+                fields: *a1
+              - label: activity2
+                name: activity2
+                widget: object
+                required: false
+                fields: *a1
+              - label: activity3
+                name: activity3
+                widget: object
+                required: false
+                fields: *a1
+              - label: downloads
+                name: downloads
+                widget: object
+                required: false
+                fields: *a1
+              - label: contact
+                name: contact
+                widget: object
+                required: false
+                fields: *a1
+              - label: menu
+                name: menu
+                widget: object
+                required: false
+                fields: *a1
+              - label: audio
+                name: audio
+                widget: object
+                required: false
+                fields: *a1
+          - label: Меню
+            name: menu
+            widget: object
+            required: false
+            fields:
+              - label: Опис
+                name: description
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: string
+                    required: false
+                  - label: English
+                    name: en
+                    widget: string
+                    required: false
+                  - label: Български
+                    name: bg
+                    widget: string
+                    required: false
+          - label: Розділи
+            name: sections
+            widget: list
+            required: false
+            fields:
+              - label: ID
+                name: id
+                widget: string
+                required: false
+              - label: URL
+                name: url
+                widget: string
+                required: false
+              - label: Назва
+                name: title
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: string
+                    required: false
+                  - label: English
+                    name: en
+                    widget: string
+                    required: false
+                  - label: Български
+                    name: bg
+                    widget: string
+                    required: false
+              - label: Розділ
+                name: section
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: string
+                    required: false
+                  - label: English
+                    name: en
+                    widget: string
+                    required: false
+                  - label: Български
+                    name: bg
+                    widget: string
+                    required: false
+              - label: Опис
+                name: description
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: string
+                    required: false
+                  - label: English
+                    name: en
+                    widget: string
+                    required: false
+                  - label: Български
+                    name: bg
+                    widget: string
+                    required: false
+              - label: Теги
+                name: tags
+                widget: list
+                required: false
+                field:
+                  label: Значення
+                  name: value
+                  widget: string
+              - label: Ключові слова
+                name: keywords
+                widget: object
+                required: false
+                fields:
+                  - label: Українська
+                    name: uk
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: English
+                    name: en
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+                  - label: Български
+                    name: bg
+                    widget: list
+                    required: false
+                    field:
+                      label: Значення
+                      name: value
+                      widget: string
+          - label: Контрольні запити
+            name: checks
+            widget: hidden
+            required: false

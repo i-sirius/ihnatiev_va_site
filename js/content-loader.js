@@ -66,9 +66,16 @@
       .then((images) => {
         const galleryImages = normalizeJsonList(images, ["images", "photos"]);
         return filterAvailableImages(galleryImages).then((availableImages) => {
-          setActivityLightboxGalleryItems(availableImages);
-          renderGallery(selector, availableImages);
-          return availableImages;
+          const locale = document.documentElement.lang;
+          const imageLabels = { uk: "Фото", en: "Photo", bg: "Снимка" };
+          const localized = availableImages.map((image, index) => ({
+            ...image,
+            alt: ({ bg: image.altBg, en: image.altEn }[locale]) || image.alt || image.altEn ||
+              (imageLabels[locale] || imageLabels.uk) + " " + (index + 1)
+          }));
+          setActivityLightboxGalleryItems(localized);
+          renderGallery(selector, localized);
+          return localized;
         });
       })
       .catch(() => {
@@ -134,12 +141,20 @@
       });
   }
 
+  // Locale blocks can be partial, including image captions without a new source.
+  function localizedContent(payload, locale) {
+    if (locale === "bg") {
+      return mergeSiteLocale(mergeSiteLocale(payload.en || {}, payload.uk || {}, true), payload.bg || {}, true);
+    }
+    return payload[locale] || payload.uk || payload.en || {};
+  }
+
   function normalizeHomeContent(payload, locale = "uk", fallbackHome = {}) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return fallbackHome;
     }
 
-    const localizedHome = payload[locale] || payload.uk || {};
+    const localizedHome = localizedContent(payload, locale);
     if (!localizedHome || typeof localizedHome !== "object" || Array.isArray(localizedHome)) {
       return fallbackHome;
     }
@@ -175,7 +190,7 @@
       return fallbackActivities;
     }
 
-    const localizedActivities = payload[locale] || payload.uk || {};
+    const localizedActivities = localizedContent(payload, locale);
     if (
       !localizedActivities ||
       typeof localizedActivities !== "object" ||
@@ -218,7 +233,7 @@
       return {};
     }
 
-    const localizedPages = payload[locale] || payload.uk || {};
+    const localizedPages = localizedContent(payload, locale);
     if (!localizedPages || typeof localizedPages !== "object" || Array.isArray(localizedPages)) {
       return {};
     }
@@ -285,6 +300,7 @@
 
         return {
           text,
+          titleBg: item.titleBg || "",
           year: item.year || "",
           type: item.type || "other",
           file: typeof item.file === "string" ? item.file : ""
@@ -298,7 +314,7 @@
       return fallbackPublications;
     }
 
-    const localizedLabels = payload[locale] || payload.uk || {};
+    const localizedLabels = localizedContent(payload, locale);
     const items = normalizePublicationsItems(payload.items, fallbackPublications.items);
 
     return {

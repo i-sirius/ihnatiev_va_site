@@ -1,7 +1,8 @@
 (function () {
   var TEXTS = {
     uk: {
-      refreshPage: "Оновити сторінку",
+      refreshPage: "Оновити застосунок",
+      installing: "Застосовуємо оновлення…",
       checking: "Перевіряємо оновлення...",
       updateAvailable: "Доступне оновлення сайту",
       updateDescription: "Оновіть сторінку, щоб побачити нові публікації та матеріали.",
@@ -11,8 +12,16 @@
       offline: "Немає з'єднання. Відкрито збережену версію.",
       unable: "Не вдалося перевірити оновлення"
     },
+    bg: {
+      refreshPage: "Обнови приложението", installing: "Прилагаме обновяването…",
+      checking: "Проверяваме за обновяване…", updateAvailable: "Има нова версия на сайта",
+      updateDescription: "Обновете страницата, за да видите новите публикации и материали.",
+      update: "Обнови", later: "По-късно", upToDate: "Използвате актуалната версия",
+      offline: "Няма връзка. Отворена е запазената версия.", unable: "Проверката за обновяване беше неуспешна"
+    },
     en: {
-      refreshPage: "Refresh page",
+      refreshPage: "Refresh app",
+      installing: "Applying update…",
       checking: "Checking for updates...",
       updateAvailable: "Site update available",
       updateDescription: "Refresh the page to see new publications and materials.",
@@ -49,11 +58,7 @@
   var lastAutoCheckAt = 0;
 
   function getLocale() {
-    if (window.SITE && window.SITE.currentLocale === "en") {
-      return "en";
-    }
-
-    return document.documentElement.lang === "en" ? "en" : "uk";
+    return (window.SITE && window.SITE.currentLocale) || document.documentElement.lang || "uk";
   }
 
   function getText(key) {
@@ -84,6 +89,22 @@
     }
   }
 
+  function renderSettingsStatus() {
+    if (!refreshButton) return;
+    var trigger = document.querySelector(".settings-trigger");
+    var status = document.querySelector("[data-settings-status]");
+    if (!trigger || !status) return;
+    var key = "";
+    if (updateActivationRequested) key = "installing";
+    else if (manualRefreshInProgress) key = "checking";
+    else if (waitingWorker) key = "updateAvailable";
+    var message = key ? getText(key) : "";
+    if (status.textContent !== message) status.textContent = message;
+    trigger.classList.toggle("has-update", Boolean(waitingWorker));
+    if (key) trigger.setAttribute("aria-describedby", status.id);
+    else trigger.removeAttribute("aria-describedby");
+  }
+
   function setButtonState(stateKey, disabled) {
     var isChecking = stateKey === "checking";
 
@@ -91,6 +112,7 @@
       return;
     }
 
+    renderSettingsStatus();
     refreshButton.disabled = Boolean(disabled);
     refreshButton.classList.toggle("is-checking", isChecking);
     refreshButton.setAttribute("aria-busy", isChecking ? "true" : "false");
@@ -133,27 +155,8 @@
     }
   }
 
-  function ensureHeaderControls() {
-    var header = document.querySelector(".site-header");
-    var controls;
-
-    if (!header) {
-      return null;
-    }
-
-    controls = header.querySelector(".site-header-controls");
-    if (!controls) {
-      controls = document.createElement("div");
-      controls.className = "site-header-controls";
-      header.appendChild(controls);
-    }
-
-    controls.classList.add("has-app-refresh");
-    return controls;
-  }
-
   function ensureRefreshButton() {
-    var controls = ensureHeaderControls();
+    var controls = document.querySelector("[data-settings-app]");
     var icon;
     var svg;
     var path;
@@ -193,7 +196,7 @@
       refreshButtonLabel = refreshButton.querySelector(".app-refresh-button-label");
     }
 
-    setButtonState("refreshPage", false);
+    setButtonState(manualRefreshInProgress ? "checking" : "refreshPage", manualRefreshInProgress);
 
     if (refreshButton.dataset.bound === "true") {
       return;
@@ -345,6 +348,7 @@
 
   function showUpdateAvailable(worker) {
     waitingWorker = worker || waitingWorker;
+    renderSettingsStatus();
 
     if (!waitingWorker || wasWaitingDismissed(waitingWorker)) {
       return;
@@ -406,6 +410,7 @@
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!updateActivationRequested) {
         waitingWorker = null;
+        renderSettingsStatus();
         hideUpdateAvailable();
         return;
       }
@@ -429,6 +434,7 @@
     }
 
     waitingWorker = worker;
+    renderSettingsStatus();
     if (showNotification) {
       showUpdateAvailable(worker);
     }
@@ -518,6 +524,7 @@
 
     bindControllerChange();
     updateActivationRequested = true;
+    renderSettingsStatus();
     worker.postMessage({ type: "SKIP_WAITING" });
   }
 

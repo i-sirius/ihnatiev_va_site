@@ -91,14 +91,16 @@
   word-wrap: break-word;
 }
 
-.audio-locale-en {
+.audio-locale-bg, .audio-locale-en {
   display: none;
 }
 
+html[lang="bg"] .audio-test-section .audio-locale-uk,
 html[lang="en"] .audio-test-section .audio-locale-uk {
   display: none;
 }
 
+html[lang="bg"] .audio-test-section .audio-locale-bg,
 html[lang="en"] .audio-test-section .audio-locale-en {
   display: inline;
 }

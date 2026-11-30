@@ -1,10 +1,12 @@
 {
   "scripts": {
-    "check:content": "node scripts/check-content.js && node scripts/build-pdf-text-index.js --check && node scripts/check-service-worker.js && node scripts/check-ui-lifecycle.js && npm run check:safari12",
+    "check:content": "node scripts/check-content.js && node scripts/check-localization.js && node scripts/build-pdf-text-index.js --check && node scripts/check-service-worker.js && node scripts/check-ui-lifecycle.js && npm run check:safari12",
     "check:safari12": "node scripts/check-safari12.js",
-    "check:youtube-feed": "node scripts/check-youtube-feed.js"
+    "check:youtube-feed": "node scripts/check-youtube-feed.js",
+    "check:localization": "node scripts/check-localization.js"
   },
   "devDependencies": {
-    "acorn": "8.19.0"
+    "acorn": "8.19.0",
+    "yaml": "2.9.1"
   }
 }
