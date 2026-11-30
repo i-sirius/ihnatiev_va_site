@@ -60,6 +60,10 @@
     footer.appendChild(owner);
     footer.appendChild(lineBreak);
     footer.appendChild(build);
+    const contact = document.createElement("a");
+    contact.href = "contact.html";
+    contact.textContent = SITE.menu.contact;
+    footer.appendChild(contact);
   }
 
   const { escapeHtml, getLocalizedValue, setText } = window.SiteUtils;

@@ -993,10 +993,10 @@
       }
 
       document.querySelectorAll(selector).forEach((element) => {
-        element.textContent = label;
-        element.setAttribute("aria-label", label);
-        element.setAttribute("title", label);
-        element.setAttribute("data-mobile-label", mobileLabel || label);
+        const full = createTextElement("span", label, "menu-label-full");
+        const short = createTextElement("span", mobileLabel || label, "menu-label-short");
+        replaceElementChildren(element, [full, short]);
+        element.title = label;
       });
     }
 

@@ -39,13 +39,26 @@
     if (!panel) {
       const dock = document.createElement("div");
       dock.className = "settings-dock";
-      dock.innerHTML = `<button type="button" class="settings-trigger" aria-expanded="false" aria-controls="site-settings" aria-haspopup="dialog">
+      dock.innerHTML = `<a class="header-search" href="search.html">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      </a><button type="button" class="settings-trigger" aria-expanded="false" aria-controls="site-settings" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <path d="m9.5 3 .6-1h3.8l.6 2.4 1.7 1 2.4-.7 1.9 3.3-1.8 1.7v2.1l1.8 1.7-1.9 3.3-2.4-.7-1.7 1-.6 2.4h-3.8l-.6-2.4-1.7-1-2.4.7-1.9-3.3 1.8-1.7V9.7L3.5 8l1.9-3.3 2.4.7 1.7-1Z" transform="translate(0 1.3)"/>
           <circle cx="12" cy="12" r="3"/>
         </svg></button>`;
       header.appendChild(dock);
-      trigger = dock.firstElementChild;
+      trigger = dock.querySelector(".settings-trigger");
+      if (document.body.dataset.page === "search") {
+        const search = dock.querySelector(".header-search");
+        search.setAttribute("aria-current", "page");
+        search.addEventListener("click", (event) => {
+          const field = document.querySelector("[data-site-search-input]");
+          if (field && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            field.focus();
+          }
+        });
+      }
       panel = document.createElement("section");
       panel.id = "site-settings";
       panel.hidden = true;
@@ -149,6 +162,9 @@
     const labels = settingsText[site.currentLocale] || settingsText.uk;
     trigger.setAttribute("aria-label", labels.settings);
     trigger.title = labels.settings;
+    const search = header.querySelector(".header-search");
+    search.setAttribute("aria-label", site.menu.search);
+    search.title = site.menu.search;
     panel.querySelectorAll("[data-settings-text]").forEach((element) => {
       element.textContent = labels[element.dataset.settingsText];
     });

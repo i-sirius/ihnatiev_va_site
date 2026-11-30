@@ -1,4 +1,4 @@
-const CACHE_NAME = "ihnatiev-site-v0.7.85b.301126";
+const CACHE_NAME = "ihnatiev-site-v0.7.85c.301126";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -98,13 +98,13 @@ const SHELL_HASHES = {
   "./css/downloads.css": "38205cc653154d902ef48384d816c8aa46066e27ef0198c5bf210bac73562a0d",
   "./css/search.css": "42c1e00c1ff3528cf3bbf15bb94e544597f655fe670359b8fc5b08d10c4be541",
   "./css/contact.css": "1dc7d5ccaa8380c143551434dd9014f70f4d036f7ea455e10867e6e43e1d7260",
-  "./css/app-update.css": "f65ac33bf6b77c039ff8b3cff266b4bead6c5e67682e62d4480bed4f99ced1cc",
+  "./css/app-update.css": "15f5fdc023601412dde8483979bcc359e8d571bcdf0c071c094b5ea8e075e305",
   "./css/effects.css": "1555325414f6089e730706069e76c953ead59aadb7395d5ec6bf612c7a4f481e",
-  "./css/header.css": "23bea46e75ea2631ea0f6176d23ed5b21e61ab0173d6a3eafa3bc36f8926b5a5",
+  "./css/header.css": "ed68f7f7ee7c4b83a9a063b2cebd85fba870729601171636b93d73c160e5a923",
   "./css/accessibility.css": "907f535b14debd0d3de992334d5b8fdfb934eaab2e3cfe5c8e0a584b30db4f01",
   "./css/responsive.css": "c60c8cac7330da637160c98d42c85b5061b15f6c340ec787b1213f0347872fc2",
   "./css/styles.css": "ec9fbfc53629216f3fb3fbf8aa8fea21fe5a0706424db443ca13b27670c1d499",
-  "./config.js": "0d16efc234196619f0cd23a10c06d1471d7dd30adbd7bd3816879b4ad326da73",
+  "./config.js": "d99c790f08a71c99e74f13567d215ca1f2f8f6610946969b202892b0af40d669",
   "./js/preferences.js": "c336908850107f6c8fafd6c0045bae64b86a9efad3ff2302e56e44d20c969160",
   "./js/site-utils.js": "191db4246a9bd1cd5c237d6a46be284fa1b146b9a551515fa65c02cd7bb66652",
   "./js/gallery-lightbox.js": "8123f41b7d272f4094bfa5af94fb3c34b5a50b45f78b58352c56eed732bc1cd2",
@@ -114,17 +114,17 @@ const SHELL_HASHES = {
   "./js/site-search.js": "551774461a7bf0bc8ec19329bf6acbe4b3c9b816e9e15a22d1c0d6861431078d",
   "./js/content-loader.js": "91e017de2d4346f6453d3d71f0f41d7ffbb6f95568bd5cb193fccb4a6f48d04b",
   "./js/youtube-feed.js": "148ae9ceb48f89c07337e042481c04f848aa8a0631b498c39e829aaa5c257791",
-  "./js/mobile-navigation.js": "924174fda4aa1f2b7e23fd87b5307a65e1a60fb0f54888d58b8394b2b788b524",
+  "./js/mobile-navigation.js": "e305760f8c4c418819e59d6706b43f16e561c7bd96fb8b732515295bbdb31b2e",
   "./js/contact-page.js": "2cd6af746d1f0c6471977d9d4d3e0baa5f49c2dc6c1418ffb1f503b1e8f8dd85",
   "./js/visitor-counter.js": "0d5af45a2f7ee5d324a77bcfd6c6f4ecffa9321a75eb61d73e42ead5178512bc",
   "./js/liquid-effects.js": "a3d8cfb34cf1b6ac4b35efcca2fd29acba08697278e8333417779ff310ef1a26",
   "./js/social-icons.js": "4e0dab1d0e90cfb67e880e06d6aa11f6436ba3aabd4c8d1e1200c43d172dab1c",
-  "./js/header-ui.js": "dbbff60ccec165d09be7de33d79ae504c70551708000911d9a5b6260e33fc70d",
-  "./js/page-content.js": "bac9e409a30376e20687aff468bd36fe8ede6c874e45830a83a69751d7348e82",
+  "./js/header-ui.js": "22acd2dd4e8b6c66cff75f52700afbdbf3bec81decd8cf8544f9543f557c5680",
+  "./js/page-content.js": "14b4d259241e2ddc3ef9663b2a25f3b79839b68fa386b6a469bee8e7331dfc29",
   "./js/audio-content.js": "013187cc7c19e02d3060c1e5b73b0ba45f026735618d26d1b787428046b52016",
   "./js/app-update.js": "e37c4470033893dcac398e2343e659e9b46238b4965acc42609639bcaae9cf60",
   "./js/menu-loader.js": "c6305b54d030aba718566e1c5e04c364c3c16eaf29c7e29b5a696926161e542b",
-  "./app.js": "1be42309fe6c859cee2ae1a6cccad0a248eed9ed06b7465bccb342e1b679ecf8",
+  "./app.js": "3df88da654ba916beedacb9d607f29e155316cd8b99cc50b07aa962a1c83f4e7",
   "./manifest.webmanifest": "68266ed0a55e3ee4fdffc8d7e30450c9d4b1c69db9269771d33aa88934413e8b"
 };
 
