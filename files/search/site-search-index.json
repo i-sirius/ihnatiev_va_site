@@ -1,8 +1,8 @@
 {
     "version":  "1",
-    "generatedAt":  "2026-11-29T16:26:23Z",
+    "generatedAt":  "2026-12-21T15:29:38Z",
     "source":  "scripts/build-site-search-index.ps1",
-    "itemCount":  153,
+    "itemCount":  154,
     "items":  [
                   {
                       "id":  "page-home",
@@ -8258,6 +8258,101 @@
                       "pageUrl":  "activity1.html#video-9UyBUqF-GWY",
                       "documentType":  "video-support",
                       "rankBoost":  55
+                  },
+                  {
+                      "id":  "video-i-dfvNn2deY",
+                      "type":  "video",
+                      "url":  "activity1.html#video-i-dfvNn2deY",
+                      "title":  {
+                                    "uk":  "Феноменологія уваги в практиці Ісусової молитви",
+                                    "en":  "The Phenomenology of Attention in the Practice of the Jesus Prayer",
+                                    "bg":  "Феноменология на вниманието в практиката на Иисусовата молитва"
+                                },
+                      "titleEn":  "The Phenomenology of Attention in the Practice of the Jesus Prayer",
+                      "section":  {
+                                      "uk":  "Відео",
+                                      "en":  "Video",
+                                      "bg":  "Видео"
+                                  },
+                      "description":  {
+                                          "uk":  "Відео про феноменологію уваги в практиці Ісусової молитви.",
+                                          "en":  "A video on the phenomenology of attention in the practice of the Jesus Prayer.",
+                                          "bg":  "Видео за феноменологията на вниманието в практиката на Иисусовата молитва."
+                                      },
+                      "descriptionEn":  "A video on the phenomenology of attention in the practice of the Jesus Prayer.",
+                      "topics":  [
+                                     "video",
+                                     "reports",
+                                     "research",
+                                     "феноменологія",
+                                     "увага",
+                                     "Ісусова молитва",
+                                     "phenomenology",
+                                     "attention",
+                                     "Jesus Prayer"
+                                 ],
+                      "tags":  [
+                                   "video",
+                                   "reports",
+                                   "research",
+                                   "феноменологія",
+                                   "увага",
+                                   "Ісусова молитва",
+                                   "phenomenology",
+                                   "attention",
+                                   "Jesus Prayer",
+                                   "Відео",
+                                   "Доповіді",
+                                   "Матеріали",
+                                   "Video",
+                                   "Reports",
+                                   "Materials",
+                                   "феноменология",
+                                   "внимание",
+                                   "Иисусова молитва"
+                               ],
+                      "keywords":  {
+                                       "uk":  [
+                                                  "феноменологія",
+                                                  "увага",
+                                                  "Ісусова молитва",
+                                                  "Відео",
+                                                  "Доповіді",
+                                                  "Матеріали"
+                                              ],
+                                       "en":  [
+                                                  "phenomenology",
+                                                  "attention",
+                                                  "Jesus Prayer",
+                                                  "Video",
+                                                  "Reports",
+                                                  "Materials"
+                                              ],
+                                       "bg":  [
+                                                  "феноменология",
+                                                  "внимание",
+                                                  "Иисусова молитва"
+                                              ]
+                                   },
+                      "lang":  [
+                                   "uk",
+                                   "en",
+                                   "bg"
+                               ],
+                      "searchText":  {
+                                         "uk":  "Феноменологія уваги в практиці Ісусової молитви Відео про феноменологію уваги в практиці Ісусової молитви. феноменологія увага Ісусова молитва Відео Доповіді Матеріали",
+                                         "en":  "The Phenomenology of Attention in the Practice of the Jesus Prayer A video on the phenomenology of attention in the practice of the Jesus Prayer. phenomenology attention Jesus Prayer Video Reports Materials",
+                                         "bg":  "Феноменология на вниманието в практиката на Иисусовата молитва Видео Видео за феноменологията на вниманието в практиката на Иисусовата молитва. феноменология внимание Иисусова молитва"
+                                     },
+                      "normalizedText":  {
+                                             "uk":  "феноменологія уваги в практиці ісусової молитви відео про феноменологію уваги в практиці ісусової молитви феноменологія увага ісусова молитва відео доповіді матеріали",
+                                             "en":  "the phenomenology of attention in the practice of the jesus prayer a video on the phenomenology of attention in the practice of the jesus prayer phenomenology attention jesus prayer video reports materials",
+                                             "bg":  "феноменология на вниманието в практиката на иисусовата молитва видео видео за феноменологията на вниманието в практиката на иисусовата молитва феноменология внимание иисусова молитва"
+                                         },
+                      "videoId":  "i-dfvNn2deY",
+                      "pageUrl":  "activity1.html#video-i-dfvNn2deY",
+                      "externalUrl":  "https://www.youtube.com/watch?v=i-dfvNn2deY",
+                      "rankBoost":  45
                   },
                   {
                       "id":  "audio-sermon-2026-11-29-good-samaritan-mercy-and-fasting",
