@@ -843,6 +843,36 @@
     }
   }
 
+  function applyActivityHeroImage(image, fallbackImage, activityId) {
+    const hero = document.querySelector("[data-activity-hero-image]");
+    const picture = hero && hero.closest("[data-activity-hero-preview]");
+    const loader = window.SiteContentLoader;
+    if (!picture || !loader) {
+      updateImage("[data-activity-hero-image]", image, fallbackImage);
+      if (hero) hero.dataset.heroOriginal = hero.getAttribute("src") || image.src;
+      return;
+    }
+
+    const original = isSafeUrl(image.src) ? image : fallbackImage;
+    if (!original || !isSafeUrl(original.src)) return;
+    const key = loader.activityPhotoKey(original.src);
+    const originalUrl = key || original.src;
+    hero.dataset.heroOriginal = originalUrl;
+    hero.alt = original.alt || "";
+    loader.loadActivityPreviews(activityId).then((manifest) => {
+      if (hero.dataset.heroOriginal !== originalUrl) return;
+      const source = picture.querySelector("source");
+      const preview = loader.activityPreview(manifest.heroes, key);
+      if (!preview || !source) return;
+      picture.dataset.activityHeroPreview = key;
+      if (source.getAttribute("srcset") === preview.webp && hero.getAttribute("src") === preview.fallback) return;
+      hero.width = preview.width;
+      hero.height = preview.height;
+      source.srcset = preview.webp;
+      setSafeUrlAttribute(hero, "src", preview.fallback);
+    });
+  }
+
   function applyActivityChrome({
     site = window.SITE || {},
     pageType,
@@ -868,7 +898,7 @@
       src: activity.heroImage && activity.heroImage.src ? activity.heroImage.src : `files/media/activity${activityId}/hero.jpg`,
       alt: activity.heroImage && activity.heroImage.alt ? activity.heroImage.alt : activity.name
     };
-    updateImage("[data-activity-hero-image]", heroImage, homeFallbackImage);
+    applyActivityHeroImage(heroImage, homeFallbackImage, activityId);
     initActivityHeroLightbox(heroImage);
     return activity;
   }
@@ -909,6 +939,19 @@
       paragraphs: activity.pageDescription,
       site
     });
+    if (activityId === "2" && document.documentElement.lang === "uk") {
+      const intro = document.querySelector("[data-activity-paragraphs] > p:first-child");
+      const breaks = intro && intro.querySelectorAll("br");
+      const lastBreak = breaks && breaks.length === 3 && breaks[2];
+      if (lastBreak && lastBreak.parentNode === intro) {
+        const entries = document.createElement("span");
+        entries.className = "activity-education-intro";
+        while (intro.firstChild !== lastBreak) {
+          entries.appendChild(intro.firstChild);
+        }
+        intro.insertBefore(entries, lastBreak);
+      }
+    }
     renderActivityResearchLinks({
       activity,
       activityId,

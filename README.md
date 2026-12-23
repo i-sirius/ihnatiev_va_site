@@ -6,6 +6,10 @@
 - фото і документи лежать у папці `files/`.
 - для нетехнічного редагування додано основу адмін-панелі Decap CMS у папці `admin/`.
 
+## IVA 0.8 — Продуктивність і стабільність
+
+Кандидат IVA 0.7.86 опубліковано як IVA 0.8.0.231226. [Тег v0.8.0.231226](https://github.com/i-sirius/ihnatiev_va_site/tree/v0.8.0.231226) · [Журнал змін](CHANGELOG.md)
+
 ## Де що змінювати
 
 `config.js`
@@ -44,6 +48,46 @@
 Для продакшн-входу підготовлено схему GitHub OAuth через Cloudflare Worker proxy `https://decap.iva.net.ua`. Детальна інструкція: [docs/admin-auth.md](docs/admin-auth.md).
 
 Для ручної перевірки local backend, login-flow і тестових CMS-змін є окремий чеклист: [docs/admin-test-checklist.md](docs/admin-test-checklist.md).
+
+## Джерело YouTube RSS
+
+На сторінці відео `youtubeSnapshotUrl` у `config.js` вказує на Cloudflare. Сайт приймає знімок віком до 6 годин і чекає на нього до 2 секунд. Якщо знімок недоступний, пошкоджений або застарілий, сайт використовує AllOrigins. Картки з валідного каталогу та попереднього кешу доступні під час оновлення; виключення CMS застосовуються перед їх показом.
+
+Щоб повернути AllOrigins як основне джерело, встановіть `youtubeSnapshotUrl: ""` у `config.js` і виконайте `node scripts/check-service-worker.js --write-shell-hashes`. Обидва режими використовують спільний кеш останніх валідних карток. Cloudflare дозволяє CORS для `https://iva.net.ua`, тому звичайний `localhost` використовує резервне джерело. Для перевірки самого формату на localhost доступний режим нижче.
+
+## Локальний пілот YouTube RSS
+
+Node.js і Python 3.9+ читають прямий RSS через чинний монітор і створюють локальний `files/content/youtube-rss-snapshot.json`. За потреби вкажіть шлях до Python у змінній `IVA_SNAPSHOT_PYTHON`.
+
+```powershell
+npm run check:youtube-feed -- --snapshot
+python scripts/check-youtube-snapshot.py
+```
+
+На локальному HTTP-сервері відкрийте `activity1.html?youtubeSnapshot=1` через `localhost` або `127.0.0.1`. Цей режим використовує тільки знімок і чинний каталог. Якщо свіжий знімок недоступний, відображаються дані каталогу й раніше збережені відео. Згенерований файл ігнорується Git. Чинний workflow викликає монітор у звичайному режимі.
+
+## Вебшрифти
+
+Після оновлення оригінальних TTF у `files/fonts/` перебудуйте повні WOFF2. FontTools і Brotli потрібні лише для конвертації.
+
+```powershell
+python -m pip install fonttools==4.69.1 brotli==1.2.1
+python scripts/build-webfonts.py
+```
+
+Зберігайте TTF і ліцензії разом із WOFF2. Браузер вибирає перший підтримуваний формат у `css/theme.css`.
+
+## Мініатюри фотографій діяльності
+
+Після додавання фото до `files/media/activity1–3/photos.json` або заміни hero у `files/content/activities.json` перебудуйте похідні. Потрібні Python і Pillow з підтримкою WebP.
+
+```powershell
+python -m pip install Pillow==13.0.0
+python scripts/build-photo-previews.py
+node scripts/check-service-worker.js --write-shell-hashes
+```
+
+Скрипт читає оригінали й оновлює `files/media/previews/` та блоки hero в трьох HTML-сторінках. Додавайте їх до того самого набору змін, що й нові фото. Лайтбокс використовує URL з каталогів. Якщо для нового фото ще немає мініатюри, його оригінал доступний після відкриття.
 
 ## Перевірка контенту
 

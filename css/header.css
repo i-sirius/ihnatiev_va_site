@@ -2488,6 +2488,17 @@ html[data-theme="dark"] .site-header.is-compact .site-brand-link {
   }
 }
 
+@media (min-width: 901px) {
+  .site-header:not([data-header-enhanced]) {
+    /* Reserve the expanded title, social row and navigation until JS measures them. */
+    min-height: 192px;
+  }
+
+  body[data-page="home"] .site-header:not([data-header-enhanced]) {
+    min-height: 189px;
+  }
+}
+
 .site-header-slot {
   position: -webkit-sticky;
   position: sticky;
@@ -2719,6 +2730,10 @@ html:not(.no-modern-effects):not([data-theme="accessible"]) .site-header[data-he
     padding-top: 12px;
     padding-top: calc(12px + env(safe-area-inset-top));
     padding-bottom: 12px;
+  }
+
+  body[data-page="home"] .site-header:not([data-header-enhanced]) {
+    min-height: calc(var(--mobile-header-row-height) + 9px);
   }
 
   html:not(.no-modern-effects):not([data-theme="accessible"]) .site-header {

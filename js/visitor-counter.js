@@ -2,6 +2,18 @@
   let visitorCounterValue = null;
   let visitorCounterPromise = null;
 
+  function afterInitialPaint() {
+    return new Promise((resolve) => {
+      const timer = window.setTimeout(resolve, 1000);
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          window.clearTimeout(timer);
+          resolve();
+        }));
+      }
+    });
+  }
+
   function formatVisitorCounter(value, site = window.SITE || {}) {
     const locale = site.currentLocale || "uk";
     return new Intl.NumberFormat(locale).format(value);
@@ -53,7 +65,8 @@
 
       const endpoint = `${apiBase}/${shouldIncrement ? "hit" : "get"}/${namespace}/${key}`;
 
-      visitorCounterPromise = fetch(endpoint)
+      visitorCounterPromise = afterInitialPaint()
+        .then(() => fetch(endpoint))
         .then((response) => {
           if (!response.ok) {
             throw new Error(`Counter request failed with ${response.status}`);

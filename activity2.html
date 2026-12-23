@@ -58,7 +58,12 @@
       <h2 data-activity-page-heading>Освітня діяльність</h2>
       <div class="about-container">
         <div class="about-photo">
-          <img src="files/media/about-me-photo.jpg" alt="Фото" data-activity-hero-image />
+          <!-- activity-hero-preview -->
+          <picture data-activity-hero-preview="/files/media/activity2/hero.jpg">
+            <source type="image/webp" srcset="/files/media/previews/activity2/hero-28d913f827d8284f-hero-360.webp 360w, /files/media/previews/activity2/hero-28d913f827d8284f-hero-430.webp 430w" sizes="(max-width: 520px) calc(100vw - 54px), (max-width: 900px) calc(100vw - 70px), 233px" />
+            <img src="/files/media/previews/activity2/hero-28d913f827d8284f-hero-430.jpg" width="430" height="508" alt="Фото" fetchpriority="high" data-activity-hero-image />
+          </picture>
+          <!-- /activity-hero-preview -->
         </div>
         <div class="about-text" data-activity-paragraphs>
           <p>На цій сторінці зібрано матеріали, пов’язані з освітньою діяльністю: курси, лекції, навчальні матеріали та інші ресурси.</p>

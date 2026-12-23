@@ -1,6 +1,8 @@
 (() => {
   const siteUtils = window.SiteUtils;
   const youtubeFeedTimeoutMs = 6000;
+  const snapshotTimeoutMs = 2000;
+  const snapshotMaxAge = 6 * 60 * 60 * 1000;
   const searchPreviewSuffix = "&preview=1";
 
   function openSearchPreview(id, href, search = "") {
@@ -111,10 +113,9 @@
     }
   }
 
-  function fetchWithTimeout(url, responseParser, timeoutMs = youtubeFeedTimeoutMs) {
+  function fetchWithTimeout(url, responseParser, timeoutMs = youtubeFeedTimeoutMs, fetchOptions = {}) {
     let controller = null;
     let timeoutId = null;
-    const fetchOptions = {};
     const timeoutPromise = new Promise((resolve, reject) => {
       timeoutId = window.setTimeout(() => {
         if (controller) {
@@ -150,22 +151,27 @@
     );
   }
 
-  function fetchYoutubeFeedXml(channelId, options = {}) {
+  function fetchYoutubeFeedXml(channelId, parseFeed, options = {}) {
     const retryToken = options.retryToken ? String(options.retryToken) : "";
     const cacheBuster = retryToken ? `retry=${encodeURIComponent(retryToken)}` : `t=${Date.now()}`;
     const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}&${cacheBuster}`;
     const getUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`;
     const rawUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
+    const parse = (xml) => {
+      const videos = parseFeed(xml);
+      if (!videos.length) throw new Error("Empty YouTube feed");
+      return { videos };
+    };
     const attempts = [
       () =>
         fetchWithTimeout(getUrl, (response) => response.json()).then((payload) => {
           if (payload && typeof payload.contents === "string" && payload.contents.trim()) {
-            return payload.contents;
+            return parse(payload.contents);
           }
 
           throw new Error("Empty AllOrigins get payload");
         }),
-      () => fetchWithTimeout(rawUrl, (response) => response.text())
+      () => fetchWithTimeout(rawUrl, (response) => response.text().then(parse))
     ];
 
     let chain = Promise.reject(new Error("Initial YouTube feed attempt"));
@@ -176,9 +182,61 @@
     return chain;
   }
 
+  function isLocalSnapshotPilot() {
+    const { hostname, search } = window.location;
+    return ["localhost", "127.0.0.1", "[::1]"].includes(hostname) &&
+      new URLSearchParams(search).get("youtubeSnapshot") === "1";
+  }
+
+  function fetchYoutubeSnapshot(url, channelId, previousFetch) {
+    return fetchWithTimeout(url, (response) => response.json(), snapshotTimeoutMs)
+      .then((snapshot) => {
+        const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+        const validDate = (date, limit) => {
+          if (typeof date !== "string" || !iso.test(date)) return false;
+          const time = Date.parse(date);
+          return Number.isFinite(time) && time <= limit && new Date(time).toISOString() === date.replace("Z", ".000Z");
+        };
+        if (!snapshot || snapshot.schema !== 1 || snapshot.channelId !== channelId ||
+            !validDate(snapshot.fetchedAt, Date.now() + 300000) ||
+            !Array.isArray(snapshot.items) || !snapshot.items.length || snapshot.items.length > 50) {
+          throw new Error("Invalid YouTube snapshot");
+        }
+        const fetchedAt = Date.parse(snapshot.fetchedAt);
+        if (fetchedAt < previousFetch || Date.now() - fetchedAt > snapshotMaxAge) {
+          throw new Error("Stale YouTube snapshot");
+        }
+        const ids = new Set();
+        const limit = fetchedAt + 300000;
+        const videos = snapshot.items.map((item) => {
+          if (!item || typeof item.id !== "string" || !siteUtils.isYouTubeVideoId(item.id) || ids.has(item.id) ||
+              typeof item.title !== "string" || !item.title.trim() || item.title.length > 500 ||
+              !validDate(item.publishedAt, limit) || !validDate(item.updatedAt, limit) || item.updatedAt < item.publishedAt ||
+              (item.views !== undefined && (!Number.isSafeInteger(item.views) || item.views < 0))) {
+            throw new Error("Invalid YouTube snapshot entry");
+          }
+          ids.add(item.id);
+          return {
+            videoId: item.id,
+            publishedAt: item.publishedAt,
+            rssUpdatedAt: item.updatedAt,
+            title: { uk: item.title, en: item.title },
+            thumbnail: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`,
+            url: `https://www.youtube.com/watch?v=${item.id}`,
+            viewCount: item.views === undefined ? null : item.views,
+            viewCountUpdatedAt: snapshot.fetchedAt
+          };
+        });
+        return { videos, fetchedAt };
+      });
+  }
+
   function fetchLocalVideoIndex() {
-    return fetchWithTimeout("files/content/video-index.json", (response) => response.json(), 3000)
-      .then((payload) => {
+    return fetchWithTimeout("files/content/video-index.json", async (response) => ({
+      payload: await response.json(),
+      modifiedAt: Date.parse(response.headers && response.headers.get("last-modified")) || 0
+    }), 3000, { cache: "no-cache" })
+      .then(({ payload, modifiedAt }) => {
         if (!payload || !Array.isArray(payload.items)) {
           throw new Error("Invalid video catalogue");
         }
@@ -213,7 +271,7 @@
             };
           })
           .filter(Boolean);
-        return { videos, excludedIds };
+        return { videos, excludedIds, modifiedAt };
       });
   }
 
@@ -244,6 +302,9 @@
     escapeHtml = (value) => String(value)
   } = {}) {
     let lastRenderedVideos = [];
+    let latestMergedVideos = [];
+    const renderedMarkup = new WeakMap();
+    const cardMarkup = new WeakMap();
     let catalogueVideos = [];
     let excludedVideoIds = new Set();
     let catalogueVideoIds = [];
@@ -403,6 +464,48 @@
       }
     }
 
+    function updateVideoMarkup(element, markup) {
+      if (renderedMarkup.get(element) === markup) return;
+      element.innerHTML = markup;
+      renderedMarkup.set(element, markup);
+    }
+
+    function updateVideoCards(element, cards) {
+      element.querySelectorAll(".video-fallback-link").forEach((link) => link.remove());
+      const existing = new Map(Array.from(element.querySelectorAll("[data-video-id]"), (card) => [card.dataset.videoId, card]));
+      let previous = null;
+      let changed = false;
+      for (const { id, markup } of cards) {
+        let card = existing.get(id);
+        existing.delete(id);
+        if (!card || cardMarkup.get(card) !== markup) {
+          changed = true;
+          const template = document.createElement("template");
+          template.innerHTML = markup;
+          const next = template.content.firstElementChild;
+          const currentImage = card && card.querySelector("img[data-video-thumbnail]");
+          const nextImage = next.querySelector("img[data-video-thumbnail]");
+          if (currentImage && nextImage && currentImage.dataset.videoThumbnail === nextImage.dataset.videoThumbnail) {
+            currentImage.alt = nextImage.alt;
+            nextImage.replaceWith(currentImage);
+          }
+          if (card) card.replaceWith(next);
+          card = next;
+          cardMarkup.set(card, markup);
+        }
+        const position = previous ? previous.nextElementSibling : element.querySelector("[data-video-id]");
+        if (card !== position) {
+          element.insertBefore(card, position);
+          changed = true;
+        }
+        const image = card.querySelector("img[data-video-thumbnail]");
+        if (image && !image.hasAttribute("src") && !image.hidden) image.src = image.dataset.videoThumbnail;
+        previous = card;
+      }
+      existing.forEach((card) => card.remove());
+      return changed || existing.size > 0;
+    }
+
     function renderVideoCards(videos) {
       if (!Array.isArray(videos)) {
         return;
@@ -413,20 +516,20 @@
       const locale = getVideoLocale();
       const watchLabel = videoUi.watch || "ДИВИТИСЬ";
       const fallbackTitle = videoUi.fallbackTitle || "YouTube";
-      const viewsLabel = videoUi.views || (locale === "en" ? "views" : "переглядів");
       const validVideos = videos.filter((video) => video && video.url).slice(0, 6);
 
       lastRenderedVideos = validVideos;
 
       const targetVideoId = getTargetVideoId();
-      const archiveVideo = targetVideoId && !validVideos.some((video) => getYoutubeVideoId(video) === targetVideoId)
+      const archiveEntry = targetVideoId && !validVideos.some((video) => getYoutubeVideoId(video) === targetVideoId)
         ? catalogueVideos.find((video) => getYoutubeVideoId(video) === targetVideoId)
         : null;
+      const archiveVideo = archiveEntry && (latestMergedVideos.find((video) =>
+        getYoutubeVideoId(video) === targetVideoId) || archiveEntry);
       renderedArchiveId = archiveVideo ? targetVideoId : "";
       const renderedVideos = archiveVideo ? validVideos.concat(archiveVideo) : validVideos;
 
-      document.querySelectorAll(selector).forEach((element) => {
-        element.innerHTML = renderedVideos
+      const cards = renderedVideos
           .map((video) => {
             const title = getLocalizedValue(
               video.title && typeof video.title === "object"
@@ -441,11 +544,6 @@
               ? ` id="${escapeHtml(cardId)}" data-video-id="${escapeHtml(videoId)}"`
               : "";
             const thumbnail = video.thumbnail ? escapeHtml(video.thumbnail) : "";
-            const viewsText = formatVideoViews(
-              video.viewCount,
-              viewsLabel,
-              locale
-            );
             const supportDocs = getSupportDocsForVideo(video);
             const watchAriaLabel = getWatchAriaLabel(title);
             const actionMarkup = `
@@ -453,7 +551,6 @@
                 ${siteUtils.youtubePlayIcon}
                 <span class="video-card-link-copy">
                   <span class="video-card-link-label">${escapeHtml(watchLabel)}</span>
-                  ${viewsText ? `<span class="video-card-link-views">${escapeHtml(viewsText)}</span>` : ""}
                 </span>
               </span>`;
             const supportDocMarkup = supportDocs.map((doc) => {
@@ -474,11 +571,11 @@
                   <span class="video-card-doc-title">${escapeHtml(title)}</span>
                 </button>`;
             }).join("");
-            const thumb = video.thumbnail
-              ? `<a class="video-card-media" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(watchAriaLabel)}"><img class="video-card-thumb" src="${thumbnail}" alt="${escapeHtml(title)}" loading="lazy" decoding="async"></a>`
-              : `<a class="video-card-media" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(watchAriaLabel)}"><span class="video-card-thumb video-card-thumb-fallback">${escapeHtml(fallbackTitle)}</span></a>`;
+            const image = thumbnail
+              ? `<img class="video-card-thumb" data-video-thumbnail="${thumbnail}" alt="${escapeHtml(title)}" loading="lazy" decoding="async">` : "";
+            const thumb = `<a class="video-card-media" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(watchAriaLabel)}"><span class="video-card-thumb video-card-thumb-fallback" aria-hidden="true">${escapeHtml(fallbackTitle)}</span>${image}</a>`;
 
-            return `
+            return { id: videoId, markup: `
               <article class="activity-card video-card"${cardAttributes}>
                 ${thumb}
                 <h3>${escapeHtml(title)}</h3>
@@ -487,12 +584,16 @@
                   ${supportDocs.length ? `<div class="video-card-docs${supportDocs.length > 1 ? " has-multiple" : ""}">${supportDocMarkup}</div>` : ""}
                 </div>
               </article>
-            `;
-          })
-          .join("");
+            ` };
+          });
+      let changed = false;
+      document.querySelectorAll(selector).forEach((element) => {
+        renderedMarkup.delete(element);
+        if (updateVideoCards(element, cards)) changed = true;
       });
+      refreshVisibleVideoCounts(renderedVideos);
 
-      if (!waitingForCatalogue) {
+      if (changed && !waitingForCatalogue) {
         resolveTargetVideoCard();
       }
     }
@@ -505,16 +606,18 @@
         const video = byId.get(card.dataset.videoId);
         const copy = card.querySelector(".video-card-link-copy");
         const text = video && formatVideoViews(video.viewCount, viewsLabel, locale);
-        if (!copy || !text) {
+        if (!copy) return;
+        let count = copy.querySelector(".video-card-link-views");
+        if (!text) {
+          if (count) count.remove();
           return;
         }
-        let count = copy.querySelector(".video-card-link-views");
         if (!count) {
           count = document.createElement("span");
           count.className = "video-card-link-views";
           copy.appendChild(count);
         }
-        count.textContent = text;
+        if (count.textContent !== text) count.textContent = text;
       });
       lastRenderedVideos = lastRenderedVideos.map((video) => byId.get(getYoutubeVideoId(video)) || video);
     }
@@ -523,7 +626,7 @@
       const fallbackTitle = getVideoUi().fallbackTitle || "YouTube";
 
       document.querySelectorAll(selector).forEach((element) => {
-        element.innerHTML = videos
+        const markup = videos
           .filter((video) => video && video.url)
           .map((video) => {
             const title = getLocalizedValue(
@@ -544,6 +647,7 @@
             `;
           })
           .join("");
+        updateVideoMarkup(element, markup);
       });
     }
 
@@ -601,7 +705,7 @@
     }
 
     function getCacheKey(channelId) {
-      return `youtube-feed:v2:${channelId}`;
+      return isLocalSnapshotPilot() ? `youtube-snapshot:v1:${channelId}` : `youtube-feed:v2:${channelId}`;
     }
 
     function readCacheEntry(key) {
@@ -614,6 +718,8 @@
           videos,
           excludedIds: Array.isArray(parsed.excludedIds) ? parsed.excludedIds : [],
           catalogueIds: Array.isArray(parsed.catalogueIds) ? parsed.catalogueIds : [],
+          catalogueModifiedAt: Number(parsed.catalogueModifiedAt) || 0,
+          snapshotFetchedAt: Number(parsed.snapshotFetchedAt) || 0,
           updatedAt: Number(parsed.updatedAt) || 0
         } : null;
       } catch {
@@ -629,6 +735,7 @@
       }
 
       try {
+        if (isLocalSnapshotPilot()) return { videos: [], excludedIds: [], catalogueIds: [] };
         const previousCaches = Object.keys(localStorage)
           .filter((key) => key !== cacheKey && key.startsWith("youtube-feed:v2:") && key.endsWith(`:${channelId}`))
           .map(readCacheEntry)
@@ -645,7 +752,7 @@
       return { videos: [], excludedIds: [], catalogueIds: [] };
     }
 
-    function writeCache(channelId, videos) {
+    function writeCache(channelId, videos, catalogueModifiedAt, snapshotFetchedAt) {
       try {
         localStorage.setItem(
           getCacheKey(channelId),
@@ -653,7 +760,9 @@
             updatedAt: Date.now(),
             videos,
             excludedIds: Array.from(excludedVideoIds),
-            catalogueIds: catalogueVideoIds
+            catalogueIds: catalogueVideoIds,
+            catalogueModifiedAt,
+            snapshotFetchedAt
           })
         );
       } catch {
@@ -692,7 +801,7 @@
           return {
             videoId,
             publishedAt,
-            rssUpdatedAt,
+            rssUpdatedAt: Number.isFinite(Date.parse(rssUpdatedAt)) ? rssUpdatedAt : publishedAt,
             title: {
               uk: titleNode && titleNode.textContent ? titleNode.textContent.trim() : getVideoUi().fallbackTitle || "YouTube video",
               en: titleNode && titleNode.textContent ? titleNode.textContent.trim() : getVideoUi().fallbackTitle || "YouTube video"
@@ -721,17 +830,17 @@
         const id = getYoutubeVideoId(video);
         if (!siteUtils.isYouTubeVideoId(id) || excludedVideoIds.has(id)) continue;
         const previous = byId.get(id) || {};
-        const olderRss = timestamp(video.rssUpdatedAt) < timestamp(previous.rssUpdatedAt) &&
-          Boolean(video.rssUpdatedAt);
-        const stats = hasStats(video) && !olderRss &&
-          (!hasStats(previous) || timestamp(video.viewCountUpdatedAt) >= timestamp(previous.viewCountUpdatedAt))
+        if (video.rssUpdatedAt && timestamp(video.rssUpdatedAt) < timestamp(previous.rssUpdatedAt)) continue;
+        const stats = hasStats(video) &&
+          (!hasStats(previous) || (timestamp(video.viewCountUpdatedAt) >= timestamp(previous.viewCountUpdatedAt) &&
+            (!video.rssUpdatedAt || Number(video.viewCount) >= Number(previous.viewCount))))
           ? video : previous;
         byId.set(id, {
           ...previous,
           ...video,
           videoId: id,
           publishedAt: Number.isFinite(timestamp(video.publishedAt)) ? video.publishedAt : previous.publishedAt,
-          rssUpdatedAt: olderRss ? previous.rssUpdatedAt : video.rssUpdatedAt || previous.rssUpdatedAt,
+          rssUpdatedAt: video.rssUpdatedAt || previous.rssUpdatedAt,
           viewCount: hasStats(stats) ? Number(stats.viewCount) : null,
           viewCountUpdatedAt: hasStats(stats) ? stats.viewCountUpdatedAt : ""
         });
@@ -754,6 +863,10 @@
       const request = ++youtubeFeedRequest;
       const isCurrent = () => request === youtubeFeedRequest;
       const cached = readCache(channelId);
+      const latestCatalogue = () => Math.max(cached.catalogueModifiedAt || 0,
+        (readCacheEntry(getCacheKey(channelId)) || {}).catalogueModifiedAt || 0);
+      let catalogueModifiedAt = 0;
+      let snapshotFetchedAt = cached.snapshotFetchedAt || 0;
       excludedVideoIds = new Set(cached.excludedIds);
       catalogueVideoIds = cached.catalogueIds;
       let knownVideos = cached.videos;
@@ -765,24 +878,29 @@
 
       // Resolve catalogue exclusions before displaying any saved RSS cards.
       return fetchLocalVideoIndex()
-        .catch(() => null)
         .then((catalogue) => {
           if (!isCurrent()) {
             return;
           }
-          if (catalogue) {
-            const activeIds = new Set(catalogue.videos.map((video) => video.videoId));
-            // Keep deletions and explicit exclusions out of both cached and fresh RSS.
-            excludedVideoIds = new Set([
-              ...cached.excludedIds.filter((id) => !activeIds.has(id)),
-              ...cached.catalogueIds.filter((id) => !activeIds.has(id)),
-              ...catalogue.excludedIds
-            ]);
-            catalogueVideos = catalogue.videos.filter((video) => !excludedVideoIds.has(video.videoId));
-            catalogueVideoIds = catalogueVideos.map((video) => video.videoId);
+          const previousDate = latestCatalogue();
+          if (catalogue.modifiedAt && catalogue.modifiedAt < previousDate) {
+            throw new Error("Older video catalogue response");
           }
+          catalogueModifiedAt = catalogue.modifiedAt || previousDate;
+          const activeIds = new Set(catalogue.videos.map((video) => video.videoId));
+          // Keep deletions and explicit exclusions out of both cached and fresh RSS.
+          excludedVideoIds = new Set([
+            ...cached.excludedIds.filter((id) => !catalogue.modifiedAt || !activeIds.has(id)),
+            ...cached.catalogueIds.filter((id) => !activeIds.has(id)),
+            ...catalogue.excludedIds
+          ]);
+          catalogueVideos = catalogue.videos.filter((video) => !excludedVideoIds.has(video.videoId));
+          catalogueVideoIds = catalogueVideos.map((video) => video.videoId);
           waitingForCatalogue = false;
-          knownVideos = mergeVideoMetadata([], knownVideos);
+          const current = readCache(channelId);
+          snapshotFetchedAt = Math.max(snapshotFetchedAt, current.snapshotFetchedAt || 0);
+          knownVideos = mergeVideoMetadata([], [...knownVideos, ...current.videos]);
+          latestMergedVideos = knownVideos;
           if (knownVideos.length) {
             renderVideoCards(knownVideos);
             renderVideoSyncStatus();
@@ -791,35 +909,39 @@
             renderFallback(channelId);
             resolveTargetVideoCard();
           }
-          if (catalogue) {
-            writeCache(channelId, knownVideos);
-          }
+          writeCache(channelId, knownVideos, catalogueModifiedAt, snapshotFetchedAt);
         })
         .then(() => {
           if (!isCurrent()) {
             return;
           }
-          return fetchYoutubeFeedXml(channelId, {
+          if (navigator.onLine === false && !isLocalSnapshotPilot()) return;
+          const fetchProxy = () => fetchYoutubeFeedXml(channelId, normalizeFeedItems, {
             retryToken: options.retry ? Date.now() : ""
-          }).then((xmlText) => {
-            if (!isCurrent()) {
+          });
+          const latestSnapshot = () => (readCacheEntry(getCacheKey(channelId)) || {}).snapshotFetchedAt || 0;
+          const fetchSnapshot = (url) => fetchYoutubeSnapshot(url, channelId, Math.max(snapshotFetchedAt, latestSnapshot()));
+          const feed = isLocalSnapshotPilot() ? fetchSnapshot("files/content/youtube-rss-snapshot.json") :
+            site.youtubeSnapshotUrl ? fetchSnapshot(site.youtubeSnapshotUrl).catch(fetchProxy) : fetchProxy();
+          return feed.then(({ videos: rssVideos, fetchedAt }) => {
+            if (!isCurrent() || catalogueModifiedAt < latestCatalogue()) {
               return;
             }
-            const rssVideos = normalizeFeedItems(xmlText);
-            if (!rssVideos.length) {
-              throw new Error("Empty YouTube feed");
-            }
-            const videos = mergeVideoMetadata(rssVideos, knownVideos);
-            writeCache(channelId, videos);
+            const current = readCache(channelId);
+            if (fetchedAt && fetchedAt < (current.snapshotFetchedAt || 0)) return;
+            snapshotFetchedAt = Math.max(fetchedAt || 0, snapshotFetchedAt, current.snapshotFetchedAt || 0);
+            const videos = mergeVideoMetadata(rssVideos, [...knownVideos, ...current.videos]);
+            latestMergedVideos = videos;
+            writeCache(channelId, videos, catalogueModifiedAt, snapshotFetchedAt);
             const targetVideoId = getTargetVideoId();
             const gridChanged = videos.slice(0, 6).map(getYoutubeVideoId).join() !==
               lastRenderedVideos.map(getYoutubeVideoId).join();
-            if (gridChanged && (!targetVideoId || !document.getElementById(`video-${targetVideoId}`))) {
-              renderVideoCards(videos);
-            } else {
+            if (gridChanged && targetVideoId && document.getElementById(`video-${targetVideoId}`)) {
               // Keep a deep-linked card in place while updating its live metadata.
-              if (gridChanged) deferredVideos = videos;
+              deferredVideos = videos;
               refreshVisibleVideoCounts(videos);
+            } else {
+              renderVideoCards(videos);
             }
             renderStatus("");
             renderVideoSyncStatus();
@@ -827,8 +949,9 @@
         })
         .catch(() => {
           // A background refresh failure is not a page error when cards are available.
-          if (isCurrent() && !lastRenderedVideos.length) {
-            renderFallback(channelId, getVideoErrorText(), { error: true, retry: true });
+          if (isCurrent()) {
+            waitingForCatalogue = false;
+            if (!lastRenderedVideos.length) renderFallback(channelId, getVideoErrorText(), { error: true, retry: true });
           }
         })
         .then(() => {
@@ -857,7 +980,8 @@
         heading.appendChild(status);
       }
 
-      status.textContent = `(${label} ${date})`;
+      const text = `(${label} ${date})`;
+      if (status.textContent !== text) status.textContent = text;
     }
 
     function getSupportDocType(doc) {
@@ -877,6 +1001,13 @@
         }
 
         element.dataset.videoDocumentPreviewBound = "true";
+        element.addEventListener("error", (event) => {
+          const image = event.target;
+          if (image.matches("img[data-video-thumbnail]")) {
+            image.hidden = true;
+            image.removeAttribute("src");
+          }
+        }, true);
         element.addEventListener("click", (event) => {
           if (!siteUtils.isPlainActivation(event)) {
             return;
@@ -929,11 +1060,26 @@
     return {
       load,
       renderVideoCards,
+      refreshLocale() {
+        if (!lastRenderedVideos.length) return load();
+        const deferred = deferredVideos;
+        renderVideoCards(lastRenderedVideos);
+        deferredVideos = deferred;
+        renderVideoSyncStatus();
+        return Promise.resolve();
+      },
       resolveVideoNavigation
     };
   }
 
   let activeFeed;
+  let activeOptions;
+  window.addEventListener("online", () => {
+    document.querySelectorAll("img[data-video-thumbnail][hidden]").forEach((image) => {
+      image.hidden = false;
+      image.src = image.dataset.videoThumbnail;
+    });
+  });
   window.addEventListener("hashchange", () => {
     searchVideoPreview = "";
     if (activeFeed) {
@@ -946,8 +1092,12 @@
     create: createYoutubeFeed,
     openSearchPreview,
     load: function (options) {
-      activeFeed = createYoutubeFeed(options);
-      return activeFeed.load();
+      if (!activeFeed || activeOptions.site !== (options && options.site) || activeOptions.selector !== (options && options.selector)) {
+        activeFeed = createYoutubeFeed(options);
+        activeOptions = options || {};
+        return activeFeed.load();
+      }
+      return activeFeed.refreshLocale();
     }
   };
 })();

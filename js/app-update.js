@@ -10,14 +10,16 @@
       later: "Пізніше",
       upToDate: "Версія актуальна",
       offline: "Немає з'єднання. Відкрито збережену версію.",
-      unable: "Не вдалося перевірити оновлення"
+      unable: "Не вдалося перевірити оновлення",
+      timeout: "Оновлення триває довше, ніж очікувалося. Спробуйте пізніше."
     },
     bg: {
       refreshPage: "Обнови приложението", installing: "Прилагаме обновяването…",
       checking: "Проверяваме за обновяване…", updateAvailable: "Има нова версия на сайта",
       updateDescription: "Обновете страницата, за да видите новите публикации и материали.",
       update: "Обнови", later: "По-късно", upToDate: "Използвате актуалната версия",
-      offline: "Няма връзка. Отворена е запазената версия.", unable: "Проверката за обновяване беше неуспешна"
+      offline: "Няма връзка. Отворена е запазената версия.", unable: "Проверката за обновяване беше неуспешна",
+      timeout: "Обновяването отнема повече време. Опитайте по-късно."
     },
     en: {
       refreshPage: "Refresh app",
@@ -29,12 +31,14 @@
       later: "Later",
       upToDate: "The site is up to date",
       offline: "No connection. The saved version is open.",
-      unable: "Unable to check for updates"
+      unable: "Unable to check for updates",
+      timeout: "The update is taking longer than expected. Try again later."
     }
   };
   var AUTO_CHECK_INTERVAL = 25 * 60 * 1000;
   var AUTO_CHECK_THROTTLE = 90 * 1000;
   var MANUAL_RESET_DELAY = 2200;
+  var UPDATE_TIMEOUT = 30000;
   var WAITING_DISMISS_PREFIX = "site-update-later:";
   var initialized = false;
   var registration = null;
@@ -49,12 +53,14 @@
   var toastLaterButton = null;
   var toastHideTimer = 0;
   var periodicTimer = 0;
-  var updateCheckInFlight = false;
+  var updateCheckInFlight = null;
+  var activationTimer = 0;
   var manualRefreshInProgress = false;
   var updateReloadStarted = false;
   var updateActivationRequested = false;
   var controllerChangeBound = false;
   var waitingWorker = null;
+  var observedInstallation = null;
   var lastAutoCheckAt = 0;
 
   function getLocale() {
@@ -419,6 +425,7 @@
       }
 
       updateReloadStarted = true;
+      clearTimer(activationTimer);
       window.location.reload();
     });
     controllerChangeBound = true;
@@ -444,11 +451,12 @@
 
   function watchInstallingWorker(worker, showNotification) {
     if (!worker) {
-      return Promise.resolve(false);
+      return Promise.resolve("none");
     }
 
     return new Promise(function (resolve) {
       var resolved = false;
+      var timer = window.setTimeout(function () { finish("timeout"); }, UPDATE_TIMEOUT);
 
       function finish(value) {
         if (resolved) {
@@ -456,22 +464,23 @@
         }
 
         resolved = true;
+        clearTimer(timer);
+        worker.removeEventListener("statechange", onStateChange);
         resolve(value);
       }
 
       function onStateChange() {
         if (worker.state === "installed") {
-          finish(handleInstalledWorker(worker, showNotification));
+          finish(handleInstalledWorker(worker, showNotification) ? "ready" : "none");
         } else if (worker.state === "redundant") {
-          finish(false);
+          finish("error");
+        } else if (worker.state === "activated") {
+          finish("none");
         }
       }
 
       worker.addEventListener("statechange", onStateChange);
       onStateChange();
-      window.setTimeout(function () {
-        finish(false);
-      }, 4000);
     });
   }
 
@@ -491,7 +500,7 @@
 
     registration.addEventListener("updatefound", function () {
       var installingWorker = registration.installing;
-
+      observedInstallation = installingWorker;
       watchInstallingWorker(installingWorker, true);
     });
   }
@@ -515,17 +524,31 @@
   }
 
   function activateWaitingWorker() {
-    var worker = waitingWorker || (registration && registration.waiting);
+    if (updateActivationRequested || updateReloadStarted) {
+      return;
+    }
 
-    if (!worker) {
-      window.location.reload();
+    var worker = (registration && registration.waiting) || waitingWorker;
+
+    if (!worker || worker.state === "redundant") {
+      showRefreshFailure("timeout");
       return;
     }
 
     bindControllerChange();
     updateActivationRequested = true;
     renderSettingsStatus();
-    worker.postMessage({ type: "SKIP_WAITING" });
+    activationTimer = window.setTimeout(function () {
+      updateActivationRequested = false;
+      showRefreshFailure("timeout");
+    }, UPDATE_TIMEOUT);
+    try {
+      worker.postMessage({ type: "SKIP_WAITING" });
+    } catch (error) {
+      clearTimer(activationTimer);
+      updateActivationRequested = false;
+      showRefreshFailure("unable");
+    }
   }
 
   function reloadWithoutUpdate() {
@@ -537,64 +560,42 @@
     window.location.reload();
   }
 
-  function checkRegistrationForUpdate(isManual) {
-    if (updateCheckInFlight) {
-      return Promise.resolve(false);
-    }
+  function checkRegistrationForUpdate() {
+    if (updateCheckInFlight) return updateCheckInFlight;
+    var timer;
+    var check = getRegistration().then(function (activeRegistration) {
+      if (!activeRegistration) return "none";
+      bindRegistration(activeRegistration);
+      var previousInstallation = observedInstallation;
 
-    updateCheckInFlight = true;
-
-    return getRegistration()
-      .then(function (activeRegistration) {
-        if (!activeRegistration) {
-          return false;
+      function inspectWorker() {
+        if (activeRegistration.waiting && navigator.serviceWorker.controller) {
+          showUpdateAvailable(activeRegistration.waiting);
+          return "ready";
         }
+        var installation = activeRegistration.installing ||
+          (observedInstallation !== previousInstallation ? observedInstallation : null);
+        return watchInstallingWorker(installation, true);
+      }
 
-        bindRegistration(activeRegistration);
-
-        if (activeRegistration.waiting) {
-          waitingWorker = activeRegistration.waiting;
-          if (isManual) {
-            activateWaitingWorker();
-          } else {
-            showUpdateAvailable(activeRegistration.waiting);
-          }
-          return true;
-        }
-
-        return activeRegistration.update().then(function () {
-          var worker = activeRegistration.waiting || activeRegistration.installing;
-
-          if (activeRegistration.waiting) {
-            waitingWorker = activeRegistration.waiting;
-            if (isManual) {
-              activateWaitingWorker();
-            } else {
-              showUpdateAvailable(activeRegistration.waiting);
-            }
-            return true;
-          }
-
-          return watchInstallingWorker(worker, !isManual).then(function (hasUpdate) {
-            if (hasUpdate && isManual) {
-              activateWaitingWorker();
-            }
-
-            return hasUpdate;
-          });
-        });
-      })
-      .then(function (hasUpdate) {
-        updateCheckInFlight = false;
-        return hasUpdate;
-      })
-      .catch(function () {
-        updateCheckInFlight = false;
-        if (isManual) {
-          throw new Error("update-check-failed");
-        }
-        return false;
+      return activeRegistration.waiting || activeRegistration.installing
+        ? inspectWorker()
+        : activeRegistration.update().then(inspectWorker);
+    });
+    var deadline = new Promise(function (resolve) {
+      timer = window.setTimeout(function () { resolve("timeout"); }, UPDATE_TIMEOUT);
+    });
+    updateCheckInFlight = Promise.race([check.catch(function () { return "error"; }), deadline])
+      .finally(function () {
+        clearTimer(timer);
+        updateCheckInFlight = null;
       });
+    return updateCheckInFlight;
+  }
+
+  function showRefreshFailure(status) {
+    showStatusMessage(status);
+    window.setTimeout(resetManualRefreshState, MANUAL_RESET_DELAY);
   }
 
   function refreshApplication() {
@@ -617,15 +618,10 @@
       return;
     }
 
-    checkRegistrationForUpdate(true).then(function (hasUpdate) {
-      if (hasUpdate) {
-        return;
-      }
-
-      reloadWithoutUpdate();
-    }).catch(function () {
-      showStatusMessage("unable");
-      window.setTimeout(resetManualRefreshState, MANUAL_RESET_DELAY);
+    return checkRegistrationForUpdate().then(function (result) {
+      if (result === "ready") activateWaitingWorker();
+      else if (result === "none") reloadWithoutUpdate();
+      else showRefreshFailure(result === "timeout" ? "timeout" : "unable");
     });
   }
 
@@ -646,7 +642,7 @@
         return;
       }
 
-      checkRegistrationForUpdate(false);
+      checkRegistrationForUpdate();
     }, 800);
   }
 
@@ -727,7 +723,7 @@
     handleUnsupported: handleUnsupported,
     refreshApplication: refreshApplication,
     checkForAppUpdate: function () {
-      return checkRegistrationForUpdate(false);
+      return checkRegistrationForUpdate().then(function (result) { return result === "ready"; });
     },
     showUpdateAvailable: showUpdateAvailable,
     hideUpdateAvailable: hideUpdateAvailable,

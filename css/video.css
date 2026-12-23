@@ -220,6 +220,10 @@ html[data-theme="dark"] .video-gallery::after {
     var(--bg-soft);
 }
 
+.video-card-thumb[hidden] {
+  display: none;
+}
+
 .video-card-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -4,6 +4,16 @@
   margin-top: 18px;
 }
 
+body:not([data-initial-content-applied]) .contact-socials-list:empty {
+  min-height: 137px;
+}
+
+@media (max-width: 900px) {
+  body:not([data-initial-content-applied]) .contact-socials-list:empty {
+    min-height: 188px;
+  }
+}
+
 body[data-page="contact"] .panel {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);

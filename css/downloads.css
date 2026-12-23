@@ -19,6 +19,12 @@
   white-space: nowrap;
 }
 
+@media (min-width: 901px) {
+  [aria-busy="true"] > .downloads-heading-bar {
+    min-height: 64px;
+  }
+}
+
 .downloads-heading-search {
   grid-area: search;
   display: flex;
@@ -616,6 +622,10 @@ html[data-theme="dark"] .download-row:focus-within .download-link-action {
 .downloads-groups {
   display: grid;
   gap: 20px;
+}
+
+[aria-busy="true"] > .downloads-groups {
+  min-height: calc(100vh - 280px);
 }
 
 .download-group {

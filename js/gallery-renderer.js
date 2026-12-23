@@ -23,22 +23,35 @@
     });
   }
 
-  function applyPortraitState(container) {
-    container.querySelectorAll("img").forEach((image) => {
-      const markOrientation = () => {
-        const isPortrait = image.naturalHeight > image.naturalWidth;
-        const galleryItem = image.closest(".gallery-item");
-        if (galleryItem) {
-          galleryItem.classList.toggle("is-portrait", isPortrait);
-        }
-      };
+  function appendGalleryPreview(button, image, columns) {
+    const preview = image.preview;
+    if (!preview) {
+      button.classList.add("gallery-item--placeholder");
+      button.textContent = image.alt || "";
+      return;
+    }
 
-      if (image.complete) {
-        markOrientation();
-      } else {
-        image.addEventListener("load", markOrientation, { once: true });
-      }
-    });
+    const picture = document.createElement("picture");
+    const source = document.createElement("source");
+    const img = document.createElement("img");
+    const portrait = preview.height > preview.width;
+    const scale = portrait ? 0.75 * preview.width / preview.height : 1;
+    const desktopWidth = Math.ceil((862 - (columns - 1) * 16) * scale / columns);
+    source.type = "image/webp";
+    source.sizes = `(max-width: 380px) calc((100vw - 56px) * ${scale}), ` +
+      `(max-width: 520px) calc((100vw - 72px) * ${scale / 2}), ` +
+      `(max-width: 900px) calc((100vw - 88px) * ${scale / 2}), ${desktopWidth}px`;
+    source.srcset = preview.webp;
+    img.alt = image.alt || "";
+    img.width = preview.width;
+    img.height = preview.height;
+    img.loading = "lazy";
+    img.decoding = "async";
+    picture.appendChild(source);
+    picture.appendChild(img);
+    setSafeUrlAttribute(img, "src", preview.fallback);
+    button.classList.toggle("is-portrait", portrait);
+    button.appendChild(picture);
   }
 
   function replaceElementChildren(element, node) {
@@ -82,11 +95,7 @@
         button.type = "button";
         button.dataset.galleryIndex = String(index);
 
-        const img = document.createElement("img");
-        setSafeUrlAttribute(img, "src", image.src);
-        img.alt = image.alt || "";
-        img.loading = "lazy";
-        button.appendChild(img);
+        appendGalleryPreview(button, image, columns);
 
         button.addEventListener("click", () => {
           if (lightbox) {
@@ -98,7 +107,6 @@
       });
 
       replaceElementChildren(element, fragment);
-      applyPortraitState(element);
     });
   }
 
@@ -111,7 +119,7 @@
     const lightbox = ensureLightbox(site);
     const showHero = () => {
       const heroItem = {
-        src: hero.currentSrc || hero.src || image.src,
+        src: hero.dataset.heroOriginal || image.src,
         alt: hero.alt || image.alt || ""
       };
       const galleryItems = activityLightboxState.items.filter((item) => !item || item.src !== heroItem.src);
@@ -132,12 +140,13 @@
       showHero();
     };
 
+    const original = hero.dataset.heroOriginal || image.src;
     activityLightboxState.items = [
       {
-        src: image.src,
+        src: original,
         alt: image.alt || ""
       },
-      ...activityLightboxState.items.filter((item) => !item || item.src !== image.src)
+      ...activityLightboxState.items.filter((item) => !item || item.src !== original)
     ];
 
     hero.classList.add("is-clickable");
@@ -215,7 +224,7 @@
     const hero = document.querySelector("[data-activity-hero-image]");
     const heroItem = hero
       ? {
-          src: hero.currentSrc || hero.src || "",
+          src: hero.dataset.heroOriginal || "",
           alt: hero.alt || ""
         }
       : null;
@@ -232,7 +241,6 @@
   }
 
   window.SiteGalleryRenderer = {
-    applyPortraitState,
     initActivityHeroLightbox,
     initHomeAboutLightbox,
     renderGallery,

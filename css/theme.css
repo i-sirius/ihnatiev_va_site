@@ -1,6 +1,7 @@
 @font-face {
   font-family: "Manrope";
-  src: url("../files/fonts/Manrope-wght.ttf") format("truetype");
+  src: url("../files/fonts/Manrope-wght.woff2") format("woff2"),
+       url("../files/fonts/Manrope-wght.ttf") format("truetype");
   font-display: swap;
   font-style: normal;
   font-weight: 200 800;
@@ -8,7 +9,8 @@
 
 @font-face {
   font-family: "Literata";
-  src: url("../files/fonts/Literata-opsz-wght.ttf") format("truetype");
+  src: url("../files/fonts/Literata-opsz-wght.woff2") format("woff2"),
+       url("../files/fonts/Literata-opsz-wght.ttf") format("truetype");
   font-display: swap;
   font-style: normal;
   font-weight: 200 900;

@@ -59,7 +59,12 @@
       <h2 data-activity-page-heading>Священнослужіння</h2>
       <div class="about-container">
         <div class="about-photo">
-          <img src="files/media/about-me-photo.jpg" alt="Фото" data-activity-hero-image />
+          <!-- activity-hero-preview -->
+          <picture data-activity-hero-preview="/files/media/activity3/hero.jpg">
+            <source type="image/webp" srcset="/files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-360.webp 360w, /files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-720.webp 720w" sizes="(max-width: 520px) calc(100vw - 54px), (max-width: 900px) calc(100vw - 70px), 233px" />
+            <img src="/files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-720.jpg" width="720" height="960" alt="Фото" fetchpriority="high" data-activity-hero-image />
+          </picture>
+          <!-- /activity-hero-preview -->
         </div>
         <div class="about-text" data-activity-paragraphs>
           <p>На цій сторінці зібрано матеріали, пов’язані з духовною діяльністю: проповіді, бесіди, відео та інші церковно-просвітницькі матеріали.</p>

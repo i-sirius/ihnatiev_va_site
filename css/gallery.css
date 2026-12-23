@@ -1,4 +1,4 @@
-﻿.gallery {
+.gallery {
   display: grid;
   grid-template-columns: repeat(var(--gallery-columns, 5), minmax(0, 1fr));
   gap: 16px;
@@ -28,6 +28,14 @@
   overflow: hidden;
   background: var(--bg-soft);
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.05);
+}
+
+.gallery-item picture {
+  display: block;
+}
+
+.gallery-item--placeholder {
+  aspect-ratio: 4 / 3;
 }
 
 .gallery-item img {

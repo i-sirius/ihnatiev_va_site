@@ -1,6 +1,6 @@
 (() => {
-  function fetchJson(url) {
-    return fetch(url).then((response) => {
+  function fetchJson(url, options) {
+    return fetch(url, options).then((response) => {
       if (!response.ok) {
         throw new Error(`Failed to load ${url}`);
       }
@@ -22,37 +22,37 @@
     return [];
   }
 
-  function filterAvailableImages(images) {
-    if (!Array.isArray(images) || !images.length) {
-      return Promise.resolve([]);
+  const activityPreviews = {};
+
+  function activityPhotoKey(src) {
+    try {
+      const url = new URL(src, window.location.href);
+      return url.origin === window.location.origin ? url.pathname : "";
+    } catch {
+      return "";
     }
+  }
 
-    return Promise.all(
-      images.map(
-        (image) =>
-          new Promise((resolve) => {
-            if (!image || !image.src) {
-              resolve(null);
-              return;
-            }
+  function loadActivityPreviews(id) {
+    if (!activityPreviews[id]) {
+      activityPreviews[id] = fetchJson(`files/media/previews/activity${id}.json`, { cache: "no-cache" })
+        .then((payload) => payload || {})
+        .catch(() => ({}))
+        .finally(() => { delete activityPreviews[id]; });
+    }
+    return activityPreviews[id];
+  }
 
-            const probe = new Image();
-            let settled = false;
-            const finish = (value) => {
-              if (settled) return;
-              settled = true;
-              window.clearTimeout(timeoutId);
-              probe.onload = null;
-              probe.onerror = null;
-              resolve(value);
-            };
-            const timeoutId = window.setTimeout(() => finish(null), 8000);
-            probe.onload = () => finish(image);
-            probe.onerror = () => finish(null);
-            probe.src = image.src;
-          })
-      )
-    ).then((resolvedImages) => resolvedImages.filter(Boolean));
+  function activityPreview(group, key) {
+    const preview = group && group[key];
+    const file = "\\/files\\/media\\/previews\\/activity[123]\\/[a-z0-9_-]+\\.";
+    const fallback = new RegExp("^" + file + "(?:jpg|png)$", "i");
+    const webp = new RegExp("^" + file + "webp [1-9]\\d*w$", "i");
+    return preview && Number.isInteger(preview.width) && preview.width > 0 &&
+      Number.isInteger(preview.height) && preview.height > 0 &&
+      typeof preview.fallback === "string" && fallback.test(preview.fallback) &&
+      typeof preview.webp === "string" && preview.webp.split(",").every((variant) => webp.test(variant.trim()))
+      ? preview : undefined;
   }
 
   function loadActivityGallery({
@@ -62,21 +62,24 @@
     setActivityLightboxGalleryItems = () => {},
     setActivityGalleryPromise = () => {}
   } = {}) {
-    const galleryPromise = fetchJson(`files/media/activity${id}/photos.json`)
-      .then((images) => {
-        const galleryImages = normalizeJsonList(images, ["images", "photos"]);
-        return filterAvailableImages(galleryImages).then((availableImages) => {
-          const locale = document.documentElement.lang;
-          const imageLabels = { uk: "Фото", en: "Photo", bg: "Снимка" };
-          const localized = availableImages.map((image, index) => ({
-            ...image,
-            alt: ({ bg: image.altBg, en: image.altEn }[locale]) || image.alt || image.altEn ||
-              (imageLabels[locale] || imageLabels.uk) + " " + (index + 1)
-          }));
-          setActivityLightboxGalleryItems(localized);
-          renderGallery(selector, localized);
-          return localized;
-        });
+    const galleryPromise = Promise.all([
+      fetchJson(`files/media/activity${id}/photos.json`, { cache: "no-cache" }),
+      loadActivityPreviews(id)
+    ])
+      .then(([images, previews]) => {
+        const galleryImages = normalizeJsonList(images, ["images", "photos"])
+          .filter((image) => image && image.src);
+        const locale = document.documentElement.lang;
+        const imageLabels = { uk: "Фото", en: "Photo", bg: "Снимка" };
+        const localized = galleryImages.map((image, index) => ({
+          ...image,
+          preview: activityPreview(previews.gallery, activityPhotoKey(image.src)),
+          alt: ({ bg: image.altBg, en: image.altEn }[locale]) || image.alt || image.altEn ||
+            (imageLabels[locale] || imageLabels.uk) + " " + (index + 1)
+        }));
+        setActivityLightboxGalleryItems(localized);
+        renderGallery(selector, localized);
+        return localized;
       })
       .catch(() => {
         setActivityLightboxGalleryItems([]);
@@ -118,7 +121,7 @@
       ? fetchJson(indexPath).catch(() => null)
       : Promise.resolve(null);
 
-    fetchJson(path)
+    return fetchJson(path)
       .then((groups) => {
         if (groups && typeof groups === "object" && !Array.isArray(groups)) {
           return searchIndexPromise.then((searchIndex) => {
@@ -396,7 +399,9 @@
 
   window.SiteContentLoader = {
     fetchJson,
-    filterAvailableImages,
+    activityPhotoKey,
+    activityPreview,
+    loadActivityPreviews,
     loadActivitiesContent,
     loadActivityGallery,
     loadDownloadsGroups,

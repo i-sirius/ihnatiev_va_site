@@ -1,0 +1,216 @@
+{
+  "gallery": {
+    "/files/media/activity3/activity3-photo1.jpg": {
+      "width": 1280,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo1-ee65b4779e75498f-tile-192.webp 192w, /files/media/previews/activity3/activity3-photo1-ee65b4779e75498f-tile-512.webp 512w, /files/media/previews/activity3/activity3-photo1-ee65b4779e75498f-tile-832.webp 832w",
+      "fallback": "/files/media/previews/activity3/activity3-photo1-ee65b4779e75498f-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo2.jpg": {
+      "width": 721,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo2-42e9ab6b1f3d9e9c-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo2-42e9ab6b1f3d9e9c-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo2-42e9ab6b1f3d9e9c-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo2-42e9ab6b1f3d9e9c-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo3.jpg": {
+      "width": 721,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo3-d71927f53154df69-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo3-d71927f53154df69-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo3-d71927f53154df69-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo3-d71927f53154df69-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo4.jpg": {
+      "width": 720,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo4-299789f9ac500a20-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo4-299789f9ac500a20-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo4-299789f9ac500a20-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo4-299789f9ac500a20-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo5.jpg": {
+      "width": 810,
+      "height": 1080,
+      "webp": "/files/media/previews/activity3/activity3-photo5-90a8514d929c4e76-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo5-90a8514d929c4e76-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo5-90a8514d929c4e76-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo5-90a8514d929c4e76-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo6.jpg": {
+      "width": 900,
+      "height": 1200,
+      "webp": "/files/media/previews/activity3/activity3-photo6-ab1736b9ab282f34-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo6-ab1736b9ab282f34-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo6-ab1736b9ab282f34-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo6-ab1736b9ab282f34-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo7.jpg": {
+      "width": 773,
+      "height": 1200,
+      "webp": "/files/media/previews/activity3/activity3-photo7-a5dd55ed739fca08-tile-93.webp 93w, /files/media/previews/activity3/activity3-photo7-a5dd55ed739fca08-tile-247.webp 247w, /files/media/previews/activity3/activity3-photo7-a5dd55ed739fca08-tile-402.webp 402w",
+      "fallback": "/files/media/previews/activity3/activity3-photo7-a5dd55ed739fca08-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo8.jpg": {
+      "width": 720,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo8-586e8e2988d8a17e-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo8-586e8e2988d8a17e-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo8-586e8e2988d8a17e-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo8-586e8e2988d8a17e-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo9.jpg": {
+      "width": 800,
+      "height": 600,
+      "webp": "/files/media/previews/activity3/activity3-photo9-05313725f4a63895-tile-192.webp 192w, /files/media/previews/activity3/activity3-photo9-05313725f4a63895-tile-512.webp 512w, /files/media/previews/activity3/activity3-photo9-05313725f4a63895-tile-800.webp 800w",
+      "fallback": "/files/media/previews/activity3/activity3-photo9-05313725f4a63895-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo10.jpg": {
+      "width": 810,
+      "height": 1080,
+      "webp": "/files/media/previews/activity3/activity3-photo10-1c4ba0a84be3dda5-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo10-1c4ba0a84be3dda5-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo10-1c4ba0a84be3dda5-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo10-1c4ba0a84be3dda5-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo11.jpg": {
+      "width": 800,
+      "height": 600,
+      "webp": "/files/media/previews/activity3/activity3-photo11-93c3b59c0753acd5-tile-192.webp 192w, /files/media/previews/activity3/activity3-photo11-93c3b59c0753acd5-tile-512.webp 512w, /files/media/previews/activity3/activity3-photo11-93c3b59c0753acd5-tile-800.webp 800w",
+      "fallback": "/files/media/previews/activity3/activity3-photo11-93c3b59c0753acd5-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo12.jpg": {
+      "width": 810,
+      "height": 1080,
+      "webp": "/files/media/previews/activity3/activity3-photo12-0ac2bc72fc3470a7-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo12-0ac2bc72fc3470a7-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo12-0ac2bc72fc3470a7-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo12-0ac2bc72fc3470a7-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo13.jpg": {
+      "width": 721,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo13-523f9a2d6ae85270-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo13-523f9a2d6ae85270-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo13-523f9a2d6ae85270-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo13-523f9a2d6ae85270-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo14.jpg": {
+      "width": 752,
+      "height": 1008,
+      "webp": "/files/media/previews/activity3/activity3-photo14-b513a3a8ae6df925-tile-107.webp 107w, /files/media/previews/activity3/activity3-photo14-b513a3a8ae6df925-tile-286.webp 286w, /files/media/previews/activity3/activity3-photo14-b513a3a8ae6df925-tile-466.webp 466w",
+      "fallback": "/files/media/previews/activity3/activity3-photo14-b513a3a8ae6df925-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo15.jpg": {
+      "width": 664,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo15-214deff6851126b1-tile-100.webp 100w, /files/media/previews/activity3/activity3-photo15-214deff6851126b1-tile-266.webp 266w, /files/media/previews/activity3/activity3-photo15-214deff6851126b1-tile-432.webp 432w",
+      "fallback": "/files/media/previews/activity3/activity3-photo15-214deff6851126b1-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo16.jpg": {
+      "width": 581,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo16-41d32ef59d8b6b65-tile-87.webp 87w, /files/media/previews/activity3/activity3-photo16-41d32ef59d8b6b65-tile-232.webp 232w, /files/media/previews/activity3/activity3-photo16-41d32ef59d8b6b65-tile-378.webp 378w",
+      "fallback": "/files/media/previews/activity3/activity3-photo16-41d32ef59d8b6b65-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo17.jpg": {
+      "width": 605,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo17-ae1f88eee1edca14-tile-91.webp 91w, /files/media/previews/activity3/activity3-photo17-ae1f88eee1edca14-tile-242.webp 242w, /files/media/previews/activity3/activity3-photo17-ae1f88eee1edca14-tile-393.webp 393w",
+      "fallback": "/files/media/previews/activity3/activity3-photo17-ae1f88eee1edca14-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo18.jpg": {
+      "width": 546,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo18-e3cda81871440f2b-tile-82.webp 82w, /files/media/previews/activity3/activity3-photo18-e3cda81871440f2b-tile-218.webp 218w, /files/media/previews/activity3/activity3-photo18-e3cda81871440f2b-tile-355.webp 355w",
+      "fallback": "/files/media/previews/activity3/activity3-photo18-e3cda81871440f2b-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo19.jpg": {
+      "width": 719,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo19-a1de5e83b9fb3311-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo19-a1de5e83b9fb3311-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo19-a1de5e83b9fb3311-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo19-a1de5e83b9fb3311-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo20.jpg": {
+      "width": 721,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo20-f11daefcad1c2b1f-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo20-f11daefcad1c2b1f-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo20-f11daefcad1c2b1f-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo20-f11daefcad1c2b1f-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo21.jpg": {
+      "width": 721,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo21-e953d3fc068c9339-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo21-e953d3fc068c9339-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo21-e953d3fc068c9339-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo21-e953d3fc068c9339-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo22.jpg": {
+      "width": 713,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo22-98ca28a000a1e377-tile-107.webp 107w, /files/media/previews/activity3/activity3-photo22-98ca28a000a1e377-tile-285.webp 285w, /files/media/previews/activity3/activity3-photo22-98ca28a000a1e377-tile-463.webp 463w",
+      "fallback": "/files/media/previews/activity3/activity3-photo22-98ca28a000a1e377-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo23.jpg": {
+      "width": 576,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo23-232e05127374c165-tile-65.webp 65w, /files/media/previews/activity3/activity3-photo23-232e05127374c165-tile-173.webp 173w, /files/media/previews/activity3/activity3-photo23-232e05127374c165-tile-281.webp 281w",
+      "fallback": "/files/media/previews/activity3/activity3-photo23-232e05127374c165-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo24.jpg": {
+      "width": 960,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo24-3112f41077721c63-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo24-3112f41077721c63-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo24-3112f41077721c63-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo24-3112f41077721c63-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo25.jpg": {
+      "width": 960,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo25-3fa2f12e556c2ddb-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo25-3fa2f12e556c2ddb-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo25-3fa2f12e556c2ddb-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo25-3fa2f12e556c2ddb-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo26.jpg": {
+      "width": 960,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo26-51bbb11b9f7920ef-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo26-51bbb11b9f7920ef-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo26-51bbb11b9f7920ef-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo26-51bbb11b9f7920ef-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo27.jpg": {
+      "width": 651,
+      "height": 1156,
+      "webp": "/files/media/previews/activity3/activity3-photo27-a5b5977f51664a29-tile-81.webp 81w, /files/media/previews/activity3/activity3-photo27-a5b5977f51664a29-tile-216.webp 216w, /files/media/previews/activity3/activity3-photo27-a5b5977f51664a29-tile-351.webp 351w",
+      "fallback": "/files/media/previews/activity3/activity3-photo27-a5b5977f51664a29-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo28.jpg": {
+      "width": 591,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo28-5d0ceab9e53db4be-tile-66.webp 66w, /files/media/previews/activity3/activity3-photo28-5d0ceab9e53db4be-tile-177.webp 177w, /files/media/previews/activity3/activity3-photo28-5d0ceab9e53db4be-tile-288.webp 288w",
+      "fallback": "/files/media/previews/activity3/activity3-photo28-5d0ceab9e53db4be-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo29.jpg": {
+      "width": 720,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo29-d7c2af553e39e3f3-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo29-d7c2af553e39e3f3-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo29-d7c2af553e39e3f3-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo29-d7c2af553e39e3f3-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo30.jpg": {
+      "width": 667,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/activity3-photo30-a7204f581d38a88a-tile-100.webp 100w, /files/media/previews/activity3/activity3-photo30-a7204f581d38a88a-tile-267.webp 267w, /files/media/previews/activity3/activity3-photo30-a7204f581d38a88a-tile-434.webp 434w",
+      "fallback": "/files/media/previews/activity3/activity3-photo30-a7204f581d38a88a-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo31.jpg": {
+      "width": 960,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo31-cc834514d00358e1-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo31-cc834514d00358e1-tile-288.webp 288w, /files/media/previews/activity3/activity3-photo31-cc834514d00358e1-tile-468.webp 468w",
+      "fallback": "/files/media/previews/activity3/activity3-photo31-cc834514d00358e1-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo32.jpg": {
+      "width": 964,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo32-5ace3a1f3107b7aa-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo32-5ace3a1f3107b7aa-tile-289.webp 289w, /files/media/previews/activity3/activity3-photo32-5ace3a1f3107b7aa-tile-470.webp 470w",
+      "fallback": "/files/media/previews/activity3/activity3-photo32-5ace3a1f3107b7aa-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo33.jpg": {
+      "width": 964,
+      "height": 1280,
+      "webp": "/files/media/previews/activity3/activity3-photo33-98f398b6d1dd1e1e-tile-108.webp 108w, /files/media/previews/activity3/activity3-photo33-98f398b6d1dd1e1e-tile-289.webp 289w, /files/media/previews/activity3/activity3-photo33-98f398b6d1dd1e1e-tile-470.webp 470w",
+      "fallback": "/files/media/previews/activity3/activity3-photo33-98f398b6d1dd1e1e-tile-512.jpg"
+    },
+    "/files/media/activity3/activity3-photo100.jpg": {
+      "width": 600,
+      "height": 900,
+      "webp": "/files/media/previews/activity3/activity3-photo100-8ff4ebc0b5aee8f0-tile-96.webp 96w, /files/media/previews/activity3/activity3-photo100-8ff4ebc0b5aee8f0-tile-256.webp 256w, /files/media/previews/activity3/activity3-photo100-8ff4ebc0b5aee8f0-tile-416.webp 416w",
+      "fallback": "/files/media/previews/activity3/activity3-photo100-8ff4ebc0b5aee8f0-tile-512.jpg"
+    }
+  },
+  "heroes": {
+    "/files/media/activity3/hero.jpg": {
+      "width": 720,
+      "height": 960,
+      "webp": "/files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-360.webp 360w, /files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-720.webp 720w",
+      "fallback": "/files/media/previews/activity3/hero-ad4eb4e42f6ad960-hero-720.jpg"
+    }
+  }
+}

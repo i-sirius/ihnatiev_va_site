@@ -4,10 +4,60 @@
   align-items: flex-start;
 }
 
+/* Reserve space for the localized overview that follows the HTML fallback. */
+body:not([data-initial-content-applied]) main > .about {
+  min-height: min(720px, calc(100vh - 250px));
+}
+
+@media (max-width: 900px) {
+  body:not([data-initial-content-applied]) main > .about {
+    min-height: min(920px, calc(100vh - 85px));
+  }
+
+  body[data-activity-id="1"]:not([data-initial-content-applied]) .about-photo {
+    padding-bottom: 88px;
+  }
+
+  body[data-activity-id="3"]:not([data-initial-content-applied]) .about-photo {
+    padding-bottom: 75px;
+  }
+}
+
 .about-photo {
   width: 240px;
   width: clamp(220px, 27%, 270px);
   flex-shrink: 0;
+}
+
+.about-photo picture {
+  display: block;
+}
+
+@media (min-width: 980px) {
+  /* Keep the publications panel aligned with the research portrait while
+     the lead paragraphs settle into their full-width Ukrainian layout. */
+  html[lang="uk"] body[data-activity-id="1"][data-initial-content-applied] [data-activity-paragraphs] > p:nth-child(1) {
+    min-height: 7.04em;
+  }
+
+  html[lang="uk"] body[data-activity-id="1"][data-initial-content-applied] [data-activity-paragraphs] > p:nth-child(2) {
+    min-height: 5.28em;
+  }
+
+  html[lang="uk"] body[data-activity-id="1"][data-initial-content-applied] [data-activity-paragraphs] > p:nth-child(4) {
+    min-height: 3.52em;
+  }
+
+  /* Reserve the settled lines before the last education entry so that both
+     that entry and the gallery below remain in place on the first render. */
+  .activity-education-intro {
+    display: block;
+    min-height: 22.88em;
+  }
+
+  .activity-education-intro + br {
+    display: none;
+  }
 }
 
 .about-photo img {

@@ -4,8 +4,8 @@ const SITE = {
     ownerName: "Sirius",
     authorRealName: "Віталій Ігнатьєв",
     siteDeveloperName: "Sirius",
-    buildVersion: "0.7.85e",
-    buildDate: "211226",
+    buildVersion: "0.8.0",
+    buildDate: "231226",
     year: "2026",
     homeTitle: "Ігнатьєв Віталій",
     homeSubtitle: "філософ, викладач, священнослужитель",
@@ -396,6 +396,7 @@ const SITE = {
   },
 
   youtubeChannelId: "UC2VL7PQ9FWDonb6O56dTUng",
+  youtubeSnapshotUrl: "https://iva-youtube-rss-pilot.iva-rss-pilot-e144.workers.dev/snapshot.json",
   youtubeFallbackVideos: [
     {
       title: {

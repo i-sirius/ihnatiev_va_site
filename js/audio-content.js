@@ -4,6 +4,8 @@
   const AUDIO_CATEGORY = "sermons";
   const UI_TEXT = {
     uk: {
+      play: "Відтворити",
+      retry: "Не вдалося відтворити. Спробувати ще раз",
       empty: "Аудіозаписи проповідей буде додано після перевірки формату.",
       audioLabelPrefix: "Аудіозапис",
       fallbackTitle: "Аудіозапис проповіді",
@@ -12,11 +14,15 @@
       unsupported: "Ваш браузер не підтримує аудіопрогравач."
     },
     bg: {
+      play: "Пусни",
+      retry: "Записът не може да се възпроизведе. Опитайте отново",
       empty: "В момента няма достъпни аудиозаписи на проповеди.", audioLabelPrefix: "Аудиозапис",
       fallbackTitle: "Аудиозапис на проповед", text: "Текст", transcript: "Стенограма",
       unsupported: "Вашият браузър не поддържа възпроизвеждане на аудио."
     },
     en: {
+      play: "Play",
+      retry: "Playback failed. Try again",
       empty: "Sermon audio recordings. Materials will be added gradually.",
       audioLabelPrefix: "Audio recording",
       fallbackTitle: "Sermon audio recording",
@@ -236,6 +242,56 @@
     return id ? "audio-" + id : "";
   }
 
+  function labelStartButton(button, title) {
+    var label = getUiText(button.classList.contains("is-retry") ? "retry" : "play") + ": " + title;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+
+  function createAudioPlayer(item, audio, title) {
+    var player = document.createElement("div");
+    var source = document.createElement("source");
+    var start = document.createElement("button");
+
+    player.className = "audio-card-player";
+    start.className = "audio-card-start";
+    start.type = "button";
+    labelStartButton(start, title);
+    source.type = item.type || getAudioType(item.src);
+    player.appendChild(start);
+    player.appendChild(audio);
+
+    function offerRetry() {
+      if (!start.hidden) return;
+      var hadFocus = document.activeElement === audio;
+      start.classList.add("is-retry");
+      labelStartButton(start, player.parentNode.querySelector(".audio-card-title").textContent);
+      start.hidden = false;
+      source.remove();
+      audio.load();
+      if (hadFocus) start.focus();
+    }
+
+    source.addEventListener("error", offerRetry);
+    audio.addEventListener("error", offerRetry);
+    start.addEventListener("click", function () {
+      var hadFocus = document.activeElement === start;
+      start.hidden = true;
+      source.src = item.src.trim();
+      audio.appendChild(source);
+      // Start within this gesture so Safari can authorize audible playback.
+      audio.load();
+      var playback = audio.play();
+      if (hadFocus) audio.focus();
+      if (playback) {
+        playback.catch(function (error) {
+          if (error.name !== "AbortError") offerRetry();
+        });
+      }
+    });
+    return player;
+  }
+
   function createAudioCard(item) {
     var card = document.createElement("article");
     var cardId = getAudioCardId(item);
@@ -244,7 +300,6 @@
     var title = createTextElement("h3", localizedTitle, "audio-card-title");
     var meta = createMeta(item);
     var audio = document.createElement("audio");
-    var source = document.createElement("source");
     var actions = document.createElement("div");
     var textLink = createActionLink(item.textUrl, getUiText("text"));
     var transcriptLink = createActionLink(item.transcriptUrl, getUiText("transcript"));
@@ -268,14 +323,11 @@
     }
 
     audio.controls = true;
-    audio.preload = "metadata";
+    audio.preload = "none";
     audio.lang = locale;
     audio.setAttribute("aria-label", getUiText("audioLabelPrefix") + ": " + localizedTitle);
-    source.src = item.src.trim();
-    source.type = item.type || getAudioType(item.src);
-    audio.appendChild(source);
     audio.appendChild(document.createTextNode(getUiText("unsupported")));
-    card.appendChild(audio);
+    card.appendChild(createAudioPlayer(item, audio, localizedTitle));
 
     actions.className = "audio-card-actions";
     if (textLink) {
@@ -381,6 +433,7 @@
         card.querySelector(".audio-card-title").textContent = title;
         audio.lang = getLocale();
         audio.setAttribute("aria-label", getUiText("audioLabelPrefix") + ": " + title);
+        labelStartButton(card.querySelector(".audio-card-start"), title);
         Array.from(audio.childNodes).forEach(function (node) {
           if (node.nodeType === 3) node.textContent = getUiText("unsupported");
         });
@@ -389,7 +442,7 @@
         if (description) {
           if (!paragraph) {
             paragraph = createTextElement("p", "", "audio-card-description");
-            card.insertBefore(paragraph, audio);
+            card.insertBefore(paragraph, audio.parentNode);
           }
           paragraph.textContent = description;
         } else if (paragraph) {

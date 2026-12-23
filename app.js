@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+﻿(() => {
   const pageType = document.body.dataset.page;
   const activityId = document.body.dataset.activityId;
   const legacyDebugEnabled = /(?:^|[?&])debug=legacy(?:[=&]|$)/.test(window.location.search);
@@ -13,7 +13,7 @@
     }
   }
 
-  logLegacyStep("app DOMContentLoaded");
+  logLegacyStep("app bootstrap");
 
   if (typeof SITE === "undefined") {
     logLegacyStep("config.js did not expose SITE; content bootstrap stopped");
@@ -179,6 +179,11 @@
   }
 
   function loadDownloadsGroups(path, selector, fallbackGroups = null, indexPath = "") {
+    const groups = document.querySelector(selector);
+    const panel = groups && groups.closest("[aria-busy]");
+    const finish = () => {
+      if (panel) panel.removeAttribute("aria-busy");
+    };
     if (window.SiteContentLoader) {
       window.SiteContentLoader.loadDownloadsGroups({
         path,
@@ -186,7 +191,9 @@
         selector,
         fallbackGroups,
         renderDownloadsGroups
-      });
+      }).then(finish, finish);
+    } else {
+      finish();
     }
   }
 
@@ -626,6 +633,9 @@
         if (appUpdate && typeof appUpdate.handleRegistration === "function") {
           appUpdate.handleRegistration(registration);
         }
+        if (navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "PWA_CLIENT_READY" });
+        }
       }).catch(function () {
         // Ignore registration failures on unsupported hosting modes.
       });
@@ -731,19 +741,16 @@
       return;
     }
 
+    if (pageType === "contact" && SITE.ui && SITE.ui.contact && SITE.ui.contact.intro) {
+      SITE.contact.intro = SITE.ui.contact.intro;
+    }
     document.body.dataset.initialContentApplied = "true";
     applyAllContent();
     document.dispatchEvent(new CustomEvent("site:content-ready"));
   }
 
   if (window.SiteMenuLoader) {
-    window.SiteMenuLoader.load({
-      onComplete: () => {
-        logLegacyStep("menu HTML loaded");
-        runInitialContent();
-      }
-    });
-  } else {
-    runInitialContent();
+    window.SiteMenuLoader.init();
   }
-});
+  runInitialContent();
+})();
