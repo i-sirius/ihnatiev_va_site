@@ -51,6 +51,15 @@
     height: auto;
   }
 
+  body[data-page="home"] .about-photo {
+    max-width: 252px;
+    margin: 0 auto;
+  }
+
+  body[data-page="home"] .about-photo img {
+    max-height: none;
+  }
+
   .about-text {
     font-size: 0.98rem;
     line-height: 1.58;
@@ -278,6 +287,36 @@
     margin-top: 8px;
     font-size: 0.82rem;
     line-height: 1.35;
+  }
+}
+
+@media (min-width: 750px) and (max-width: 900px) {
+  body[data-page="home"] .activity-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-wrap: break-word;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1024px) and (orientation: portrait) {
+  body[data-page="home"] .about-container {
+    display: block;
+  }
+
+  body[data-page="home"] .about-container::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+
+  body[data-page="home"] .about-photo {
+    float: left;
+    width: 34%;
+    max-width: 270px;
+    margin: 0 24px 12px 0;
+  }
+
+  body[data-page="home"] .about-photo img {
+    max-height: none;
   }
 }
 

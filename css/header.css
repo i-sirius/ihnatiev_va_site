@@ -1479,40 +1479,44 @@ html[data-theme="dark"] .theme-toggle-track {
   .mobile-nav-host nav {
     --mobile-current-bg: var(--primary-dark);
     --mobile-current-text: var(--panel-bg);
+    --mobile-nav-glass: rgba(252, 251, 248, 0.89);
     position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: 8px;
-    left: calc(10px + env(safe-area-inset-left));
-    right: calc(10px + env(safe-area-inset-right));
-    bottom: calc(8px + env(safe-area-inset-bottom));
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 35;
     display: flex;
     align-items: center;
     width: auto;
     min-height: 52px;
+    min-height: calc(52px + env(safe-area-inset-bottom, 0px));
     padding: 3px 4px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    padding-right: calc(4px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(4px + env(safe-area-inset-left, 0px));
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
     background: var(--panel-bg);
-    background: linear-gradient(155deg, #fcfaf5, #eeeee6);
     color: var(--text);
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.88), 0 2px 5px rgba(40, 34, 28, 0.07);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
 
   html[data-theme="dark"] .mobile-nav-host nav {
     --mobile-current-bg: #4a6b60;
     --mobile-current-text: var(--button-text);
-    background: linear-gradient(155deg, #354441, #293433);
-    box-shadow: inset 0 1px rgba(220, 238, 229, 0.12), 0 2px 5px rgba(0, 0, 0, 0.18);
+    --mobile-nav-glass: rgba(41, 49, 48, 0.89);
+  }
+
+  @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+    html:not(.no-modern-effects):not([data-theme="accessible"]) .mobile-nav-host nav {
+      background: var(--mobile-nav-glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
   }
 
   .mobile-nav-host nav::-webkit-scrollbar {
@@ -1567,7 +1571,6 @@ html[data-theme="dark"] .theme-toggle-track {
 
   html[data-theme="accessible"] .mobile-nav-host nav {
     --mobile-current-bg: var(--text);
-    box-shadow: none;
   }
 
   html[data-theme="accessible"] .mobile-nav-host nav a[aria-current="page"] .menu-label-short {

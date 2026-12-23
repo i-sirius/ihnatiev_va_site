@@ -1,4 +1,4 @@
-const CACHE_NAME = "ihnatiev-site-v0.8.0.231226";
+const CACHE_NAME = "ihnatiev-site-v0.8.0a.231226";
 // Keep production's runtime entries in place, including offline data and PDFs.
 const RUNTIME_CACHE_NAME = "ihnatiev-site-v0.7.85e.211226";
 const SHELL_CACHE_PREFIX = "ihnatiev-site-shell:";
@@ -101,11 +101,11 @@ const SHELL_HASHES = {
   "./css/contact.css": "453d4e3bb84fe1863a8ed7848b464dc62fee383407465aefb8c57c12395bd01e",
   "./css/app-update.css": "323c52da766c7446d1a54d5523ae62abd1c6370a1209356f9716968f1078475a",
   "./css/effects.css": "1555325414f6089e730706069e76c953ead59aadb7395d5ec6bf612c7a4f481e",
-  "./css/header.css": "126d26d72d3efa7995b393036cc2b57e02289d37059f6710dc90c53d3f47b4c3",
-  "./css/accessibility.css": "39935d77b803a35bdcf886f7d52e50346b0ca5da1178f068f46984ad136d7e42",
-  "./css/responsive.css": "aa664c4c4209bcf9264831bc5f6ca10a87d19ecb6eafca806b5369cf1a4893cb",
+  "./css/header.css": "7d325b76654842141113f6433b297597fb808891f8881406c92255c0856a5bb4",
+  "./css/accessibility.css": "34b6d8120a82fd28852d5d1c1c5a514bd26da8a56b96ebc22da1edde028a5554",
+  "./css/responsive.css": "5b207a2633d363e65c0446e6ab614a0176992707754151f06e2a6b3261d3f659",
   "./css/styles.css": "ec9fbfc53629216f3fb3fbf8aa8fea21fe5a0706424db443ca13b27670c1d499",
-  "./config.js": "9239abb2081c41566af70a5ad44a0c91d1d39a12ead1b561615a97a8eabcb690",
+  "./config.js": "7259e309d913590f7ebd42b7d58bf1ae026a3467be0c8079d2db18b10b71ad1c",
   "./js/preferences.js": "c336908850107f6c8fafd6c0045bae64b86a9efad3ff2302e56e44d20c969160",
   "./js/site-utils.js": "191db4246a9bd1cd5c237d6a46be284fa1b146b9a551515fa65c02cd7bb66652",
   "./js/gallery-lightbox.js": "8123f41b7d272f4094bfa5af94fb3c34b5a50b45f78b58352c56eed732bc1cd2",

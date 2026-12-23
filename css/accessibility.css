@@ -328,6 +328,8 @@ html[data-theme="accessible"] .document-lightbox-frame-container {
 /* Мобільна навігація: видалення скла */
 html[data-theme="accessible"] .mobile-nav-host nav {
   background: #ffffff !important;
+  border: 0 !important;
+  border-top: 1px solid #000000 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
