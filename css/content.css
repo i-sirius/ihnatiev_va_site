@@ -33,7 +33,7 @@ body:not([data-initial-content-applied]) main > .about {
   display: block;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 1025px), (min-width: 980px) and (orientation: landscape) {
   /* Keep the publications panel aligned with the research portrait while
      the lead paragraphs settle into their full-width Ukrainian layout. */
   html[lang="uk"] body[data-activity-id="1"][data-initial-content-applied] [data-activity-paragraphs] > p:nth-child(1) {

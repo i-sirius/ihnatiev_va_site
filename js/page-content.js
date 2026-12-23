@@ -457,6 +457,11 @@
 
     document.querySelectorAll(selector).forEach((element) => {
       const nodes = paragraphs.map(createParagraphNode).filter(Boolean);
+      const links = element.querySelector(".about-photo-links");
+      if (links) {
+        const publications = nodes.findIndex((node) => node.classList.contains("about-details-publications"));
+        nodes.splice(publications < 0 ? nodes.length : publications, 0, links);
+      }
       replaceElementChildren(element, nodes);
     });
   }
@@ -664,6 +669,20 @@
     });
   }
 
+  let researchLinksQuery;
+
+  function placeResearchLinks() {
+    const overview = document.querySelector('body[data-activity-id="1"] .about-container');
+    const links = overview && overview.querySelector(".about-photo-links");
+    if (!links) return;
+    const text = overview.querySelector("[data-activity-paragraphs]");
+    if (researchLinksQuery.matches && text) {
+      text.insertBefore(links, text.querySelector(".about-details-publications"));
+    } else {
+      overview.querySelector(".about-photo").appendChild(links);
+    }
+  }
+
   function renderActivityResearchLinks({
     activity,
     activityId,
@@ -681,7 +700,7 @@
       return;
     }
 
-    const previousLinks = aboutPhoto.querySelector(".about-photo-links");
+    const previousLinks = aboutPhoto.parentElement.querySelector(".about-photo-links");
     if (previousLinks) {
       previousLinks.remove();
     }
@@ -717,6 +736,17 @@
     });
 
     aboutPhoto.appendChild(linksWrap);
+    if (activityId === "1") {
+      if (!researchLinksQuery) {
+        researchLinksQuery = window.matchMedia("(min-width: 700px) and (max-width: 1024px) and (orientation: portrait)");
+        if (researchLinksQuery.addEventListener) {
+          researchLinksQuery.addEventListener("change", placeResearchLinks);
+        } else {
+          researchLinksQuery.addListener(placeResearchLinks);
+        }
+      }
+      placeResearchLinks();
+    }
   }
 
   function applyGlobalContent({

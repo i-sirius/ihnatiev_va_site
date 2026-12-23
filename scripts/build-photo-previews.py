@@ -14,7 +14,7 @@ from PIL import Image, ImageCms, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "files/media"
 OUTPUT = MEDIA / "previews"
-HERO_SIZES = "(max-width: 520px) calc(100vw - 54px), (max-width: 900px) calc(100vw - 70px), 233px"
+HERO_SIZES = "(max-width: 900px) 270px, (max-width: 1024px) and (orientation: portrait) 270px, 233px"
 BEGIN = "          <!-- activity-hero-preview -->"
 END = "          <!-- /activity-hero-preview -->"
 GENERATED = re.compile(r"[A-Za-z0-9_-]+-(?:[a-f0-9]{10}|[a-f0-9]{16})-(?:hero|tile)-\d+\.(?:jpg|png|webp)")

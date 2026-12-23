@@ -60,6 +60,15 @@
     max-height: none;
   }
 
+  body[data-page="activity"] .about-photo picture {
+    max-width: 270px;
+    margin: 0 auto;
+  }
+
+  body[data-page="activity"] .about-photo img {
+    max-height: none;
+  }
+
   .about-text {
     font-size: 0.98rem;
     line-height: 1.58;
@@ -298,25 +307,94 @@
 }
 
 @media (min-width: 700px) and (max-width: 1024px) and (orientation: portrait) {
-  body[data-page="home"] .about-container {
+  body[data-activity-id]:not([data-initial-content-applied]) main > .about {
+    min-height: calc(1000px - 40vw);
+  }
+
+  body[data-activity-id="3"]:not([data-initial-content-applied]) main > .about {
+    min-height: calc(1060px - 40vw);
+  }
+
+  body[data-activity-id]:not([data-initial-content-applied]) .about-container > .about-photo {
+    padding-bottom: 0;
+  }
+
+  /* Allow room for the first video row and file list while their data loads.
+     The gallery heading and privacy link otherwise move when the lists fill. */
+  [data-activity-videos],
+  [data-activity-files] {
+    min-height: 390px;
+  }
+
+  [data-audio-list],
+  [data-activity-gallery] {
+    min-height: 240px;
+  }
+
+  .about-container {
     display: block;
   }
 
-  body[data-page="home"] .about-container::after {
+  .about-container::after {
     content: "";
     display: table;
     clear: both;
   }
 
-  body[data-page="home"] .about-photo {
+  body .about-container > .about-photo {
     float: left;
     width: 34%;
     max-width: 270px;
     margin: 0 24px 12px 0;
   }
 
-  body[data-page="home"] .about-photo img {
+  .about-container > .about-photo img {
     max-height: none;
+  }
+
+  body[data-activity-id] .about-text > details,
+  body[data-activity-id="1"] .about-text > .about-photo-links {
+    clear: both;
+  }
+
+  body[data-activity-id="1"] .about-text > .about-photo-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 14px;
+  }
+
+  body[data-activity-id="1"] .about-text .about-photo-link {
+    padding: 10px 8px;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.85rem;
+  }
+
+  body[data-activity-id="1"] .about-text .about-photo-link-icon {
+    position: static;
+    margin: 0;
+    transform: none;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1024px) and (orientation: portrait) {
+  /* Match the settled header height on the wider portrait layout. */
+  html:not(.no-modern-effects):not([data-theme="accessible"]) body[data-activity-id] .site-header:not([data-header-enhanced]) {
+    min-height: 173px;
+  }
+
+  /* The research introduction wraps onto more lines in the accessible theme. */
+  html[lang="uk"][data-theme="accessible"] body[data-activity-id="1"]:not([data-initial-content-applied]) main > .about {
+    min-height: calc(1150px - 40vw);
+  }
+
+  /* Keep the video panel in place when the English publications summary shortens. */
+  html[lang="en"]:not([data-theme="accessible"]) body[data-activity-id="1"] main > .about {
+    min-height: calc(1095px - 40vw);
+  }
+
+  /* The first sermon and its controls extend farther into taller viewports. */
+  [data-audio-list] {
+    min-height: 285px;
   }
 }
 
