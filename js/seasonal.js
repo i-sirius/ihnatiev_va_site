@@ -38,11 +38,10 @@
     const month = now.getMonth();
     const day = now.getDate();
     const winter = (month === 11 && day >= 24) || (month === 0 && day <= 14);
-    const newYear = (month === 11 && day >= 30) || (month === 0 && day <= 2);
     const enabled = preferences.seasonalEnabled() && root.dataset.theme !== "accessible" &&
       !root.classList.contains("legacy-browser");
     const showSnow = enabled && winter && !motion.matches;
-    const showLights = enabled && newYear;
+    const showLights = enabled && winter;
 
     if (showSnow && !snow && !document.hidden) snow = makeSnow();
     if (!showSnow && snow) {

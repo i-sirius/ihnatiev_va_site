@@ -18,6 +18,22 @@
   animation: seasonal-fall var(--flake-duration) linear var(--flake-delay) infinite;
 }
 
+/* Keep cool-toned flakes visible over light panels, below the header. */
+html[data-theme="light"] .seasonal-snow {
+  z-index: 3;
+}
+
+html[data-theme="light"] .seasonal-snow span {
+  background: rgba(145, 170, 185, var(--flake-alpha, 0.45));
+  box-shadow: none;
+}
+
+/* The existing five-size sequence is 1, 3, 5, 2, 4 px. */
+.seasonal-snow span:nth-child(5n + 2) { --flake-alpha: 0.60; }
+.seasonal-snow span:nth-child(5n + 3) { --flake-alpha: 0.75; }
+.seasonal-snow span:nth-child(5n + 4) { --flake-alpha: 0.52; }
+.seasonal-snow span:nth-child(5n + 5) { --flake-alpha: 0.68; }
+
 html[data-theme="dark"] .seasonal-snow span {
   background: rgba(224, 240, 255, 0.6);
   box-shadow: 0 0 4px rgba(201, 228, 255, 0.22);
