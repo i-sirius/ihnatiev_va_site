@@ -1,4 +1,4 @@
-const CACHE_NAME = "ihnatiev-site-v0.8.0c.261226";
+const CACHE_NAME = "ihnatiev-site-v0.8.0d.261226";
 // Keep production's runtime entries in place, including offline data and PDFs.
 const RUNTIME_CACHE_NAME = "ihnatiev-site-v0.7.85e.211226";
 const SHELL_CACHE_PREFIX = "ihnatiev-site-shell:";
@@ -30,8 +30,10 @@ const APP_SHELL = [
   "./css/accessibility.css",
   "./css/responsive.css",
   "./css/styles.css",
+  "./css/seasonal.css",
   "./config.js",
   "./js/preferences.js",
+  "./js/seasonal.js",
   "./files/content/home.json",
   "./files/content/activities.json",
   "./files/content/pages.json",
@@ -78,13 +80,13 @@ const APP_SHELL = [
 
 // Release hashes cover immutable app-shell files. CMS content can change independently.
 const SHELL_HASHES = {
-  "./index.html": "ceceb3a2989e7d4ac5738ac7a7ee384e753101815cb7ac22d33a525fe75f1745",
-  "./activity1.html": "b51fdbce0bc9bdd58eefc30582fee2db7bcc757bdec680516bb1ca55c6aa77e1",
-  "./activity2.html": "c7d842c32368543aea7bc206c00697c8bbb5250871e5ab21c46c9ecc4cd7a664",
-  "./activity3.html": "923fa634b3cc526e9435dce5e6c73ef79c01452638b85a6b2e185713378cdbf0",
-  "./downloads.html": "c51c4c509e2c73c43bc2dbcaa5d52500a7e59e2d9a6b9345de9b18817bf38a85",
-  "./search.html": "948ead2da3464f20fae35b329eacf3a3a444705e30e8b7bd462c6f04942e267a",
-  "./contact.html": "6d008184d070ae88c573a39c881c43b7798eef01485a4d392d5ed54fdcb6002d",
+  "./index.html": "2ebd6fcba0d6fde160bd5064eb268b6e9b630f617b389a48c76ea882822e6843",
+  "./activity1.html": "7273926a51e9cd57d1927591bb38d103e654abdff68d95f302161d382aa43eea",
+  "./activity2.html": "4611f3341739f0bd1db4506e4615d8ca07b24cb05eba00b4aabecea592aa2bd5",
+  "./activity3.html": "1f63825f235be18d9ff68bae785a293935958bc55774366156b75ff61021bb78",
+  "./downloads.html": "bd68f3553022ffc36edc953f6f46fa305236f2d2ed66facd32edd8d6232b9ce8",
+  "./search.html": "7df5a595cd1945a73f98bfba87a2c1e946cb29a10b061a057f78c2b5d6e41b40",
+  "./contact.html": "dab339c5f3eb04ebf6f539d4923cdd690f0098e12cb4276f738ef95350fbff21",
   "./menu.html": "cf62981dd8953fb1f6a92f812357633c2976cf4fbf44a630ee4cbfebb7b6bac1",
   "./css/theme.css": "e7864d246614bbe88a6f7788a35c0c1a7a1ffea101fbd05fcec72f452ea3723d",
   "./css/base.css": "7411c78b57bba4228c1076bcb88630ffbc89bfb046806804653bd67e82c7ed09",
@@ -94,7 +96,7 @@ const SHELL_HASHES = {
   "./css/activity.css": "f44d82ebfe3186cac6d918a74b112e159907ffb2d81f3ffaf7b112113c30be15",
   "./css/gallery.css": "e600dab65306e66a05970c6aa7b2d1685a06b7a892269e54e52afe7bee4f9410",
   "./css/video.css": "79badcbab1ca7128a41d21c54c1b3159e70956c70496728701637436277eea47",
-  "./css/audio.css": "94ccc52ae144d1455594b3164853744f5eadadac78eed1a2f228e3bfe6b8af8a",
+  "./css/audio.css": "7f1c9c80f45cc5e44e0c147627adffc60f4a0052ff72177f75eac112ca463576",
   "./css/document-lightbox.css": "1e4cc3273993c4d8284570dc0dbfeb24aaa326c24e42806d43130368d3f6ed65",
   "./css/downloads.css": "8d282ceac61069df63b2304ed6238ce6eb70480f5e90e325c62ae37a922e27b4",
   "./css/search.css": "c607ab3376d66ff210db2974d4fc34a75fc0e65f5017cda274e13709d86c6552",
@@ -104,9 +106,11 @@ const SHELL_HASHES = {
   "./css/header.css": "7d325b76654842141113f6433b297597fb808891f8881406c92255c0856a5bb4",
   "./css/accessibility.css": "34b6d8120a82fd28852d5d1c1c5a514bd26da8a56b96ebc22da1edde028a5554",
   "./css/responsive.css": "d48f67bb43913e91889e55fc20e098491be744d0bd7e8eb1190054fe78c5710f",
-  "./css/styles.css": "ec9fbfc53629216f3fb3fbf8aa8fea21fe5a0706424db443ca13b27670c1d499",
-  "./config.js": "88f2e54700f1d2d269508b942ea9f2103fbacfdc2d29238a69ddcf3765b2293a",
-  "./js/preferences.js": "c336908850107f6c8fafd6c0045bae64b86a9efad3ff2302e56e44d20c969160",
+  "./css/styles.css": "dc472d8053c4aae350046754ee5c293cc1fe0c0260a72146b0946b61bffd5d6e",
+  "./css/seasonal.css": "5ef87728487028158cbb5a67e1442be6fad4a5e90d79798145c725e0a99ea48e",
+  "./config.js": "63755787c540ef88b8ff1cce797d3920fe13ad3179790e1d1cfb15f1f6576a95",
+  "./js/preferences.js": "e3c526e9ff0624266d66ef0cb8b0ec0e085b20e534d146d39119a0d36e97c18f",
+  "./js/seasonal.js": "71fd096bb0eb88492b9a896ec001cc9e3273964a71bac257a0252d5014da2851",
   "./js/site-utils.js": "191db4246a9bd1cd5c237d6a46be284fa1b146b9a551515fa65c02cd7bb66652",
   "./js/gallery-lightbox.js": "8123f41b7d272f4094bfa5af94fb3c34b5a50b45f78b58352c56eed732bc1cd2",
   "./js/gallery-renderer.js": "0372d6c81421a532b56091238a4406e36a35985e0212a3890aaddfe1bda99e1c",
@@ -120,9 +124,9 @@ const SHELL_HASHES = {
   "./js/visitor-counter.js": "771a030fadc474a0857131f1f76a4162dff72a3559e9d18114375307ac1e3192",
   "./js/liquid-effects.js": "a3d8cfb34cf1b6ac4b35efcca2fd29acba08697278e8333417779ff310ef1a26",
   "./js/social-icons.js": "4e0dab1d0e90cfb67e880e06d6aa11f6436ba3aabd4c8d1e1200c43d172dab1c",
-  "./js/header-ui.js": "0b7c2c115cf55013533b678cf2f80bc2943620b8b6000cdccffabc3112fce177",
+  "./js/header-ui.js": "375b5d7cfb9939e7f661ec0355666582415d6d63aa0e6642143c951796d7f4c9",
   "./js/page-content.js": "4d957d885e03c3f164660bb7118f405a63303b049afdc6aa7e4c7015be796c18",
-  "./js/audio-content.js": "e26702305304363f25e5e21fe6216127a3a14f403100aa3159d294762281c149",
+  "./js/audio-content.js": "2032b4b11f0bef22d51aed0869e5ba5b05430b1a8242959071646d4c46195eb0",
   "./js/app-update.js": "4dfb77f2ceb86d35e824ec0c58e3a551bf1f35fd4de49de35f73fbbf2ae3e3d1",
   "./js/menu-loader.js": "f2c094e615034ed84a46fac7c0a6fb9198db0f1b460a9bd1d84bea613382a64e",
   "./app.js": "886c0711ec4f18b0a091b40632ac2646df56446a7b16cf727d906e2290291cfe",

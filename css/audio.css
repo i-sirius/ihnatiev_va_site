@@ -223,6 +223,11 @@ html[lang="en"] .audio-test-section .audio-locale-en {
   margin-left: 2px;
 }
 
+.audio-card-start:hover:not(:disabled),
+.audio-card-start:active {
+  transform: translateY(-50%);
+}
+
 .audio-card-start:hover,
 .audio-card-start:focus {
   box-shadow: inset 0 0 0 1px currentColor;

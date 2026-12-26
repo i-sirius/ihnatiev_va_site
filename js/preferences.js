@@ -40,6 +40,11 @@
   }
   window.SitePreferences = {
     locale, languageMode, themeMode, applyTheme,
+    seasonalEnabled: () => read("site-seasonal") !== "off",
+    setSeasonal(enabled) {
+      save("site-seasonal", enabled ? "on" : "off");
+      window.dispatchEvent(new Event("site-seasonal-change"));
+    },
     setLanguage(mode) {
       if (languages.includes(mode) || mode === "system") save("site-locale", mode);
     },

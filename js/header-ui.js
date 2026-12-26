@@ -19,10 +19,10 @@
   }
 
   const settingsText = {
-    uk: { system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
+    uk: { seasonal: "Святкове оформлення", system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
       dark: "Темна", accessible: "Підвищена доступність", application: "Застосунок", version: "Версія" },
-    bg: { system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
-    en: { system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
+    bg: { seasonal: "Празнична украса", system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
+    en: { seasonal: "Holiday decorations", system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
       dark: "Dark", accessible: "High contrast", application: "Application", version: "Version" }
   };
 
@@ -81,6 +81,7 @@
             <button type="button" data-theme-option="light"><span aria-hidden="true" class="theme-toggle-track-icon is-sun"></span><span data-settings-text="light"></span></button>
             <button type="button" data-theme-option="dark"><span aria-hidden="true" class="theme-toggle-track-icon is-moon"></span><span data-settings-text="dark"></span></button>
             <button type="button" data-theme-option="accessible"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 4a8 8 0 0 0 0 16V4Z"/></svg><span data-settings-text="accessible"></span></button>
+            <button type="button" data-seasonal-toggle data-settings-text="seasonal"></button>
           </div>
         </fieldset>
         <fieldset><legend data-settings-text="application"></legend>
@@ -113,6 +114,10 @@
         if (language) {
           preferences.setLanguage(language.dataset.languageOption);
           onLocaleChange(preferences.locale());
+          syncSelection();
+        }
+        if (event.target.closest("[data-seasonal-toggle]")) {
+          preferences.setSeasonal(!preferences.seasonalEnabled());
           syncSelection();
         }
         const option = event.target.closest("[data-theme-option]");
@@ -154,6 +159,7 @@
 
     function syncSelection() {
       const theme = preferences.themeMode();
+      panel.querySelector("[data-seasonal-toggle]").setAttribute("aria-pressed", String(preferences.seasonalEnabled()));
       panel.querySelectorAll("[data-language-option]").forEach((button) =>
         button.setAttribute("aria-pressed", String(button.dataset.languageOption === preferences.languageMode())));
       panel.querySelectorAll("[data-theme-option]").forEach((button) =>

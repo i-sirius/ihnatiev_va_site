@@ -500,6 +500,16 @@
       return;
     }
 
+    // Media events do not bubble. Capture playback from both native and custom controls.
+    container.addEventListener("playing", function (event) {
+      var current = event.target;
+      if (current.tagName !== "AUDIO" || current.paused) return;
+
+      container.querySelectorAll("audio").forEach(function (audio) {
+        if (audio !== current && !audio.paused) audio.pause();
+      });
+    }, true);
+
     watchAudioLocale(container);
     handleAudioHash(container);
     window.addEventListener("hashchange", function () {
