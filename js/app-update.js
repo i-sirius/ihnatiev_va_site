@@ -74,21 +74,6 @@
     return texts[key] || TEXTS.uk[key] || "";
   }
 
-  function isStandaloneMode() {
-    var standalone = false;
-    var iosStandalone = false;
-
-    if (window.matchMedia) {
-      standalone = window.matchMedia("(display-mode: standalone)").matches;
-    }
-
-    if (window.navigator) {
-      iosStandalone = window.navigator.standalone === true;
-    }
-
-    return standalone || iosStandalone;
-  }
-
   function clearTimer(timer) {
     if (timer) {
       window.clearTimeout(timer);
@@ -695,7 +680,6 @@
       ensureToast();
       bindLocaleRefresh();
       bindAutoChecks();
-      document.documentElement.classList.toggle("is-standalone-app", isStandaloneMode());
     } else {
       ensureRefreshButton();
       updateTexts();

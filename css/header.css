@@ -2818,3 +2818,120 @@ html:not(.no-modern-effects):not([data-theme="accessible"]) .site-header[data-he
 
   .site-header[data-header-moving] .mobile-brand-text { margin-left: 0; }
 }
+
+/* A fixed central title and matching side controls on the installed mobile home. */
+@media (max-width: 900px), (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+  html.is-standalone-app body[data-page="home"] .site-header {
+    --home-edge: calc(12px + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+    --home-title-side: calc(56px + var(--home-edge));
+    --home-row-center: calc(50% + env(safe-area-inset-top, 0px) / 2);
+    min-height: calc(76px + env(safe-area-inset-top, 0px));
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header.is-compact {
+    min-height: calc(64px + env(safe-area-inset-top, 0px));
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header .header-search,
+  html.is-standalone-app body[data-page="home"] .site-header .mobile-brand-text {
+    display: none;
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header h1,
+  html.is-standalone-app body[data-page="home"] .site-header[data-header-enhanced] h1 {
+    position: absolute;
+    top: var(--home-row-center);
+    left: 50%;
+    right: auto;
+    width: calc(100% - var(--home-title-side) - var(--home-title-side)) !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    clip: auto;
+    white-space: normal;
+    display: block !important;
+    opacity: 1 !important;
+    transform: translate(-50%, -50%) !important;
+    color: var(--text);
+    text-align: center;
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header h1 [data-site-title],
+  html.is-standalone-app body[data-page="home"] .site-header h1 [data-site-subtitle] {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header .site-brand-link {
+    position: absolute;
+    top: var(--home-row-center);
+    left: var(--home-edge);
+    right: auto;
+    bottom: auto;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border) !important;
+    border-radius: 50% !important;
+    background: var(--panel-bg) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: translateY(-50%);
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header .settings-dock {
+    top: var(--home-row-center);
+    right: var(--home-edge);
+    transform: translateY(-50%);
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header .site-brand-link::before,
+  html.is-standalone-app body[data-page="home"] .site-header .site-brand-link::after {
+    content: none;
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header .site-brand-logo {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    object-fit: contain;
+  }
+}
+
+/* Wide touch layouts keep their existing navigation below the centered title. */
+@media (min-width: 901px) and (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+  html.is-standalone-app body[data-page="home"] .site-header,
+  html.is-standalone-app body[data-page="home"] .site-header.is-compact {
+    --home-row-center: calc(36px + env(safe-area-inset-top, 0px));
+    padding-top: calc(68px + env(safe-area-inset-top, 0px));
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-header h1 [data-site-title],
+  html.is-standalone-app body[data-page="home"] .site-header h1 [data-site-subtitle] {
+    display: block;
+  }
+
+  html.is-standalone-app[data-theme="accessible"] body[data-page="home"] .site-header {
+    padding-top: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  html.is-standalone-app[data-theme="accessible"] body[data-page="home"] .site-header .site-brand-link {
+    top: var(--home-row-center) !important;
+    left: var(--home-edge) !important;
+    padding: 0 !important;
+    border: 1px solid var(--border) !important;
+    transform: translateY(-50%) !important;
+  }
+
+  html.is-standalone-app body[data-page="home"] .site-title-separator {
+    display: none;
+  }
+}

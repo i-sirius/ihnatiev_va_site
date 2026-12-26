@@ -53,6 +53,14 @@
       return applyTheme();
     }
   };
+  const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)");
+  function syncDisplayMode() {
+    root.classList.toggle("is-standalone-app", Boolean((standalone && standalone.matches) || navigator.standalone === true));
+  }
+  syncDisplayMode();
+  if (standalone && standalone.addEventListener) standalone.addEventListener("change", syncDisplayMode);
+  else if (standalone && standalone.addListener) standalone.addListener(syncDisplayMode);
+
   root.lang = locale();
   applyTheme();
   function systemThemeChanged() {

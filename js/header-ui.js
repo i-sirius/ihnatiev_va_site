@@ -19,11 +19,19 @@
   }
 
   const settingsText = {
-    uk: { seasonal: "Святкове оформлення", system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
+    uk: { close: "Закрити налаштування", seasonal: "Святкове оформлення", system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
       dark: "Темна", accessible: "Підвищена доступність", application: "Застосунок", version: "Версія" },
-    bg: { seasonal: "Празнична украса", system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
-    en: { seasonal: "Holiday decorations", system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
+    bg: { close: "Затвори настройките", seasonal: "Празнична украса", system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
+    en: { close: "Close settings", seasonal: "Holiday decorations", system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
       dark: "Dark", accessible: "High contrast", application: "Application", version: "Version" }
+  };
+
+  const settingsIcons = {
+    search: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>',
+    language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h12M9 3v2m4 0c-1 5-4 8-9 10m2-7c1 3 3 5 7 7m2 6 4-10 4 10m-7-3h6"/></svg>',
+    appearance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 15A8.8 8.8 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/></svg>',
+    seasonal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>'
   };
 
   function systemOption(group) {
@@ -40,7 +48,7 @@
       const dock = document.createElement("div");
       dock.className = "settings-dock";
       dock.innerHTML = `<a class="header-search" href="search.html">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        ${settingsIcons.search}
       </a><button type="button" class="settings-trigger" aria-expanded="false" aria-controls="site-settings" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <path d="m9.5 3 .6-1h3.8l.6 2.4 1.7 1 2.4-.7 1.9 3.3-1.8 1.7v2.1l1.8 1.7-1.9 3.3-2.4-.7-1.7 1-.6 2.4h-3.8l-.6-2.4-1.7-1-2.4.7-1.9-3.3 1.8-1.7V9.7L3.5 8l1.9-3.3 2.4.7 1.7-1Z" transform="translate(0 1.3)"/>
@@ -50,44 +58,42 @@
       header.insertBefore(search, header.firstChild);
       header.appendChild(dock);
       trigger = dock.querySelector(".settings-trigger");
-      if (document.body.dataset.page === "search") {
-        search.setAttribute("aria-current", "page");
-        search.addEventListener("click", (event) => {
-          const field = document.querySelector("[data-site-search-input]");
-          if (field && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault();
-            field.focus();
-          }
-        });
-      }
       panel = document.createElement("section");
       panel.id = "site-settings";
       panel.hidden = true;
       panel.setAttribute("role", "dialog");
       panel.setAttribute("aria-labelledby", "site-settings-title");
       panel.innerHTML = `
-        <h2 id="site-settings-title" data-settings-text="settings"></h2>
-        <fieldset><legend data-settings-text="language"></legend>
-          <div class="settings-options">
-            ${systemOption("language")}
-            <button type="button" lang="uk" data-language-option="uk"><span class="language-toggle-flag is-uk" aria-hidden="true"></span>Українська</button>
-            <button type="button" lang="en" data-language-option="en"><span class="language-toggle-flag is-en" aria-hidden="true"></span>English</button>
-            <button type="button" lang="bg" data-language-option="bg"><span class="language-toggle-flag is-bg" aria-hidden="true"></span>Български</button>
-          </div>
-        </fieldset>
-        <fieldset><legend data-settings-text="appearance"></legend>
-          <div class="settings-options">
-            ${systemOption("theme")}
-            <button type="button" data-theme-option="light"><span aria-hidden="true" class="theme-toggle-track-icon is-sun"></span><span data-settings-text="light"></span></button>
-            <button type="button" data-theme-option="dark"><span aria-hidden="true" class="theme-toggle-track-icon is-moon"></span><span data-settings-text="dark"></span></button>
-            <button type="button" data-theme-option="accessible"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 4a8 8 0 0 0 0 16V4Z"/></svg><span data-settings-text="accessible"></span></button>
-            <button type="button" data-seasonal-toggle data-settings-text="seasonal"></button>
-          </div>
-        </fieldset>
-        <fieldset><legend data-settings-text="application"></legend>
+        <div class="settings-heading">
+          <h2 id="site-settings-title" data-settings-text="settings"></h2>
+          <button type="button" data-settings-close>${settingsIcons.close}</button>
+        </div>
+        <a class="settings-row settings-search" href="search.html">${settingsIcons.search}<span data-settings-search-label></span></a>
+        <div class="settings-group">
+          <details>
+            <summary class="settings-row">${settingsIcons.language}<span data-settings-text="language"></span><span class="settings-value" data-settings-value="language"></span></summary>
+            <div class="settings-options">
+              ${systemOption("language")}
+              <button type="button" lang="uk" data-language-option="uk"><span class="language-toggle-flag is-uk" aria-hidden="true"></span>Українська</button>
+              <button type="button" lang="en" data-language-option="en"><span class="language-toggle-flag is-en" aria-hidden="true"></span>English</button>
+              <button type="button" lang="bg" data-language-option="bg"><span class="language-toggle-flag is-bg" aria-hidden="true"></span>Български</button>
+            </div>
+          </details>
+          <details>
+            <summary class="settings-row">${settingsIcons.appearance}<span data-settings-text="appearance"></span><span class="settings-value" data-settings-value="theme"></span></summary>
+            <div class="settings-options">
+              ${systemOption("theme")}
+              <button type="button" data-theme-option="light"><span aria-hidden="true" class="theme-toggle-track-icon is-sun"></span><span data-settings-text="light"></span></button>
+              <button type="button" data-theme-option="dark"><span aria-hidden="true" class="theme-toggle-track-icon is-moon"></span><span data-settings-text="dark"></span></button>
+              <button type="button" data-theme-option="accessible"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 4a8 8 0 0 0 0 16V4Z"/></svg><span data-settings-text="accessible"></span></button>
+            </div>
+          </details>
+          <button class="settings-row" type="button" data-seasonal-toggle>${settingsIcons.seasonal}<span data-settings-text="seasonal"></span><span class="settings-switch" aria-hidden="true"></span></button>
+        </div>
+        <div class="settings-group">
           <div data-settings-app></div><span id="settings-update-status" data-settings-status role="status"></span>
           <small><span data-settings-text="version"></span> <span data-settings-version></span></small>
-        </fieldset>
+        </div>
         <a class="settings-contact" href="contact.html"></a>`;
       document.body.appendChild(panel);
 
@@ -99,6 +105,7 @@
       function close(restoreFocus) {
         if (panel.hidden) return;
         panel.hidden = true;
+        panel.querySelectorAll("details[open]").forEach((item) => { item.open = false; });
         trigger.setAttribute("aria-expanded", "false");
         if (restoreFocus) trigger.focus({ preventScroll: true });
       }
@@ -107,14 +114,43 @@
         panel.hidden = false;
         trigger.setAttribute("aria-expanded", "true");
         position();
-        panel.querySelector('[data-language-option][aria-pressed="true"]').focus({ preventScroll: true });
+        panel.querySelector(".settings-search").focus({ preventScroll: true });
       });
+      const panelSearch = panel.querySelector(".settings-search");
+      if (document.body.dataset.page === "search") {
+        [search, panelSearch].forEach((link) => {
+          link.setAttribute("aria-current", "page");
+          link.addEventListener("click", (event) => {
+            const field = document.querySelector("[data-site-search-input]");
+            if (field && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+              event.preventDefault();
+              close(false);
+              field.focus();
+            }
+          });
+        });
+      }
+      panel.querySelector("[data-settings-close]").addEventListener("click", () => close(true));
+      panel.addEventListener("toggle", (event) => {
+        if (event.target.tagName !== "DETAILS" || !event.target.open) return;
+        panel.querySelectorAll("details[open]").forEach((item) => {
+          if (item !== event.target) item.open = false;
+        });
+      }, true);
+
+      function closeChoices(option) {
+        const group = option.closest("details");
+        group.open = false;
+        group.querySelector("summary").focus({ preventScroll: true });
+      }
+
       panel.addEventListener("click", (event) => {
         const language = event.target.closest("[data-language-option]");
         if (language) {
           preferences.setLanguage(language.dataset.languageOption);
           onLocaleChange(preferences.locale());
           syncSelection();
+          closeChoices(language);
         }
         if (event.target.closest("[data-seasonal-toggle]")) {
           preferences.setSeasonal(!preferences.seasonalEnabled());
@@ -124,6 +160,7 @@
         if (option) {
           applyThemeAssets(preferences.setTheme(option.dataset.themeOption));
           syncSelection();
+          closeChoices(option);
           position();
         }
       });
@@ -138,7 +175,7 @@
           event.preventDefault();
           close(true);
         } else if (event.key === "Tab") {
-          const controls = Array.from(panel.querySelectorAll("button:not(:disabled), a[href]"))
+          const controls = Array.from(panel.querySelectorAll("button:not(:disabled), a[href], summary"))
             .filter((element) => element.getClientRects().length);
           const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
           if (document.activeElement === edge) {
@@ -164,11 +201,24 @@
         button.setAttribute("aria-pressed", String(button.dataset.languageOption === preferences.languageMode())));
       panel.querySelectorAll("[data-theme-option]").forEach((button) =>
         button.setAttribute("aria-pressed", String(button.dataset.themeOption === theme)));
+      ["language", "theme"].forEach((group) => {
+        const selected = panel.querySelector('[data-' + group + '-option][aria-pressed="true"]');
+        const value = panel.querySelector('[data-settings-value="' + group + '"]');
+        value.textContent = selected.textContent.trim();
+        if (group === "language") {
+          const flag = document.createElement("span");
+          flag.className = "language-toggle-flag is-" + preferences.locale();
+          flag.setAttribute("aria-hidden", "true");
+          value.insertBefore(flag, value.firstChild);
+        }
+      });
     }
     applyAccessibleTheme();
     const labels = settingsText[site.currentLocale] || settingsText.uk;
     trigger.setAttribute("aria-label", labels.settings);
     trigger.title = labels.settings;
+    panel.querySelector("[data-settings-close]").setAttribute("aria-label", labels.close);
+    panel.querySelector("[data-settings-search-label]").textContent = site.ui.siteSearch.heading;
     const search = header.querySelector(".header-search");
     search.setAttribute("aria-label", site.menu.search);
     search.title = site.menu.search;
