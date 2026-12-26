@@ -200,7 +200,10 @@
       document.head.appendChild(favicon);
     }
 
-    favicon.href = faviconAsset;
+    document.querySelectorAll("[data-site-favicon]").forEach((link) => {
+      const size = link.dataset.siteFavicon || "32";
+      link.href = faviconAsset.replace(/-32(?=\.png$)/, "-" + size);
+    });
   }
 
   function initHeaderBrand({ site = window.SITE || {}, themeAssets = {} } = {}) {

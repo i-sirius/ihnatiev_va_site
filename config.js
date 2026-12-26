@@ -4,7 +4,7 @@ const SITE = {
     ownerName: "Sirius",
     authorRealName: "Віталій Ігнатьєв",
     siteDeveloperName: "Sirius",
-    buildVersion: "0.8.0d",
+    buildVersion: "0.8.0e",
     buildDate: "261226",
     year: "2026",
     homeTitle: "Ігнатьєв Віталій",
