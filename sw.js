@@ -1,4 +1,4 @@
-const CACHE_NAME = "ihnatiev-site-v0.8.0b.231226";
+const CACHE_NAME = "ihnatiev-site-v0.8.0c.261226";
 // Keep production's runtime entries in place, including offline data and PDFs.
 const RUNTIME_CACHE_NAME = "ihnatiev-site-v0.7.85e.211226";
 const SHELL_CACHE_PREFIX = "ihnatiev-site-shell:";
@@ -86,11 +86,11 @@ const SHELL_HASHES = {
   "./search.html": "948ead2da3464f20fae35b329eacf3a3a444705e30e8b7bd462c6f04942e267a",
   "./contact.html": "6d008184d070ae88c573a39c881c43b7798eef01485a4d392d5ed54fdcb6002d",
   "./menu.html": "cf62981dd8953fb1f6a92f812357633c2976cf4fbf44a630ee4cbfebb7b6bac1",
-  "./css/theme.css": "a6e3e8da53a4f716379dccb62e309d5b1d0225ab4f1c26fea40a0742dfa0edaf",
+  "./css/theme.css": "e7864d246614bbe88a6f7788a35c0c1a7a1ffea101fbd05fcec72f452ea3723d",
   "./css/base.css": "7411c78b57bba4228c1076bcb88630ffbc89bfb046806804653bd67e82c7ed09",
   "./css/layout.css": "86517d2a7e44bad732942f44c039d43e9204f56276ae88ded69ee60685974b20",
   "./css/components.css": "cdb621ab320662acafeff37f41e9bf2220f9c839165d62d4e55bb5812b8e7e1d",
-  "./css/content.css": "ba8838f8e1e2c68555dea6b21e6e7540047ec0676e383cc69243e33fc91c3f92",
+  "./css/content.css": "1750d32944c5ab02366510cf513f52826aabdd06e848f2cb29304ba20ae74024",
   "./css/activity.css": "f44d82ebfe3186cac6d918a74b112e159907ffb2d81f3ffaf7b112113c30be15",
   "./css/gallery.css": "e600dab65306e66a05970c6aa7b2d1685a06b7a892269e54e52afe7bee4f9410",
   "./css/video.css": "79badcbab1ca7128a41d21c54c1b3159e70956c70496728701637436277eea47",
@@ -105,7 +105,7 @@ const SHELL_HASHES = {
   "./css/accessibility.css": "34b6d8120a82fd28852d5d1c1c5a514bd26da8a56b96ebc22da1edde028a5554",
   "./css/responsive.css": "d48f67bb43913e91889e55fc20e098491be744d0bd7e8eb1190054fe78c5710f",
   "./css/styles.css": "ec9fbfc53629216f3fb3fbf8aa8fea21fe5a0706424db443ca13b27670c1d499",
-  "./config.js": "7cf2055c2d9cb65a9b8058c9be7b0ef36f459c4c76b4029197bc92eb48f25210",
+  "./config.js": "88f2e54700f1d2d269508b942ea9f2103fbacfdc2d29238a69ddcf3765b2293a",
   "./js/preferences.js": "c336908850107f6c8fafd6c0045bae64b86a9efad3ff2302e56e44d20c969160",
   "./js/site-utils.js": "191db4246a9bd1cd5c237d6a46be284fa1b146b9a551515fa65c02cd7bb66652",
   "./js/gallery-lightbox.js": "8123f41b7d272f4094bfa5af94fb3c34b5a50b45f78b58352c56eed732bc1cd2",

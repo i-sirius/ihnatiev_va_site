@@ -800,3 +800,9 @@ html[data-theme="dark"] .about-details-content[open] > summary {
   font-size: 0.92rem;
   text-align: center;
 }
+
+@media (min-width: 700px) and (max-width: 1024px) and (orientation: portrait) {
+  body[data-page="home"]:not([data-initial-content-applied]) main > .about {
+    min-height: 32.5rem;
+  }
+}

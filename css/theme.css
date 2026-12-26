@@ -16,6 +16,23 @@
   font-weight: 200 900;
 }
 
+/* Local faces sized against Literata's running text. Keep downloaded faces first. */
+@font-face {
+  font-family: "Literata Constantia";
+  src: local("Constantia");
+  size-adjust: 111%;
+}
+
+@font-face {
+  font-family: "Literata Georgia";
+  src: local("Georgia");
+  size-adjust: 108%;
+}
+
+body[data-page="home"] {
+  --font-content: "Literata", "Literata Constantia", "Literata Georgia", Constantia, "Palatino Linotype", Georgia, "Times New Roman", serif;
+}
+
 :root {
   --font-body: "Manrope", "Segoe UI", Arial, sans-serif;
   --font-ui: "Manrope", "Segoe UI", Arial, sans-serif;
