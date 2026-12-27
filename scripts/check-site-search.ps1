@@ -489,9 +489,12 @@ if ($Index) {
   $AudioRecords = 0
   $VideoRecords = 0
   $DocumentRecords = 0
-  $RequiredPageIds = @("page-home", "page-activity1", "page-activity2", "page-activity3", "page-downloads", "page-contact", "page-menu")
+  $RequiredPageIds = @("page-home", "page-activity1", "page-activity2", "page-activity3", "page-downloads", "page-contact")
   foreach ($Item in $Items) {
     $Context = "site-search record $($Item.id)"
+    if ($Item.id -eq "page-menu" -or [string]$Item.url -match "^(?:\./|/)?menu\.html(?:[?#]|$)") {
+      Add-CheckError "${Context}: the menu fragment must stay out of site search"
+    }
     if (-not $Item.id) {
       Add-CheckError "files/search/site-search-index.json: record with empty id"
     } elseif ($Ids.ContainsKey([string]$Item.id)) {

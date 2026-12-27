@@ -1,4 +1,6 @@
-﻿$ErrorActionPreference = "Stop"
+﻿param([switch]$UsePdfTextIndex)
+
+$ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $DownloadsManifestPath = Join-Path $Root "files/downloads/files.json"
@@ -72,8 +74,18 @@ function Add-CachedIndexItems {
   }
 }
 
-Add-CachedIndexItems (Read-JsonPath $IndexPath)
+$CurrentIndex = Read-JsonPath $IndexPath
+Add-CachedIndexItems $CurrentIndex
 Add-CachedIndexItems (Read-HeadDownloadsIndex)
+
+if ($UsePdfTextIndex) {
+  $PdfDocuments = (Read-JsonPath (Join-Path $Root "files/search/pdf-text-index.json")).documents
+  $ChangedPdfs = ConvertFrom-Json $env:IVA_CMS_CHANGED_PDFS
+  $CurrentItemsByHref = @{}
+  foreach ($Item in @($CurrentIndex.items | Where-Object { $_ })) {
+    $CurrentItemsByHref[[string]$Item.href] = $Item
+  }
+}
 
 function Test-SearchableDownload {
   param($File)
@@ -349,6 +361,13 @@ function Get-ExternalPdfText {
   }
 }
 
+function Get-PdfPageText {
+  param([string[]]$Pages)
+
+  $Text = ConvertTo-SearchText ($Pages -join " ")
+  return $Text.Substring(0, [Math]::Min($Text.Length, $MaxExtractedChars))
+}
+
 function Test-ExtractedTextQuality {
   param([string]$Text)
 
@@ -511,13 +530,26 @@ function New-IndexItem {
   $PageSearch = @()
 
   if ($Type -eq "pdf") {
-    $ExternalText = Get-ExternalPdfText $LocalPath
-    $CandidateText = if ($ExternalText) { [string]$ExternalText.Text } else { "" }
-    if (Test-ExtractedTextQuality $CandidateText) {
-      $ExtractedText = $CandidateText
+    $CachedItem = $CachedIndexByHref[$Href]
+    $ExternalText = $null
+    if ($UsePdfTextIndex) {
+      $PdfPath = if ($LocalPath) { $LocalPath.Substring($Root.Length + 1).Replace("\", "/") }
+      $CachedItem = $CurrentItemsByHref[$Href]
+      if ($PdfPath -and ($ChangedPdfs -contains $PdfPath -or -not $CachedItem)) {
+        $CachedItem = $null
+        $Pages = @($PdfDocuments.PSObject.Properties[$PdfPath].Value)
+        $ExternalText = @{ Text = Get-PdfPageText $Pages; Pages = $Pages }
+      }
+    } else {
+      $ExternalText = Get-ExternalPdfText $LocalPath
+    }
+
+    if ($ExternalText -and (Test-ExtractedTextQuality $ExternalText.Text)) {
+      $ExtractedText = $ExternalText.Text
       $ExtractedTextSource = "pdftotext"
       $PageSearch = Get-PageSearchIndex $ExternalText.Pages
-    } else {
+    }
+    if (-not $ExtractedText -and (-not $UsePdfTextIndex -or -not (Test-IndexItemHasPageSearch $CachedItem))) {
       $CandidateText = Get-ReadablePdfText $LocalPath
       if (Test-ExtractedTextQuality $CandidateText) {
         $ExtractedText = $CandidateText
@@ -525,14 +557,10 @@ function New-IndexItem {
       }
     }
 
-    if (-not $ExtractedText -and $CachedIndexByHref.ContainsKey($Href)) {
-      $CachedItem = $CachedIndexByHref[$Href]
+    if (-not $ExtractedText -and (Test-IndexItemHasPageSearch $CachedItem)) {
       $CachedPageSearch = @($CachedItem.pageSearch)
-      $CachedText = ConvertTo-SearchText (($CachedPageSearch | ForEach-Object { [string]$_.text }) -join " ")
+      $CachedText = Get-PdfPageText @($CachedPageSearch | ForEach-Object { [string]$_.text })
       if (Test-ExtractedTextQuality $CachedText) {
-        if ($CachedText.Length -gt $MaxExtractedChars) {
-          $CachedText = $CachedText.Substring(0, $MaxExtractedChars)
-        }
         $ExtractedText = $CachedText
         $ExtractedTextSource = "pdftotext"
         $PageSearch = $CachedPageSearch
@@ -676,13 +704,19 @@ foreach ($Group in @($Manifest.articles)) {
 
 $Index = [ordered]@{
   "version" = 1
-  "generatedAt" = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+  "generatedAt" = $CurrentIndex.generatedAt
   "source" = "files/downloads/files.json"
   "site" = $SiteOrigin
   "itemCount" = $Items.Count
   "items" = $Items.ToArray()
 }
 
+if ($CurrentIndex -and ($Index | ConvertTo-Json -Depth 12 -Compress) -ceq ($CurrentIndex | ConvertTo-Json -Depth 12 -Compress)) {
+  Write-Host "Downloads search index is current: $($Items.Count) items."
+  return
+}
+
+$Index.generatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $Json = $Index | ConvertTo-Json -Depth 12
 [IO.File]::WriteAllText($IndexPath, $Json, (New-Object Text.UTF8Encoding($false)))
 

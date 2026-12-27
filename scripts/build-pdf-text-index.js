@@ -53,6 +53,9 @@ function extractPages(file, executable) {
     maxBuffer: 32 * 1024 * 1024
   });
   if (result.error) {
+    if (result.error.code === "ENOENT") {
+      throw new Error("Poppler is required to index a new or changed PDF. Add pdftotext to PATH and rerun.");
+    }
     throw result.error;
   }
   if (result.status !== 0) {
@@ -71,24 +74,37 @@ const sourceHashes = Object.fromEntries(sources.map((file) => [
   file, createHash("sha256").update(readPublicPdf(file)).digest("hex")
 ]));
 
-if (process.argv.includes("--check")) {
-  const index = readJson(output);
+const check = process.argv.includes("--check");
+const update = process.argv.includes("--update");
+if (check || update) {
+  const index = fs.existsSync(path.join(root, output)) ? readJson(output) : {};
   const stale = sources.filter((file) =>
     !index.sourceHashes || index.sourceHashes[file] !== sourceHashes[file] ||
-    !Array.isArray(index.documents[file]) || index.documents[file].some((page) => typeof page !== "string"));
-  const extra = Object.keys(index.documents).concat(Object.keys(index.sourceHashes || {}))
+    !Array.isArray(index.documents?.[file]) || index.documents[file].some((page) => typeof page !== "string"));
+  const extra = Object.keys(index.documents || {}).concat(Object.keys(index.sourceHashes || {}))
     .filter((file) => !Object.prototype.hasOwnProperty.call(sourceHashes, file));
-  if (stale.length || extra.length) {
+  if (index.documents && index.sourceHashes && !stale.length && !extra.length) {
+    console.log("PDF text index matches " + sources.length + " published PDFs.");
+  } else if (check) {
     throw new Error([
       "PDF text index is stale. Run node scripts/build-pdf-text-index.js and include the updated index.",
       ...stale.map((file) => "Stale or missing: " + file),
       ...[...new Set(extra)].map((file) => "Outside published sources: " + file)
     ].join("\n"));
+  } else {
+    const refresh = new Set(stale);
+    const documents = Object.fromEntries(sources.map((file) => [
+      file, refresh.has(file) ? extractPages(file, "pdftotext") : index.documents[file]
+    ]));
+    writeIndex(documents);
   }
-  console.log("PDF text index matches " + sources.length + " published PDFs.");
 } else {
   const executable = process.argv[2] || "pdftotext";
   const documents = Object.fromEntries(sources.map((file) => [file, extractPages(file, executable)]));
+  writeIndex(documents);
+}
+
+function writeIndex(documents) {
   fs.writeFileSync(path.join(root, output), JSON.stringify({ documents, sourceHashes }) + "\n");
-  console.log("Indexed " + sources.length + " published PDFs.");
+  console.log("Updated PDF text index: " + sources.length + " published PDFs.");
 }

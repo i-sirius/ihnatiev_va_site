@@ -146,8 +146,6 @@ $UkLabelReports = Get-UnicodeText "0414 043E 043F 043E 0432 0456 0434 0456"
 $UkLabelDocuments = Get-UnicodeText "041C 0430 0442 0435 0440 0456 0430 043B 0438"
 $UkLabelVideoDocuments = Get-UnicodeText "041C 0430 0442 0435 0440 0456 0430 043B 0438 0020 0434 043E 0020 0432 0456 0434 0435 043E"
 $UkLabelPdfCyr = Get-UnicodeText "043F 0434 0444"
-$UkLabelNavigation = Get-UnicodeText "041D 0430 0432 0456 0433 0430 0446 0456 044F"
-$UkLabelMenu = Get-UnicodeText "041C 0435 043D 044E"
 $UkLabelSearch = Get-UnicodeText "041F 043E 0448 0443 043A"
 
 function Get-ShortText {
@@ -570,31 +568,6 @@ $ContactPageRecord = @{
   RankBoost = 20
 }
 Add-Record @ContactPageRecord
-
-$MenuKeywordSet = Get-ObjectProperty $SearchContent.pageKeywords "menu"
-$MenuKeywordTopics = Get-StringList $MenuKeywordSet.topics
-$MenuKeywordUk = Get-StringList $MenuKeywordSet.uk
-$MenuKeywordEn = Get-StringList $MenuKeywordSet.en
-$MenuSearchUk = Join-SearchParts @($UkLabelMenu, $UkLabelNavigation, $UkLabelHome, $UkLabelResearchActivity, $UkLabelEducationalActivity, $UkLabelSpiritualActivity, $UkLabelDownloads, $UkLabelSearch, $UkLabelContacts)
-$MenuSearchEn = Join-SearchParts @("Menu", "Navigation", "Home", "Research Activity", "Educational Activity", "Priestly Ministry", "Downloads", "Search", "Contacts")
-$MenuRecord = @{
-  BgTitle = "Меню"
-  BgSection = "Навигация"
-  BgDescription = $SearchContent.menu.description.bg
-  BgKeywords = $MenuKeywordSet.bg
-  Items = $Items
-  Id = "page-menu"
-  Type = "page"
-  Url = "menu.html"
-  Title = (Get-LocalizedObject $UkLabelMenu "Menu")
-  Section = (Get-LocalizedObject $UkLabelNavigation "Navigation")
-  Description = (Get-LocalizedObject (Get-LocalizedValue $SearchContent.menu.description "uk" "") (Get-LocalizedValue $SearchContent.menu.description "en" ""))
-  Topics = $MenuKeywordTopics
-  Keywords = (Merge-KeywordLists -Uk $MenuKeywordUk -En $MenuKeywordEn)
-  SearchText = (Get-LocalizedObject $MenuSearchUk $MenuSearchEn)
-  Tags = $MenuKeywordTopics
-}
-Add-Record @MenuRecord
 
 $SectionDefinitions = @($SearchContent.sections)
 foreach ($SectionDefinition in $SectionDefinitions) {

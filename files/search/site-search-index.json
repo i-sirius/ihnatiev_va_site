@@ -1,8 +1,8 @@
 {
     "version":  "1",
-    "generatedAt":  "2026-12-23T07:58:05Z",
+    "generatedAt":  "2026-12-27T16:21:25Z",
     "source":  "scripts/build-site-search-index.ps1",
-    "itemCount":  154,
+    "itemCount":  153,
     "items":  [
                   {
                       "id":  "page-home",
@@ -601,85 +601,6 @@
                                              "bg":  "контакти страница ще се радвам да отговоря на въпросите ви моля попълнете формуляра контакти формуляр съобщение социални мрежи youtube facebook telegram orcid web of science google наука"
                                          },
                       "rankBoost":  20
-                  },
-                  {
-                      "id":  "page-menu",
-                      "type":  "page",
-                      "url":  "menu.html",
-                      "title":  {
-                                    "uk":  "Меню",
-                                    "en":  "Menu",
-                                    "bg":  "Меню"
-                                },
-                      "titleEn":  "Menu",
-                      "section":  {
-                                      "uk":  "Навігація",
-                                      "en":  "Navigation",
-                                      "bg":  "Навигация"
-                                  },
-                      "description":  {
-                                          "uk":  "Навігація сайту: головна сторінка, діяльність, завантаження, пошук і контакти.",
-                                          "en":  "Site navigation: home, activities, downloads, search, and contacts.",
-                                          "bg":  "Навигация към основните раздели на сайта."
-                                      },
-                      "descriptionEn":  "Site navigation: home, activities, downloads, search, and contacts.",
-                      "topics":  [
-                                     "navigation",
-                                     "menu"
-                                 ],
-                      "tags":  [
-                                   "navigation",
-                                   "menu",
-                                   "меню",
-                                   "навігація",
-                                   "пошук",
-                                   "контакти",
-                                   "завантаження",
-                                   "search",
-                                   "contacts",
-                                   "downloads",
-                                   "навигация",
-                                   "търсене",
-                                   "изтегляния"
-                               ],
-                      "keywords":  {
-                                       "uk":  [
-                                                  "меню",
-                                                  "навігація",
-                                                  "пошук",
-                                                  "контакти",
-                                                  "завантаження"
-                                              ],
-                                       "en":  [
-                                                  "menu",
-                                                  "navigation",
-                                                  "search",
-                                                  "contacts",
-                                                  "downloads"
-                                              ],
-                                       "bg":  [
-                                                  "меню",
-                                                  "навигация",
-                                                  "търсене",
-                                                  "контакти",
-                                                  "изтегляния"
-                                              ]
-                                   },
-                      "lang":  [
-                                   "uk",
-                                   "en",
-                                   "bg"
-                               ],
-                      "searchText":  {
-                                         "uk":  "Меню Навігація Головна Наукова діяльність Освітня діяльність Духовна діяльність Завантаження Пошук Контакти",
-                                         "en":  "Menu Navigation Home Research Activity Educational Activity Priestly Ministry Downloads Search Contacts",
-                                         "bg":  "Меню Навигация Навигация към основните раздели на сайта. меню навигация търсене контакти изтегляния"
-                                     },
-                      "normalizedText":  {
-                                             "uk":  "меню навігація головна наукова діяльність освітня діяльність духовна діяльність завантаження пошук контакти",
-                                             "en":  "menu navigation home research activity educational activity priestly ministry downloads search contacts",
-                                             "bg":  "меню навигация навигация към основните раздели на сайта меню навигация търсене контакти изтегляния"
-                                         }
                   },
                   {
                       "id":  "section-home-about",

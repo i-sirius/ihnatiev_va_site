@@ -53,6 +53,8 @@
 
 На сторінці відео `youtubeSnapshotUrl` у `config.js` вказує на Cloudflare. Сайт приймає знімок віком до 6 годин і чекає на нього до 2 секунд. Якщо знімок недоступний, пошкоджений або застарілий, сайт використовує AllOrigins. Картки з валідного каталогу та попереднього кешу доступні під час оновлення; виключення CMS застосовуються перед їх показом.
 
+Орієнтовно **03.01.2027** повторно перевірити Cloudflare Cron, HTTP-помилки YouTube, результативність повторів, CPU та розриви між успішними snapshot, особливо довші за 6 годин.
+
 Щоб повернути AllOrigins як основне джерело, встановіть `youtubeSnapshotUrl: ""` у `config.js` і виконайте `node scripts/check-service-worker.js --write-shell-hashes`. Обидва режими використовують спільний кеш останніх валідних карток. Cloudflare дозволяє CORS для `https://iva.net.ua`, тому звичайний `localhost` використовує резервне джерело. Для перевірки самого формату на localhost доступний режим нижче.
 
 ## Локальний пілот YouTube RSS
@@ -98,23 +100,13 @@ npm ci --ignore-scripts
 npm run check:content
 ```
 
-Після змін у джерелах пошуку перебудуйте індекс і додайте його до того самого pull request. Перевірка GitHub Actions порівнює записи з джерелами та показує ID відсутніх або застарілих матеріалів.
-
-Якщо зміни стосуються `files/downloads/files.json`, спершу запустіть `scripts/build-downloads-index.ps1` і теж додайте оновлений індекс завантажень до pull request.
+Після редакційних змін запустіть підготовку в гілці чернетки й додайте перелічені командою індекси до того самого pull request.
 
 ```powershell
-.\scripts\build-site-search-index.ps1
-.\scripts\check-site-search.ps1
+npm run prepare:cms
 ```
 
-Після додавання, заміни чи вилучення опублікованого PDF оновіть індекс тексту в тій самій гілці. Для генерації потрібен Poppler із командою `pdftotext`.
-
-```powershell
-node scripts/build-pdf-text-index.js
-node scripts/build-pdf-text-index.js --check
-```
-
-За потреби передайте скрипту повний шлях до `pdftotext`. Перевірка в CI звіряє перелік опублікованих файлів та SHA-256 без Poppler.
+Команда використовує Node.js, PowerShell і встановлені залежності проєкту. Для нових або замінених опублікованих PDF додайте `pdftotext` із Poppler до `PATH`. Порядок дій для редакційного PR наведено в [інструкції редактора](docs/admin-editor-guide.md).
 
 Вбудований перегляд у сучасних браузерах завантажує Mozilla PDF.js **6.5.438** і worker з `files/vendor/pdfjs-6.5.438/` під час першого відкриття PDF. Дистрибутив походить з [офіційного пакета pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438) і має ліцензію Apache-2.0. Українська локалізація походить з [того самого тега Mozilla](https://github.com/mozilla/pdf.js/blob/v6.5.438/l10n/uk/viewer.ftl), англійська вбудована у viewer layer. Під час оновлення версії замініть core, worker, viewer layer, CSS і допоміжні ресурси разом. Файли для виконання JavaScript із PDF і редактор анотацій в інтерфейсі не використовуються.
 
