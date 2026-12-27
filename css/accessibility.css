@@ -60,9 +60,9 @@ html[data-theme="accessible"] :where(.panel, .activity-card, .about-details, .si
 
 /* Пласкі заголовки акордеонів без градієнтів та внутрішніх тіней */
 html[data-theme="accessible"] .about-details summary {
-  background: #ffffff !important;
+  background: var(--panel-bg) !important;
   box-shadow: none !important;
-  border-bottom: 2px solid #000000 !important;
+  border-bottom: 2px solid var(--border) !important;
 }
 
 html[data-theme="accessible"] .site-header-controls {
@@ -79,12 +79,8 @@ html[data-theme="accessible"] .language-toggle {
 }
 
 html[data-theme="accessible"] .language-toggle-options {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
   width: 100% !important;
   gap: 12px !important; /* Відступ між кружечками мов */
-  padding: 0 !important;
 }
 
 /* --- Branding (Logo & Home Icon) --- */
@@ -157,8 +153,6 @@ html[data-theme="accessible"] .downloads-search-box.is-active {
 
 /* Кнопка копіювання: інверсія замість золотого ефекту */
 html[data-theme="accessible"] .about-publication-copy.is-copied {
-  background: #000000 !important;
-  color: #ffffff !important;
   border: 1px solid #000000 !important;
   box-shadow: none !important;
 }
@@ -174,14 +168,14 @@ html[data-theme="accessible"] :is(.button-link, .about-publication-meta button, 
 }
 
 /* Інверсія (зафарбовування) при наведенні для візуального відгуку в режимі accessible */
-html[data-theme="accessible"] :is(.button-link, .about-publication-meta button, .about-details-arrow, .video-card-link, .accessible-fab):is(:hover, :focus-visible) {
+html[data-theme="accessible"] :is(.button-link, .about-publication-meta button, .about-details-arrow, .video-card-link):is(:hover, :focus-visible) {
   background: #000000 !important;
   color: #ffffff !important;
 }
 
 html[data-theme="accessible"] .about-details-arrow:is(:hover, :focus-visible) .about-details-arrow-icon {
-  background: #000000 !important;
-  color: #ffffff !important;
+  background: var(--button-bg) !important;
+  color: var(--button-text) !important;
 }
 
 html[data-theme="accessible"] .about-details-arrow {
@@ -189,17 +183,17 @@ html[data-theme="accessible"] .about-details-arrow {
 }
 
 html[data-theme="accessible"] .about-details-arrow-label::before {
-  color: #000000 !important;
+  color: var(--text) !important;
 }
 
 html[data-theme="accessible"] .about-details-arrow:is(:hover, :focus-visible) .about-details-arrow-label::before {
-  color: #ffffff !important;
+  color: var(--button-text) !important;
 }
 
 html[data-theme="accessible"] .about-details-arrow-icon {
-  background: #ffffff !important;
-  border-right: 2px solid #000000 !important;
-  color: #000000 !important;
+  background: var(--panel-bg) !important;
+  border-right: 2px solid var(--border) !important;
+  color: var(--text) !important;
 }
 
 /* Соціальні посилання та кнопки: повний High Contrast */
@@ -226,8 +220,8 @@ html[data-theme="accessible"] :is(.site-header-social-link, .contact-social-butt
 
 /* Відео: повна дестерилізація скляних карток */
 html[data-theme="accessible"] .video-card {
-  background: #ffffff !important;
-  border: 2px solid #000000 !important;
+  background: var(--panel-bg) !important;
+  border: 2px solid var(--border) !important;
   box-shadow: none !important;
   transform: none !important;
   transition: none !important;
@@ -386,155 +380,6 @@ html[data-theme="accessible"] .language-toggle-option.is-active .language-toggle
   color: #ffffff !important;
 }
 
-/* Виправлення плаваючої кнопки (FAB) у режимі accessible */
-html[data-theme="accessible"] .accessible-fab {
-  background: #ffffff !important; /* Білий фон затирає лінії під кнопкою */
-  color: #000000 !important;
-  border: none !important; /* Прибираємо рамку для сучасних браузерів */
-  box-shadow: 0 0 0 6px #ffffff !important; /* Створює зону відчуження навколо кола */
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 23px 0 0 23px !important;
-}
-
-html.no-modern-effects .accessible-fab {
-  border: 2px solid #000000 !important; /* Гарантована видимість у Legacy на білому фоні */
-}
-
-html[data-theme="accessible"] .accessible-fab svg {
-  fill: #000000 !important;
-  color: #000000 !important;
-}
-
-/* Hover стан: повна інверсія для видимості */
-html[data-theme="accessible"] .accessible-fab:hover svg {
-  fill: #ffffff !important;
-  color: #ffffff !important;
-}
-
-/* Виправлення розгортання та видимості тексту при наведенні */
-html[data-theme="accessible"] .accessible-fab:hover {
-  width: 110px !important;
-}
-
-html[data-theme="accessible"] .accessible-fab:hover .accessible-fab-label {
-  opacity: 1 !important;
-  color: inherit !important;
-}
-
-/* Redesigned Floating Button as a side tab */
-.accessible-fab {
-  all: unset;
-  display: flex;
-  position: fixed;
-  right: 0;
-  bottom: 80px; /* Ще нижче для десктопа за запитом */
-  z-index: 1001;
-  align-items: center;
-  width: 34px;
-  height: 46px; /* Встановлюємо стабільну висоту для підтримки двох рядків */
-  padding-left: 2px;
-  border-radius: 23px 0 0 23px;
-  border: 1px solid color-mix(in srgb, var(--border) 70%, var(--primary));
-  border-right: 0;
-  background: var(--liquid-glass-bg);
-  color: var(--primary);
-  box-shadow: -2px 4px 12px rgba(0,0,0,0.08);
-  backdrop-filter: blur(var(--glass-blur-action)) saturate(1.1);
-  -webkit-backdrop-filter: blur(var(--glass-blur-action)) saturate(1.1);
-  cursor: pointer;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.accessible-fab svg {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  display: block;
-}
-
-.accessible-fab:hover {
-  width: 110px; /* Зменшуємо ширину розгортання, оскільки текст буде у два рядки */
-  background: var(--liquid-glass-hover-bg);
-}
-
-.accessible-fab-label {
-  font-family: var(--font-ui);
-  font-size: 0.68rem;
-  font-size: 0 !important; /* Приховуємо потенційно нелокалізований текст */
-  font-weight: 800;
-  text-transform: uppercase;
-  margin-left: 10px;
-  opacity: 0;
-  transition: opacity 0.2s ease 0.1s;
-  display: inline-block !important;
-  line-height: 1.1 !important;
-  max-width: 70px !important;
-}
-
-/* Локалізація напису плаваючої кнопки через CSS для надійності */
-.accessible-fab-label::before {
-  font-size: 0.62rem; /* Трохи менший шрифт для дворядкового формату */
-}
-
-/* Локалізація та стани для плаваючої кнопки через CSS */
-html[lang="uk"] .accessible-fab:not(.is-active) .accessible-fab-label::before {
-  content: "СПРОЩЕНА ВЕРСІЯ";
-}
-html[lang="uk"] .accessible-fab.is-active .accessible-fab-label::before {
-  content: "ЗВИЧАЙНА ВЕРСІЯ";
-}
-
-html[lang="en"] .accessible-fab:not(.is-active) .accessible-fab-label::before {
-  content: "SIMPLIFIED VERSION";
-}
-html[lang="en"] .accessible-fab.is-active .accessible-fab-label::before {
-  content: "REGULAR VERSION";
-}
-
-.accessible-fab:hover .accessible-fab-label {
-  opacity: 1;
-  white-space: normal !important;
-}
-
-/* Корекція станів для звичайного режиму (не accessible) */
-.accessible-fab.is-active {
-  background: var(--liquid-glass-active-bg);
-  color: var(--button-text);
-  border: 1px solid var(--liquid-glass-border);
-  box-shadow: var(--liquid-glass-active-shadow);
-}
-
-/* Статичне відображення підпису на супер-широких екранах (>1600px) */
-@media (min-width: 1600px) {
-  html[data-theme="accessible"] .accessible-fab {
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    border-right: 0 !important;
-  }
-
-  .accessible-fab {
-    width: 110px !important;
-    height: 46px !important;
-    padding-right: 12px !important;
-    border-radius: 23px 0 0 23px !important;
-    white-space: normal !important;
-  }
-  .accessible-fab-label {
-    opacity: 1 !important;
-    white-space: normal !important;
-    line-height: 1.1 !important;
-    margin-left: 10px !important;
-    max-width: 70px !important;
-    display: inline-block !important;
-  }
-  .accessible-fab-label::before {
-    font-size: 0.62rem !important;
-  }
-}
-
 @media (max-width: 900px) {
   /* Зменшуємо висоту шапки, щоб вона не була порожнім скляним блоком */
   html[data-theme="accessible"] .site-header {
@@ -553,11 +398,6 @@ html[lang="en"] .accessible-fab.is-active .accessible-fab-label::before {
     right: 14px !important;
     transform: none !important;
     z-index: 2005 !important;
-  }
-
-  /* Мобільна симетрія: кружечок-хатинка (повний аналог UA/EN) */
-  .accessible-fab {
-    bottom: calc(var(--mobile-nav-height) + 12px); /* Акуратно фіксуємо над мобільним меню */
   }
 }
 

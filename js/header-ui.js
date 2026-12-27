@@ -278,9 +278,11 @@
       if (document.body.dataset.page === "home") {
         brand.insertAdjacentHTML("beforeend", '<span class="mobile-brand-text" aria-hidden="true"><strong></strong><span></span></span>');
       }
-      header.appendChild(brand);
     }
 
+    const headerUi = (site.ui && site.ui.header) || {};
+    const menu = site.menu || {};
+    brand.dataset.homeLabel = headerUi.homePage || headerUi.home || menu.home || "Головна";
     const brandLabel =
       site.meta && (site.meta.homeTitle || site.meta.siteTitle)
         ? site.meta.homeTitle || site.meta.siteTitle
@@ -294,6 +296,9 @@
     const image = brand.querySelector("[data-site-brand-logo]");
     if (image) {
       image.alt = brandLabel;
+    }
+    if (!brand.parentNode) {
+      header.appendChild(brand);
     }
   }
 
@@ -503,10 +508,8 @@
       const headerUi = site.ui && site.ui.header ? site.ui.header : {};
       const menu = site.menu || {};
       const homeActionLabel = headerUi.home || menu.home || "Головна";
-      const homePageLabel = headerUi.homePage || homeActionLabel;
 
       brand.href = pageType === "home" ? "#top" : "index.html";
-      brand.dataset.homeLabel = homePageLabel;
       brand.title =
         pageType === "home"
           ? headerUi.backToTop || "Нагору сторінки"
@@ -514,6 +517,7 @@
     }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileLayout = window.matchMedia("(max-width: 900px)");
     if (brand && pageType === "home" && !brand.dataset.scrollTopBound) {
       brand.addEventListener("click", (event) => {
         if (!("scrollBehavior" in document.documentElement.style)) {
@@ -542,7 +546,7 @@
     let frame = 0;
     let scrollPosition = Math.max(0, window.scrollY);
     let viewportWidth = window.innerWidth;
-    let layoutWidth = root.clientWidth;
+    let layoutWidth = root.getBoundingClientRect().width;
     let layoutDirty = true;
     let expandedHeight;
     let compactHeight;
@@ -696,7 +700,7 @@
         const box = group
           ? moveHeaderRow(item.expanded, item.compact, group, progress, columns, rows)
           : interpolateHeaderBox(item.expanded, item.compact, progress);
-        if (item.logo && viewportWidth <= 900) {
+        if (item.logo && mobileLayout.matches) {
           // Let the name fade before the logo crosses into its space.
           box.x = item.expanded.x + (item.compact.x - item.expanded.x) * rows;
         }
@@ -705,7 +709,7 @@
           const native = item[layout];
           const center = box.x + box.w / 2;
           box.y += (box.h - native.h) / 2;
-          if (viewportWidth > 900 &&
+          if (!mobileLayout.matches &&
               item.expanded.y + item.expanded.h <= expandedHeight + 1 &&
               item.compact.y + item.compact.h <= compactHeight + 1) {
             box.y = Math.max(0, Math.min(box.y, visibleHeight - native.h));
@@ -794,7 +798,7 @@
       // The smaller return threshold keeps a reversal near the entry stable.
       const heightChange = expandedHeight - compactHeight;
       const clearance = Math.max(36, heightChange);
-      const startThreshold = Math.max(Math.ceil(heightChange), Math.min(viewportWidth <= 900 ? 92 : 132, clearance + 10));
+      const startThreshold = Math.max(Math.ceil(heightChange), Math.min(mobileLayout.matches ? 92 : 132, clearance + 10));
       const returnThreshold = Math.min(clearance, startThreshold - 8);
       const y = scrollPosition;
       if (touchScrollingUp && !touchPoint) {
@@ -848,7 +852,7 @@
 
     function handleResize() {
       const width = window.innerWidth;
-      const contentWidth = root.clientWidth;
+      const contentWidth = root.getBoundingClientRect().width;
       if (width !== viewportWidth || contentWidth !== layoutWidth) {
         viewportWidth = width;
         layoutWidth = contentWidth;
@@ -935,6 +939,11 @@
       reducedMotion.addEventListener("change", requestSync);
     } else if (typeof reducedMotion.addListener === "function") {
       reducedMotion.addListener(requestSync);
+    }
+    if (typeof mobileLayout.addEventListener === "function") {
+      mobileLayout.addEventListener("change", requestLayout);
+    } else {
+      mobileLayout.addListener(requestLayout);
     }
 
     header.setAttribute("data-header-enhanced", "");

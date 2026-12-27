@@ -66,6 +66,10 @@ body[data-page="home"] {
   --download-row-hover-border: rgba(184, 133, 47, 0.34);
   --input-bg: #fffdfa;
   --input-border: #d7cfc2;
+  --search-field-surface-rgb: 255, 255, 255;
+  --search-field-radius: 14px;
+  --search-clear-padding: 5px 10px;
+  --search-clear-radius: 999px;
   --ok: #437054;
   --danger: #b24e41;
   --site-header-offset: 0px;
@@ -148,6 +152,7 @@ html[data-theme="dark"] {
   --download-row-hover-border: rgba(154, 184, 172, 0.34);
   --input-bg: #3a4542;
   --input-border: #5c6965;
+  --search-field-surface-rgb: 35, 44, 42;
   --ok: #98d2aa;
   --danger: #e28c7c;
   --gold-glass-border: rgba(230, 190, 92, 0.38);
