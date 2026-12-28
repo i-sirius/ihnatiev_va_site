@@ -22,6 +22,9 @@ jobs:
       - name: Check content
         run: npm run check:content
 
+      - name: Check seasonal calendar
+        run: node scripts/check-seasonal.js
+
       - name: Check search index and source freshness
         shell: pwsh
         run: |

@@ -545,7 +545,7 @@
               : "";
             const thumbnail = video.thumbnail ? escapeHtml(video.thumbnail) : "";
             const supportDocs = getSupportDocsForVideo(video);
-            const watchAriaLabel = getWatchAriaLabel(title);
+            const watchAriaLabel = getWatchAriaLabel(title === fallbackTitle ? title : `${title} — ${fallbackTitle}`);
             const actionMarkup = `
               <span class="video-card-link-content">
                 ${siteUtils.youtubePlayIcon}

@@ -396,8 +396,8 @@ function Test-RobotsTxt {
     Add-CheckError "${SourceFile}: missing Sitemap: ${SitemapUrl}"
   }
 
-  if ($Source -notmatch "(?im)^\s*Disallow:\s*/admin/?\s*$") {
-    Add-CheckError "${SourceFile}: must disallow /admin/"
+  if ($Source -match "(?im)^\s*Disallow:\s*/admin(?:/|\*|\$|\s|$)") {
+    Add-CheckError "${SourceFile}: crawlers must be able to read the /admin/ noindex directive"
   }
 
   if ($Source -match "(?im)^\s*Disallow:\s*/\s*$") {

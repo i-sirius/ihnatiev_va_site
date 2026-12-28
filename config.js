@@ -4,7 +4,7 @@ const SITE = {
     ownerName: "Sirius",
     authorRealName: "Віталій Ігнатьєв",
     siteDeveloperName: "Sirius",
-    buildVersion: "0.8.2a",
+    buildVersion: "0.8.3",
     buildDate: "281226",
     year: "2026",
     homeTitle: "Ігнатьєв Віталій",
@@ -19,7 +19,7 @@ const SITE = {
       {
         id: "facebook",
         label: "Facebook",
-        href: "http://facebook.com/va.ignatyev"
+        href: "https://www.facebook.com/va.ignatyev"
       },
       {
         id: "telegram",
@@ -133,7 +133,7 @@ const SITE = {
         {
           id: "church",
           label: "Профіль на orthodox-kr.org.ua",
-          href: "http://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
+          href: "https://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
         }
       ],
       heroImage: {
@@ -163,7 +163,7 @@ const SITE = {
         {
           id: "facebook",
           label: "Facebook",
-          href: "http://facebook.com/va.ignatyev"
+          href: "https://www.facebook.com/va.ignatyev"
         },
         {
           id: "telegram",
@@ -437,7 +437,7 @@ const SITE_EN = {
       {
         id: "facebook",
         label: "Facebook",
-        href: "http://facebook.com/va.ignatyev"
+        href: "https://www.facebook.com/va.ignatyev"
       },
       {
         id: "telegram",
@@ -544,7 +544,7 @@ const SITE_EN = {
         {
           id: "church",
           label: "Profile on orthodox-kr.org.ua",
-          href: "http://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
+          href: "https://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
         }
       ],
       heroImage: {
@@ -572,7 +572,7 @@ const SITE_EN = {
         {
           id: "facebook",
           label: "Facebook",
-          href: "http://facebook.com/va.ignatyev"
+          href: "https://www.facebook.com/va.ignatyev"
         },
         {
           id: "telegram",
@@ -909,7 +909,7 @@ const SITE_BG = {
         {
           "id": "church",
           "label": "Профил на orthodox-kr.org.ua",
-          "href": "http://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
+          "href": "https://orthodox-kr.org.ua/ru/duhovenstvo/Ignatiev_vitalij"
         }
       ]
     }

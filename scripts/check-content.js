@@ -931,8 +931,8 @@ function checkRobotsTxt() {
     fail(`${sourceFile}: missing Sitemap: ${SITEMAP_URL}`);
   }
 
-  if (!/^\s*Disallow:\s*\/admin\/?\s*$/im.test(source)) {
-    fail(`${sourceFile}: must disallow /admin/`);
+  if (/^\s*Disallow:\s*\/admin(?:\/|\*|\$|\s|$)/im.test(source)) {
+    fail(`${sourceFile}: crawlers must be able to read the /admin/ noindex directive`);
   }
 
   if (/^\s*Disallow:\s*\/\s*$/im.test(source)) {

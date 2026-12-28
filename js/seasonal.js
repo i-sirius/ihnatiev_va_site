@@ -97,6 +97,10 @@
   easterGreeting.className = "seasonal-easter-greeting";
   easterGreeting.innerHTML = '<span lang="uk">Христос воскрес!</span><span lang="en">Christ is risen!</span><span lang="bg">Христос воскресе!</span>';
   headerDecoration.appendChild(easterGreeting);
+  const memorialText = document.createElement("div");
+  memorialText.className = "seasonal-memorial-text";
+  const memorialLabels = {"uk":"Пам’яті жертв Голодоморів","en":"In Memory of the Victims of the Holodomors","bg":"В памет на жертвите на Голодоморите"};
+  headerDecoration.appendChild(memorialText);
 
   function makeSnow() {
     const layer = decoration("seasonal-snow", document.body);
@@ -138,6 +142,7 @@
     if (snow) snow.toggleAttribute("data-paused", document.hidden);
 
     headerDecoration.className = showHeader ? headerClass : "";
+    if (theme === "candle") memorialText.textContent = memorialLabels[root.lang] || memorialLabels.uk;
     headerDecoration.hidden = !showHeader;
 
     if (!document.hidden) {
@@ -147,7 +152,7 @@
   }
 
   const observer = new MutationObserver(refresh);
-  observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  observer.observe(root, { attributes: true, attributeFilter: ["data-theme", "lang"] });
   if (motion.addEventListener) motion.addEventListener("change", refresh);
   else motion.addListener(refresh);
   window.addEventListener("site-seasonal-change", refresh);

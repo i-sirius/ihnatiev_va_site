@@ -234,7 +234,6 @@ footer {
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 0.78em;
   color: var(--muted);
-  opacity: 0.82;
   letter-spacing: 0.08em;
 }
 

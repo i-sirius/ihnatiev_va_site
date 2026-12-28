@@ -1,5 +1,9 @@
 # Basic SEO Audit
 
+> IVA 0.8.3, етап 3. Кандидат дозволяє сканування `/admin/`, щоб пошуковий робот міг прочитати HTML `noindex,nofollow`. Адмінка лишається поза sitemap, а OAuth керує доступом редакторів. Нижче збережено історію попередніх релізів.
+
+На production 35 URL із PDF-індексу повернули `200 application/pdf` без `X-Robots-Tag: noindex`. Фактичну індексацію потрібно перевірити через Page indexing та URL Inspection у Search Console. Академічні адреси всередині текстів цитат збережено дослівно. HTTPS-адреса статті в АПФС відповіла PDF, а адреса «Освітнього дискурсу» повернула 404 через обидва протоколи.
+
 Version: `0.6.26a`
 
 Scope: first static SEO foundation for `https://iva.net.ua` without design, CSS, CMS schema, OAuth, DNS, or content-structure changes.

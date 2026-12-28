@@ -836,7 +836,7 @@
             summary.dataset.previewSnippet = previewSearch.snippet;
           }
         }
-        summary.setAttribute("aria-label", `${previewUi.previewAria || "Переглянути"} ${label}`);
+        summary.title = previewUi.previewAria || "Переглянути";
       }
 
       main.className = "download-link-main";
@@ -889,7 +889,7 @@
           purchaseLabel,
           purchaseHref,
           {
-            ariaLabel: `${previewUi.purchaseAria || "Замовити"} ${label}`,
+            ariaLabel: `${purchaseLabel} — ${label}`,
             title: previewUi.purchaseTitle || "Замовити електронну книгу"
           }
         ));
@@ -1148,6 +1148,7 @@
       label.className = "downloads-topic-filter-label";
       label.textContent = downloadsUi.topicFiltersShortLabel || downloadsUi.topicFiltersLabel || "Теми";
       wrap.className = "downloads-topic-filters";
+      wrap.setAttribute("role", "group");
       wrap.setAttribute("aria-label", downloadsUi.topicFiltersLabel || "Фільтр за темою");
       wrap.setAttribute("data-downloads-topic-list", "");
       panel.appendChild(label);

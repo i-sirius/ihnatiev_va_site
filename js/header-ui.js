@@ -417,6 +417,7 @@
     if (!socialBar) {
       socialBar = document.createElement("div");
       socialBar.className = "site-header-socials";
+      socialBar.setAttribute("role", "group");
       title.insertAdjacentElement("afterend", socialBar);
     }
 
@@ -670,9 +671,8 @@
       const controls = header.querySelector(".settings-dock");
       const nav = header.querySelector("nav");
       const logo = header.querySelector(".site-brand-logo");
-      motionItems = Array.from(header.querySelectorAll(
-        ".site-brand-link, .site-brand-logo, .mobile-brand-text, .header-search, .settings-dock, nav, nav a"
-      )).map((element) => ({ element }));
+      const motionSelector = ".site-brand-link, .site-brand-logo, .mobile-brand-text, .header-search, .settings-dock, nav, nav a";
+      motionItems = Array.from(header.querySelectorAll(motionSelector)).map((element) => ({ element }));
       const controlGroup = motionItems.find((item) => item.element === controls);
       const navGroup = motionItems.find((item) => item.element === nav);
       const brandItem = motionItems.find((item) => item.element === brand);
@@ -690,19 +690,31 @@
         if (item.navLink) item.expandedFont = parseFloat(window.getComputedStyle(item.element).fontSize);
       });
 
-      header.classList.add("is-compact");
-      const compact = header.getBoundingClientRect();
-      headerBoxes.compact = headerItemBox(header, compact);
+      // Sample compact geometry without putting the painted controls through
+      // a temporary compact layout. The sibling inherits the same slot styles.
+      const compactProbe = header.cloneNode(true);
+      compactProbe.classList.add("is-compact");
+      compactProbe.style.visibility = "hidden";
+      compactProbe.setAttribute("aria-hidden", "true");
+      compactProbe.setAttribute("inert", "");
+      compactProbe.removeAttribute("id");
+      compactProbe.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      slot.appendChild(compactProbe);
+      const compact = compactProbe.getBoundingClientRect();
+      const compactItems = compactProbe.querySelectorAll(motionSelector);
+      headerBoxes.compact = headerItemBox(compactProbe, compact);
       compactHeight = compact.height;
-      motionItems.forEach((item) => {
-        item.compact = headerItemBox(item.element, compact);
+      motionItems.forEach((item, index) => {
+        const compactItem = compactItems[index];
+        item.compact = headerItemBox(compactItem, compact);
         item.controlGroup = item === controlGroup;
         item.control = controls && item.element.parentElement === controls;
-        if (item.navLink) item.compactFont = parseFloat(window.getComputedStyle(item.element).fontSize);
+        if (item.navLink) item.compactFont = parseFloat(window.getComputedStyle(compactItem).fontSize);
         item.brandText = item.element.classList.contains("mobile-brand-text");
         item.logo = item.element === logo;
         item.parent = item.control ? controlGroup : item.navLink ? navGroup : brand && brand.contains(item.element) && item !== brandItem ? brandItem : null;
       });
+      compactProbe.remove();
       motionItems.forEach((item) => {
         const element = item.element;
         element.setAttribute("data-header-motion", "");

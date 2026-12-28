@@ -10,7 +10,7 @@
 
 Кандидат IVA 0.7.86 опубліковано як IVA 0.8.0.231226. [Тег v0.8.0.231226](https://github.com/i-sirius/ihnatiev_va_site/tree/v0.8.0.231226) · [Журнал змін](CHANGELOG.md)
 
-Кандидат IVA 0.8.2a.281226 — «Тематичне оформлення та вдосконалення інтерфейсу». База для перевірки оновлення PWA — production IVA 0.8.2.271226 (`e163f315400a831ec2a239bb9f7894624735a6bd`). [Журнал змін](CHANGELOG.md#082a281226)
+Кандидат IVA 0.8.3.281226 — «Технічна надійність, безпека та доступність». База для перевірки оновлення PWA — production IVA 0.8.2a.281226 (`e636f0b060d72e047da14942d3b708fa7a5c8e58`). Дата версії відповідає публікації 28.12.2026 і потребує узгодження в разі перенесення. [Журнал змін](CHANGELOG.md#083281226) · [Приймання й відкат](docs/release-0.8.3.md)
 
 ## Тематичне оформлення
 
@@ -78,6 +78,8 @@
 Для продакшн-входу підготовлено схему GitHub OAuth через Cloudflare Worker proxy `https://decap.iva.net.ua`. Детальна інструкція: [docs/admin-auth.md](docs/admin-auth.md).
 
 Для ручної перевірки local backend, login-flow і тестових CMS-змін є окремий чеклист: [docs/admin-test-checklist.md](docs/admin-test-checklist.md).
+
+Див. також [зовнішні запити й HTTP-політики](docs/privacy-and-http.md) та [аварійне відновлення](docs/recovery.md).
 
 ## Джерело YouTube RSS
 
