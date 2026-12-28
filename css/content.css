@@ -228,28 +228,55 @@ html[data-theme="dark"] .about-photo-link {
   min-width: 0;
 }
 
+body[data-activity-id="1"] .about-photo-links,
+body[data-activity-id="3"] .about-photo-links {
+  gap: 8px;
+}
+
+body[data-activity-id="1"] .about-photo-link,
+body[data-activity-id="3"] .about-photo-link {
+  min-height: 48px;
+  padding: 6px 22px 6px 53px;
+  font-size: 0.95rem;
+  font-size: clamp(0.9rem, 1.6vw, 1.04rem);
+}
+
+body[data-activity-id="1"] .about-photo-link-icon,
+body[data-activity-id="3"] .about-photo-link-icon {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+html[data-theme="light"] body[data-activity-id="1"] .about-photo-link.is-orcid {
+  color: #42751b;
+}
+
+html[data-theme="light"] body[data-activity-id="1"] .about-photo-link.is-googlescholar {
+  color: #235bbd;
+}
+
 @media (max-width: 900px) {
   body[data-page="activity"][data-activity-id="1"] .about-photo-links {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: 5px;
     margin-top: 10px;
   }
 
   body[data-page="activity"][data-activity-id="1"] .about-photo-link {
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
-    min-height: 78px;
-    padding: 9px 5px 8px;
+    min-height: 64px;
+    padding: 4px;
     border-radius: 12px;
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
     line-height: 1.16;
   }
 
   body[data-page="activity"][data-activity-id="1"] .about-photo-link-icon {
     position: static;
-    width: 1.65rem;
-    height: 1.65rem;
+    width: 1.4rem;
+    height: 1.4rem;
     margin: 0 auto;
     transform: none;
   }

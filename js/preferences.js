@@ -40,6 +40,9 @@
   }
   window.SitePreferences = {
     locale, languageMode, themeMode, applyTheme,
+    isSeasonalPeriod() {
+      return Boolean(window.SiteSeasonal && window.SiteSeasonal.themeForDate());
+    },
     seasonalEnabled: () => read("site-seasonal") !== "off",
     setSeasonal(enabled) {
       save("site-seasonal", enabled ? "on" : "off");

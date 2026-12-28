@@ -363,10 +363,10 @@
   }
 
   body[data-activity-id="1"] .about-text .about-photo-link {
-    padding: 10px 8px;
+    padding: 6px 8px;
     flex-direction: column;
-    gap: 5px;
-    font-size: 0.85rem;
+    gap: 4px;
+    font-size: 0.75rem;
   }
 
   body[data-activity-id="1"] .about-text .about-photo-link-icon {

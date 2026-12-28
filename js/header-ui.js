@@ -19,18 +19,74 @@
   }
 
   const settingsText = {
-    uk: { close: "Закрити налаштування", seasonal: "Святкове оформлення", system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
+    uk: { close: "Закрити налаштування", seasonal: "Тематичне оформлення", system: "Як у системі", settings: "Налаштування", language: "Мова", appearance: "Оформлення", light: "Світла",
       dark: "Темна", accessible: "Підвищена доступність", application: "Застосунок", version: "Версія" },
-    bg: { close: "Затвори настройките", seasonal: "Празнична украса", system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
-    en: { close: "Close settings", seasonal: "Holiday decorations", system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
+    bg: { close: "Затвори настройките", seasonal: "Тематично оформление", system: "Според системата", settings: "Настройки", language: "Език", appearance: "Оформление", light: "Светла", dark: "Тъмна", accessible: "Висок контраст", application: "Приложение", version: "Версия" },
+    en: { close: "Close settings", seasonal: "Themed decorations", system: "System default", settings: "Settings", language: "Language", appearance: "Appearance", light: "Light",
       dark: "Dark", accessible: "High contrast", application: "Application", version: "Version" }
   };
 
+  const previewText = {
+    uk: { title: "Тестування оформлення", end: "Завершити тестування", auto: "Автоматично за календарем",
+      none: "Без оформлення", christmas: "Різдвяне", easter: "Великоднє", state: "Державне", poppy: "Червоний мак", candle: "Свічка пам’яті" },
+    bg: { title: "Тестване на оформлението", end: "Приключи тестването", auto: "Автоматично според календара",
+      none: "Без украса", christmas: "Коледно", easter: "Великденско", state: "Държавно", poppy: "Червен мак", candle: "Възпоменателна свещ" },
+    en: { title: "Decoration testing", end: "End testing", auto: "Automatic by calendar",
+      none: "No decorations", christmas: "Christmas", easter: "Easter", state: "State holidays", poppy: "Red poppy", candle: "Memorial candle" }
+  };
+
+  function initSeasonalPreview(panel) {
+    const seasonal = window.SiteSeasonal;
+    if (!seasonal || !seasonal.previewOptions) {
+      window.addEventListener("site-seasonal-ready", () => initSeasonalPreview(panel), { once: true });
+      return;
+    }
+
+    const version = panel.querySelector("[data-settings-version]");
+    const group = panel.querySelector("[data-seasonal-preview]");
+    const select = group.querySelector("select");
+    const end = group.querySelector("button");
+    const labels = previewText[document.documentElement.lang] || previewText.uk;
+    seasonal.previewOptions.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = labels[value];
+      select.appendChild(option);
+    });
+
+    function syncPreview() {
+      const value = seasonal.getPreview();
+      if (value === null && group.contains(document.activeElement)) version.focus();
+      group.hidden = value === null;
+      if (value !== null) select.value = value;
+    }
+    syncPreview();
+    window.addEventListener("site-seasonal-preview-change", syncPreview);
+    select.addEventListener("change", () => seasonal.setPreview(select.value));
+    end.addEventListener("click", () => {
+      version.focus();
+      seasonal.setPreview(null);
+    });
+
+    let taps = 0;
+    let lastTap = 0;
+    version.addEventListener("click", () => {
+      const now = window.performance.now();
+      taps = now - lastTap <= 550 ? taps + 1 : 1;
+      lastTap = now;
+      if (taps !== 5) return;
+      taps = 0;
+      if (seasonal.getPreview() === null) seasonal.setPreview("auto");
+      select.focus();
+    });
+  }
+
   const settingsIcons = {
+    chevron: '<svg class="settings-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>',
     language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h12M9 3v2m4 0c-1 5-4 8-9 10m2-7c1 3 3 5 7 7m2 6 4-10 4 10m-7-3h6"/></svg>',
     appearance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 15A8.8 8.8 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/></svg>',
-    seasonal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>',
+    seasonal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3c0 5-4 9-9 9 5 0 9 4 9 9 0-5 4-9 9-9-5 0-9-4-9-9Z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>'
   };
 
@@ -71,7 +127,7 @@
         <a class="settings-row settings-search" href="search.html">${settingsIcons.search}<span data-settings-search-label></span></a>
         <div class="settings-group">
           <details>
-            <summary class="settings-row">${settingsIcons.language}<span data-settings-text="language"></span><span class="settings-value" data-settings-value="language"></span></summary>
+            <summary class="settings-row">${settingsIcons.language}<span data-settings-text="language"></span><span class="settings-value" data-settings-value="language"></span>${settingsIcons.chevron}</summary>
             <div class="settings-options">
               ${systemOption("language")}
               <button type="button" lang="uk" data-language-option="uk"><span class="language-toggle-flag is-uk" aria-hidden="true"></span>Українська</button>
@@ -80,7 +136,7 @@
             </div>
           </details>
           <details>
-            <summary class="settings-row">${settingsIcons.appearance}<span data-settings-text="appearance"></span><span class="settings-value" data-settings-value="theme"></span></summary>
+            <summary class="settings-row">${settingsIcons.appearance}<span data-settings-text="appearance"></span><span class="settings-value" data-settings-value="theme"></span>${settingsIcons.chevron}</summary>
             <div class="settings-options">
               ${systemOption("theme")}
               <button type="button" data-theme-option="light"><span aria-hidden="true" class="theme-toggle-track-icon is-sun"></span><span data-settings-text="light"></span></button>
@@ -88,14 +144,30 @@
               <button type="button" data-theme-option="accessible"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 4a8 8 0 0 0 0 16V4Z"/></svg><span data-settings-text="accessible"></span></button>
             </div>
           </details>
-          <button class="settings-row" type="button" data-seasonal-toggle>${settingsIcons.seasonal}<span data-settings-text="seasonal"></span><span class="settings-switch" aria-hidden="true"></span></button>
+          <button class="settings-row" type="button" data-seasonal-toggle hidden>${settingsIcons.seasonal}<span data-settings-text="seasonal"></span><span class="settings-switch" aria-hidden="true"></span></button>
         </div>
         <div class="settings-group">
           <div data-settings-app></div><span id="settings-update-status" data-settings-status role="status"></span>
-          <small><span data-settings-text="version"></span> <span data-settings-version></span></small>
+          <small><span data-settings-text="version"></span> <button type="button" data-settings-version></button></small>
         </div>
-        <a class="settings-contact" href="contact.html"></a>`;
+        <a class="settings-contact" href="contact.html"></a>
+        <div class="settings-group" data-seasonal-preview hidden>
+          <label for="settings-seasonal-preview" data-preview-text="title"></label>
+          <select id="settings-seasonal-preview"></select>
+          <button class="settings-row" type="button" data-preview-text="end"></button>
+        </div>`;
       document.body.appendChild(panel);
+      initSeasonalPreview(panel);
+      const seasonalToggle = panel.querySelector("[data-seasonal-toggle]");
+      function syncSeasonalVisibility() {
+        const visible = preferences.isSeasonalPeriod();
+        if (!visible && document.activeElement === seasonalToggle) {
+          panel.querySelector('[data-settings-value="theme"]').parentElement.focus({ preventScroll: true });
+        }
+        seasonalToggle.hidden = !visible;
+      }
+      syncSeasonalVisibility();
+      window.addEventListener("site-seasonal-period-change", syncSeasonalVisibility);
 
       function position() {
         if (panel.hidden) return;
@@ -111,6 +183,7 @@
       }
       trigger.addEventListener("click", () => {
         if (!panel.hidden) return close(true);
+        syncSeasonalVisibility();
         panel.hidden = false;
         trigger.setAttribute("aria-expanded", "true");
         position();
@@ -175,7 +248,7 @@
           event.preventDefault();
           close(true);
         } else if (event.key === "Tab") {
-          const controls = Array.from(panel.querySelectorAll("button:not(:disabled), a[href], summary"))
+          const controls = Array.from(panel.querySelectorAll("button:not(:disabled), select:not(:disabled), a[href], summary"))
             .filter((element) => element.getClientRects().length);
           const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
           if (document.activeElement === edge) {
@@ -226,6 +299,13 @@
       element.textContent = labels[element.dataset.settingsText];
     });
     panel.querySelector("[data-settings-version]").textContent = site.meta.buildVersion + "." + site.meta.buildDate;
+    const previewLabels = previewText[site.currentLocale] || previewText.uk;
+    panel.querySelectorAll("[data-preview-text]").forEach((element) => {
+      element.textContent = previewLabels[element.dataset.previewText];
+    });
+    panel.querySelectorAll("#settings-seasonal-preview option").forEach((option) => {
+      option.textContent = previewLabels[option.value];
+    });
     panel.querySelector(".settings-contact").textContent = site.menu.contact;
     syncSelection();
   }

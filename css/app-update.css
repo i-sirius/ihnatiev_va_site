@@ -605,6 +605,7 @@ html[data-theme="dark"]:not(.no-modern-effects) #site-settings {
   text-align: left;
   text-decoration: none;
 }
+#site-settings .settings-row[hidden] { display: none; }
 #site-settings summary.settings-row::-webkit-details-marker { display: none; }
 #site-settings summary.settings-row::marker { content: ""; }
 #site-settings .settings-row > svg,
@@ -617,7 +618,6 @@ html[data-theme="dark"]:not(.no-modern-effects) #site-settings {
 #site-settings [data-settings-close] { width: 44px; padding: 0; }
 #site-settings .settings-search { background: var(--bg-soft); }
 
-#site-settings summary::after,
 #site-settings .settings-search::after {
   content: "";
   width: 6px;
@@ -628,7 +628,18 @@ html[data-theme="dark"]:not(.no-modern-effects) #site-settings {
   transform: rotate(45deg);
   margin: 0 3px 0 2px;
 }
-#site-settings details[open] > summary::after { transform: rotate(135deg); }
+#site-settings summary > .settings-chevron {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  margin: 0 0 0 4px;
+  transition: transform 160ms ease;
+}
+#site-settings details[open] > summary > .settings-chevron { transform: rotate(180deg); }
+html.legacy-browser #site-settings .settings-chevron { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #site-settings summary > .settings-chevron { transition: none; }
+}
 #site-settings .settings-search::after,
 #site-settings .settings-value,
 #site-settings .settings-switch { margin-left: auto; }
@@ -724,6 +735,30 @@ html[data-theme="dark"]:not(.no-modern-effects) #site-settings {
 }
 #site-settings small, #site-settings [data-settings-status]:not(:empty) { display: block; margin-top: 6px; }
 #site-settings small { color: var(--muted); text-align: center; }
+#site-settings [data-settings-version] {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  color: inherit;
+  background: transparent;
+  touch-action: manipulation;
+}
+#site-settings [data-seasonal-preview] label {
+  display: block;
+  margin: 0 9px 6px;
+}
+#settings-seasonal-preview {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--bg-soft);
+  font: inherit;
+}
 html[data-theme="accessible"] #site-settings small,
 html[data-theme="accessible"] #site-settings .settings-value { color: var(--text); }
 html[data-theme="accessible"] #site-settings .settings-search { border-color: currentColor; }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ihnatiev-site-v0.8.2.271226";
+const CACHE_NAME = "ihnatiev-site-v0.8.2a.281226";
 // Keep production's runtime entries in place, including offline data and PDFs.
 const RUNTIME_CACHE_NAME = "ihnatiev-site-v0.7.85e.211226";
 const SHELL_CACHE_PREFIX = "ihnatiev-site-shell:";
@@ -92,7 +92,7 @@ const SHELL_HASHES = {
   "./css/base.css": "7411c78b57bba4228c1076bcb88630ffbc89bfb046806804653bd67e82c7ed09",
   "./css/layout.css": "86517d2a7e44bad732942f44c039d43e9204f56276ae88ded69ee60685974b20",
   "./css/components.css": "8f60267ced0136e10a47f9ff2ddc82089fed41f8878bfaa21d459d83dcba4bc3",
-  "./css/content.css": "1750d32944c5ab02366510cf513f52826aabdd06e848f2cb29304ba20ae74024",
+  "./css/content.css": "f86db14fbacbe66acc22ea5c202c9912b705b17b07e0a007170023ddee6199ae",
   "./css/activity.css": "f44d82ebfe3186cac6d918a74b112e159907ffb2d81f3ffaf7b112113c30be15",
   "./css/gallery.css": "e600dab65306e66a05970c6aa7b2d1685a06b7a892269e54e52afe7bee4f9410",
   "./css/video.css": "79badcbab1ca7128a41d21c54c1b3159e70956c70496728701637436277eea47",
@@ -101,16 +101,16 @@ const SHELL_HASHES = {
   "./css/downloads.css": "6924cf3a3c1fc8828734d99347ded12dd5000a063554ec3d39fd2884bf37a1d4",
   "./css/search.css": "c6a0ac3c6fe4fd4374e8dce02e32d4298e77b86c60be21da1862457e336b2246",
   "./css/contact.css": "453d4e3bb84fe1863a8ed7848b464dc62fee383407465aefb8c57c12395bd01e",
-  "./css/app-update.css": "5413fb70e4b449dae6597ae9addd01a75a0cfcec1eed4294b103a864ab1e2ba4",
+  "./css/app-update.css": "45a2670cb54d9ffb996c9f1ff76d422393c84cb12ee3f4dcfd474c198b8f79d4",
   "./css/effects.css": "1555325414f6089e730706069e76c953ead59aadb7395d5ec6bf612c7a4f481e",
   "./css/header.css": "91a2927206db7edbad772c0f142595cd790fea5b197d6dda38b17804d17bfe5e",
   "./css/accessibility.css": "719f4f72959b350ab3c58504ec2f1e2c70736fe59e43973a6cf96231a577c81d",
-  "./css/responsive.css": "f222231003cbbc00f673f1972acd5b77c1071875bdcb352d07983ef47efb139e",
+  "./css/responsive.css": "3d59a562fcb7d9d90971d62d06f3ff4064bde69b14fddd6fa3b742a5866410ab",
   "./css/styles.css": "dc472d8053c4aae350046754ee5c293cc1fe0c0260a72146b0946b61bffd5d6e",
-  "./css/seasonal.css": "f98115e947f71fbae119e50197f6136744248cceaa595f58c2362ac9912137c0",
-  "./config.js": "8156535d44239e4c7678b3bb5f2974c53bec9c98c681e8e5f081cf5ab9d14135",
-  "./js/preferences.js": "3c6a06b4f38911c101f4293e33f8b0c0123d9985c5d097f0b95adb7e826a0174",
-  "./js/seasonal.js": "db8c9be14b2d8dd3a9ef9a6dfe0d3bf94aa4472d17a0e0b97165ec3a75eed2da",
+  "./css/seasonal.css": "6f0c9fbb2f18f8f8dea8b598fb6a4b3c552480891dc68d61e24390b5b68519a5",
+  "./config.js": "a34de709093e044bae8136387037d79e159dc55c0a9862d791276af577ad8d41",
+  "./js/preferences.js": "1793919ac71e759a44bc01cd92e16daccca12153abac49407897aa0e5a06463b",
+  "./js/seasonal.js": "7739098f6f5e9a73bfd7ab1a163e473794947ca2a1caf4e047648856fc343e13",
   "./js/site-utils.js": "191db4246a9bd1cd5c237d6a46be284fa1b146b9a551515fa65c02cd7bb66652",
   "./js/gallery-lightbox.js": "8123f41b7d272f4094bfa5af94fb3c34b5a50b45f78b58352c56eed732bc1cd2",
   "./js/gallery-renderer.js": "0372d6c81421a532b56091238a4406e36a35985e0212a3890aaddfe1bda99e1c",
@@ -124,7 +124,7 @@ const SHELL_HASHES = {
   "./js/visitor-counter.js": "771a030fadc474a0857131f1f76a4162dff72a3559e9d18114375307ac1e3192",
   "./js/liquid-effects.js": "a3d8cfb34cf1b6ac4b35efcca2fd29acba08697278e8333417779ff310ef1a26",
   "./js/social-icons.js": "4e0dab1d0e90cfb67e880e06d6aa11f6436ba3aabd4c8d1e1200c43d172dab1c",
-  "./js/header-ui.js": "2d0c06ef01e1cba8f434ab827dce99e164783a2a518e897b6dd93a6c992ac8df",
+  "./js/header-ui.js": "72575f3f92e98224f742a39140d112c6fea85bcc15cf5fde63c64698276c163a",
   "./js/page-content.js": "e3b92569f7c409f3c175d69455a88d107a8a8bf497d000411a5aae69d493d19d",
   "./js/audio-content.js": "2032b4b11f0bef22d51aed0869e5ba5b05430b1a8242959071646d4c46195eb0",
   "./js/app-update.js": "5bfcc99f41e0cd9a9232e42495caced2ddfe6fc59226e027da951eed0c71badc",

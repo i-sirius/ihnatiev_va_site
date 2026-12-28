@@ -71,12 +71,178 @@ html[data-theme="dark"] .seasonal-lights {
   --seasonal-wire: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 12%27%3E%3Cpath d=%27M0 1Q22 12 48 1%27 fill=%27none%27 stroke=%27%23d3ab65%27 stroke-opacity=%27.46%27/%3E%3C/svg%3E");
 }
 
+.seasonal-mark {
+  position: absolute;
+  top: 0;
+  top: env(safe-area-inset-top, 0px);
+  pointer-events: none;
+}
+
+.seasonal-easter {
+  --easter-branch-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 112'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='.7'%3E%3Cstop stop-color='%23fff4dd'/%3E%3Cstop offset='1' stop-color='%23ae987d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23795739' stroke-linecap='round'%3E%3Cpath d='M-2 112C14 106 29 106 43 100S60 93 69 89' stroke-width='1.7'/%3E%3Cpath d='M-2 112C4 99 3 80 4 66S2 52 4 43' stroke-width='1.35'/%3E%3Cpath d='M-4 112C20 112 31 109 48 106S71 104 87 99' stroke-width='1.15'/%3E%3Cpath d='M4 58 2 52m29 53 7-2m14-7 8-1m-3 10 5-5m10 3 5 1' stroke-width='0.84'/%3E%3C/g%3E%3Cg fill='url(%23b)' stroke='%23856d50' stroke-width='.7'%3E%3Cellipse cx='4.3' cy='43' rx='2.5' ry='4.5' transform='rotate(12 4.3 43)'/%3E%3Cellipse cx='2.8' cy='51' rx='2.4' ry='4.5' transform='rotate(-16 2.8 51)'/%3E%3Cellipse cx='5.2' cy='62' rx='2.55' ry='4.6' transform='rotate(18 5.2 62)'/%3E%3Cellipse cx='2.8' cy='73' rx='2.4' ry='4.25' transform='rotate(-22 2.8 73)'/%3E%3Cellipse cx='68' cy='89' rx='3.18' ry='5.2' transform='rotate(59 68 89)'/%3E%3Cellipse cx='58' cy='95' rx='3.14' ry='4.7' transform='rotate(69 58 95)'/%3E%3Cellipse cx='51' cy='93' rx='2.86' ry='4.2' transform='rotate(39 51 93)'/%3E%3Cellipse cx='37' cy='102' rx='3' ry='4.7' transform='rotate(70 37 102)'/%3E%3Cellipse cx='61' cy='100' rx='2.86' ry='4.4' transform='rotate(46 61 100)'/%3E%3Cellipse cx='76' cy='103' rx='3' ry='4.6' transform='rotate(94 76 103)'/%3E%3Cellipse cx='86' cy='98' rx='2.8' ry='4.6' transform='rotate(68 86 98)'/%3E%3C/g%3E%3C/svg%3E");
+  --easter-branch-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 108'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='.7'%3E%3Cstop stop-color='%23fff4dd'/%3E%3Cstop offset='1' stop-color='%23ae987d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23795739' stroke-linecap='round'%3E%3Cpath d='M114 108C97 101 82 89 76 70S66 47 54 43' stroke-width='1.7'/%3E%3Cpath d='M114 108C108 94 110 77 108.8 66S108 50 110 43' stroke-width='1.25'/%3E%3Cpath d='M109 106C90 103 67 104 53 96S35 88 27 90' stroke-width='1.2'/%3E%3Cpath d='M96 91l-7-4m-12-15-8-5m40 7-2-6m-45 32-1-6' stroke-width='0.85'/%3E%3C/g%3E%3Cg fill='url(%23b)' stroke='%23856d50' stroke-width='.7'%3E%3Cellipse cx='54' cy='43' rx='3' ry='5.2' transform='rotate(-55 54 43)'/%3E%3Cellipse cx='63' cy='48' rx='3' ry='4.7' transform='rotate(-40 63 48)'/%3E%3Cellipse cx='68' cy='65' rx='3' ry='4.9' transform='rotate(-49 68 65)'/%3E%3Cellipse cx='78' cy='69' rx='2.7' ry='4.6' transform='rotate(20 78 69)'/%3E%3Cellipse cx='88' cy='86' rx='3.1' ry='4.7' transform='rotate(-49 88 86)'/%3E%3Cellipse cx='109.6' cy='43' rx='2.4' ry='4.8' transform='rotate(11 109.6 43)'/%3E%3Cellipse cx='109.6' cy='54' rx='2.45' ry='4.3' transform='rotate(18 109.6 54)'/%3E%3Cellipse cx='107.5' cy='66' rx='2.5' ry='4.7' transform='rotate(-18 107.5 66)'/%3E%3Cellipse cx='110' cy='77' rx='2.4' ry='4.2' transform='rotate(15 110 77)'/%3E%3Cellipse cx='61' cy='94' rx='2.7' ry='4.4' transform='rotate(-19 61 94)'/%3E%3Cellipse cx='47' cy='91' rx='3' ry='4.8' transform='rotate(-57 47 91)'/%3E%3Cellipse cx='28' cy='90' rx='2.9' ry='4.8' transform='rotate(-81 28 90)'/%3E%3C/g%3E%3C/svg%3E");
+  --easter-branch-mobile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 64' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='.7'%3E%3Cstop stop-color='%23fff4dd'/%3E%3Cstop offset='1' stop-color='%23ae987d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23795739' stroke-linecap='round'%3E%3Cpath d='M0 65C3.8 55 4 43 3.8 32S3.6 16 9 4' stroke-width='1'/%3E%3Cpath d='M0 65C1.8 56 4.4 48 5.2 42S5.8 29 6 22' stroke-width='0.9'/%3E%3Cpath d='M3.8 34l-2.2-5m4 9 1-4m-2.4-17-2-4' stroke-width='0.66'/%3E%3C/g%3E%3Cg fill='url(%23b)' stroke='%23856d50' stroke-width='.7'%3E%3Cellipse cx='8.6' cy='4' rx='1.44' ry='3.1' transform='rotate(26 8.6 4)'/%3E%3Cellipse cx='2.8' cy='13' rx='1.6' ry='3' transform='rotate(-20 2.8 13)'/%3E%3Cellipse cx='5.5' cy='20' rx='1.53' ry='3.1' transform='rotate(25 5.5 20)'/%3E%3Cellipse cx='1.9' cy='28' rx='1.49' ry='3.1' transform='rotate(-24 1.9 28)'/%3E%3Cellipse cx='6.2' cy='23' rx='1.47' ry='3.2' transform='rotate(13 6.2 23)'/%3E%3Cellipse cx='6.8' cy='34' rx='1.55' ry='3' transform='rotate(23 6.8 34)'/%3E%3Cellipse cx='4.7' cy='43' rx='1.56' ry='2.8' transform='rotate(-20 4.7 43)'/%3E%3C/g%3E%3C/svg%3E");
+  --easter-branch-scale: 1.8;
+  --easter-halo: rgba(245, 195, 97, 0.46);
+  --easter-wash: rgba(231, 170, 65, 0.19);
+  --easter-greeting-color: #73501f;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  height: calc(100% - env(safe-area-inset-top, 0px));
+  background:
+    radial-gradient(ellipse 66% 90% at 50% 0%, var(--easter-halo), var(--easter-wash) 42%, transparent 100%),
+    linear-gradient(to bottom, var(--easter-wash), transparent 64%);
+}
+
+.seasonal-easter::before,
+.seasonal-easter::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: bottom / contain no-repeat;
+}
+
+.seasonal-easter::before {
+  left: 0;
+  width: calc(104px * var(--easter-branch-scale));
+  height: calc(112px * var(--easter-branch-scale));
+  background-image: var(--easter-branch-left);
+}
+
+.seasonal-easter::after {
+  right: 0;
+  width: calc(112px * var(--easter-branch-scale));
+  height: calc(108px * var(--easter-branch-scale));
+  background-image: var(--easter-branch-right);
+}
+
+html[data-theme="dark"] .seasonal-easter {
+  --easter-halo: rgba(251, 188, 93, 0.36);
+  --easter-wash: rgba(226, 157, 61, 0.13);
+  --easter-greeting-color: #f3d398;
+}
+
+html[data-theme="dark"] .seasonal-easter::before,
+html[data-theme="dark"] .seasonal-easter::after {
+  filter: brightness(1.18);
+}
+
+.seasonal-easter-greeting,
+.seasonal-easter-greeting span {
+  display: none;
+}
+
+.seasonal-easter > .seasonal-easter-greeting {
+  position: absolute;
+  inset: 1px 0 auto;
+  display: block;
+  color: var(--easter-greeting-color);
+  font: 600 11px/13px var(--font-content);
+  text-align: center;
+  white-space: nowrap;
+}
+
+html[lang="uk"] .seasonal-easter-greeting [lang="uk"],
+html[lang="en"] .seasonal-easter-greeting [lang="en"],
+html[lang="bg"] .seasonal-easter-greeting [lang="bg"] {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.site-header[data-header-moving] .seasonal-easter::before,
+.site-header[data-header-moving] .seasonal-easter::after,
+.site-header.is-compact .seasonal-easter > .seasonal-easter-greeting,
+.site-header[data-header-moving] .seasonal-easter > .seasonal-easter-greeting {
+  display: none;
+}
+
+.seasonal-state,
+.seasonal-poppy,
+.seasonal-candle {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.seasonal-state {
+  width: 28%;
+  max-width: 116px;
+  height: 2px;
+  border-radius: 0 0 1px 1px;
+  background: linear-gradient(to right, #4878ac 50%, #d4a943 50%);
+}
+
+.seasonal-poppy,
+.seasonal-candle {
+  width: 14px;
+  height: 14px;
+  background: center / contain no-repeat;
+}
+
+.seasonal-poppy {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23bd4e48' d='M8 4.4C6.3.5 1.7 2.6 3 6.3c-3 1.4-1 6 2.4 5.1C6.2 15 11 15 12 11.4c3.5.1 4-4.7 1-5.6C13.2 2.6 9.6 1.3 8 4.4Z'/%3E%3Ccircle cx='8' cy='8' r='2.2' fill='%23492c2c'/%3E%3C/svg%3E");
+}
+
+.seasonal-candle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c58b38' d='M8 1c.4 1.3 2 2.2 2 3.6a2 2 0 1 1-4 0C6 3.2 7.6 2.3 8 1Z'/%3E%3Cpath fill='%23d6c29c' stroke='%2385775c' stroke-width='.8' d='M6 8h4v6H6z'/%3E%3C/svg%3E");
+}
+
 .settings-options [data-seasonal-toggle] {
   grid-column: 1 / -1;
 }
 
 @media (max-width: 900px) {
   .seasonal-snow span:nth-child(n + 39) { display: none; }
+  .seasonal-easter { --easter-branch-scale: 1.5; }
+  .seasonal-easter::before,
+  .seasonal-easter::after {
+    width: calc(12px * var(--easter-branch-scale));
+    height: min(100%, calc(62px * var(--easter-branch-scale)));
+    background: bottom / 100% 100% no-repeat var(--easter-branch-mobile);
+  }
+  .seasonal-easter::before {
+    left: env(safe-area-inset-left, 0px);
+  }
+  .seasonal-easter::after {
+    right: env(safe-area-inset-right, 0px);
+    height: min(92%, calc(55px * var(--easter-branch-scale)));
+    transform: scaleX(-1);
+  }
+  .seasonal-easter > .seasonal-easter-greeting {
+    top: 0;
+    font-size: 10px;
+    line-height: 11px;
+  }
+  body:not([data-page="home"]) .seasonal-easter > .seasonal-easter-greeting {
+    top: 50%;
+    left: calc(50% + 25px);
+    right: calc(58px + env(safe-area-inset-right, 0px));
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 599px) {
+  .seasonal-easter { --easter-branch-scale: 1.25; }
+}
+
+@media (min-width: 1920px) {
+  .seasonal-easter { --easter-branch-scale: 2.1; }
+}
+
+.site-header.is-compact .seasonal-easter::before,
+.site-header.is-compact .seasonal-easter::after {
+  width: 8px;
+  height: 40px;
+  background: bottom / 100% 100% no-repeat var(--easter-branch-mobile);
+}
+
+.site-header.is-compact .seasonal-easter::after {
+  height: 35px;
+  transform: scaleX(-1);
+}
+
+@media (max-width: 379px) {
+  body:not([data-page="home"]) .seasonal-easter > .seasonal-easter-greeting { display: none; }
 }
 
 @media (max-width: 520px) {
